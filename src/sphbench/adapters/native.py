@@ -1,0 +1,317 @@
+import csv
+import json
+import os
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+import psutil
+import trimesh
+
+from . import SolverAdapter
+from ..assets.fluid_sampler import signed_distance
+from ..io import csv_rows, read_json, save_json, sha256
+from ..ir import load_arrays, stage_steps, validate
+from ..trajectory import Frame, write_trajectory
+
+
+def _close(a, b):
+    return np.shape(a) == np.shape(b) and np.allclose(a, b, rtol=1e-12, atol=1e-12)
+
+
+def _clock(job, stage):
+    previous, times = 0.0, []
+    trace = csv_rows(job / "accepted_trace.csv")
+    for row in csv_rows(job / "steps.csv"):
+        end = float(row["time_end_s"])
+        accepted = next(trace, None)
+        if (not accepted or row["accepted"] != "1" or end <= previous or
+                not _close([float(row["time_start_s"]), float(row["actual_dt_s"]), float(accepted["time_s"])],
+                           [previous, end - previous, end])):
+            raise ValueError(f"Inconsistent accepted clock in {job}")
+        times.append(end)
+        previous = end
+    if next(trace, None) is not None:
+        raise ValueError("Extra accepted segment")
+    outer = np.zeros(len(times), bool)
+    last = 0
+    for i, row in enumerate(csv_rows(job / "outer_frames.csv"), 1):
+        j = int(row["segment"])
+        if (not last < j <= len(times) or i != int(row["frame"]) or
+                not _close([float(row["time_s"]), times[j-1]], [i * stage["dt_s"]] * 2)):
+            raise ValueError(f"Inconsistent outer frame in {job}")
+        outer[j-1] = True
+        last = j
+    if last != len(times) or outer.sum() != stage_steps(stage):
+        raise ValueError(f"Incomplete stage {job.name}")
+    return np.asarray(times), outer
+
+
+def _stage_input(bundle, job, m, stage, checkpoint=None):
+    inputs = job / "input"
+    inputs.mkdir(parents=True)
+    for key in m["input"]:
+        src = bundle / "input" / (key + ".bin")
+        if checkpoint and key in ("x_initial", "v_initial"):
+            src = checkpoint / (key[0] + ".bin")
+        shutil.copyfile(src, inputs / (key + ".bin"))
+    steps, c = stage_steps(stage), m["counts"]
+    config = dict(m["physics"], dt=stage["dt_s"], steps=steps)
+    if config.get("adaptive_cfl"):
+        raise ValueError("Prescribed physical outer frames require adaptive_cfl=false")
+    with (job / "physics.ini").open("w", encoding="ascii") as f:
+        for key, value in config.items():
+            f.write(f"{key}={value if isinstance(value, str) else json.dumps(value)}\n")
+    dimensions = [c["nodes"], c["liquid_slots"], c["collision_tetrahedra"], c["surface_triangles"], steps, 1, 0, 0]
+    (job / "adapter.txt").write_text(" ".join(map(str, dimensions)), encoding="ascii")
+    groups = {g["name"]: g for g in m["groups"]}
+    for name in ("prescribed_supports", "applied_loads"):
+        if not stage.get(name):
+            continue
+        with (job / (name + ".txt")).open("w", encoding="ascii") as f:
+            for law in stage[name]:
+                g = groups[law["body"]]
+                span = [g["start"], g["count"]]
+                if name == "prescribed_supports":
+                    row = [{"translate": 1, "rotate": 2}[law["kind"]], *span, *law["velocity"], *law["origin_m"]]
+                else:
+                    row = [*span, law["distribution"], law["t0_s"], law["t1_s"], *law["force_N"], *law["slope_N_s"]]
+                f.write(" ".join(map(str, row)) + "\n")
+    (job / "material_trace.txt").touch()
+    (job / "kinematics_trace.txt").touch()
+
+
+def fluid_clearance(m, a):
+    nf = m["counts"]["liquid_slots"]
+    points = a["x_initial"][:nf]
+    if "active_initial" in a:
+        points = points[a["active_initial"].astype(bool)]
+    nearest = None
+    for g in m["groups"]:
+        if g["kind"] == "fluid" or not len(points):
+            continue
+        tri = a["surface"][a["body_id"][a["surface"][:, 0]] == g["id"]]
+        if not len(tri):
+            continue
+        indices, faces = np.unique(tri, return_inverse=True)
+        mesh = trimesh.Trimesh(a["x_initial"][indices], faces.reshape(-1, 3), process=False)
+        if g["kind"] == "tet" or mesh.is_volume:
+            distance = -signed_distance(mesh, points)
+        else:
+            distance = np.concatenate([mesh.nearest.on_surface(points[j:j+512])[1] for j in range(0, len(points), 512)])
+        gap = float(distance.min())
+        nearest = gap if nearest is None else min(gap, nearest)
+    return nearest
+
+
+class Native(SolverAdapter):
+    def __init__(self, paths, backend):
+        self.backend, self.solver_id = backend, "sphipc_" + backend
+        program = "sphipc_benchmark_cpu" if backend == "cpu" else "sphipc_next"
+        self.exe = paths.path(self.solver_id, paths.solver_root / "build" / (program + (".exe" if os.name == "nt" else "")))
+        self.env = os.environ.copy()
+        if os.name == "nt":
+            tools = paths.solver_root / ".tools"
+            extra = [tools / "w64devkit/bin", tools / "cuda-12.2/bin"]
+            self.env["PATH"] = os.pathsep.join([*(str(p) for p in extra if p.is_dir()), self.env.get("PATH", "")])
+            nvrtc = tools / "cuda-12.2/bin/nvrtc64_120_0.dll"
+            if nvrtc.exists():
+                self.env.setdefault("SPHIPC_NVRTC", str(nvrtc))
+            if (tools / "next-cudss/nvidia").exists():
+                self.env.setdefault("SPHIPC_CUDA_PACKAGES", str(tools / "next-cudss/nvidia"))
+        self.env.pop("SPHIPC_PAIRED_CLOCK", None)
+
+    def capabilities(self):
+        return dict(fluid=True, elastic=True, p2p0=True, wetting=True, density=True, velocities=True,
+                    native_audit=True, prescribed_supports=True, applied_loads=True, emitter_outflow=False,
+                    peak_vram=self.backend == "cuda")
+
+    def check_available(self):
+        result = subprocess.run([self.exe, "--backend", self.backend, "--version"], env=self.env,
+                                capture_output=True, text=True, timeout=30)
+        if result.returncode:
+            raise RuntimeError(f"{self.exe} --backend {self.backend}: {(result.stderr or result.stdout).strip()}")
+        info = json.loads(result.stdout)
+        if info.get("backend") != self.backend:
+            raise ValueError(f"Requested {self.backend}, executable reported {info}")
+        return dict(info, executable=str(self.exe), executable_sha256=sha256(self.exe))
+
+    def command(self, job, name, args, timeout=None, *, allow_failure=False):
+        command = [str(self.exe), *map(str, args)]
+        started = time.monotonic()
+        report = dict(argv=command)
+        save_json(job / (name + "_command.json"), report)
+        with (job / (name + ".log")).open("wb") as stdout, (job / (name + ".err")).open("wb") as stderr:
+            with psutil.Popen(command, stdout=stdout, stderr=stderr, env=self.env, cwd=job) as proc:
+                peak = 0
+                try:
+                    while proc.poll() is None:
+                        if timeout is not None and time.monotonic() - started >= timeout:
+                            raise TimeoutError(f"{name} timed out in {job}")
+                        try:
+                            mem = proc.memory_info()
+                            peak = max(peak, getattr(mem, "peak_wset", mem.rss))
+                            proc.wait(timeout=0.03)
+                        except psutil.TimeoutExpired:
+                            continue
+                        except psutil.NoSuchProcess:
+                            break
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                    code = proc.wait()
+                    report.update(exit_code=code, wall_time_s=time.monotonic()-started, peak_ram_mib=peak / 2**20 or None)
+                    save_json(job / (name + "_command.json"), report)
+        if code and not allow_failure:
+            err = (job / (name + ".err")).read_text(encoding="utf-8", errors="replace")
+            raise RuntimeError(f"{name} exited {code} in {job}: {err[-700:]}")
+        return report
+
+    def prepare_input(self, bundle, work):
+        m = validate(bundle)
+        if m["emitters"] or m["outflows"] or m["counts"]["liquid_slots"] != m["counts"]["initial_active_liquid"]:
+            raise ValueError(f"{self.solver_id} does not support emitter_outflow in this adapter version")
+        a = load_arrays(bundle, m, mmap=False)
+        stage = m["stages"][0]
+        job = work / stage["name"]
+        _stage_input(bundle, job, m, stage)
+        self.command(job, "contact_health", ["--contact-health", job / "input", job], 120)
+        with (job / "contact_health.log").open(encoding="utf-8") as f:
+            row, = csv.DictReader(f)
+        force = float(row["free_force_l2_N"])
+        energy = float(row["energy_J"])
+        gap = fluid_clearance(m, a)
+        gates = m["preflight"]
+        passed = (np.isfinite([force, energy]).all() and energy >= 0 and 0 <= force <= gates["max_rest_force_N"]
+                  and (gap is None or gap >= gates["min_fluid_clearance_m"]))
+        report = dict(passed=bool(passed), min_fluid_clearance_m=gap, native=row, limits=gates)
+        save_json(work / "preflight.json", report)
+        if not passed:
+            raise ValueError(f"Initial contact gate failed (fluid clearance {gap} m, free rest force {force} N): {work / 'preflight.json'}")
+        return report
+
+    def run(self, bundle, work, run_dir, *, timeout_s=None):
+        m = read_json(bundle / "case.json")
+        n = m["counts"]["nodes"]
+        started, checkpoint = time.monotonic(), None
+        cost = dict(stages=[], wall_time_s=0, accepted_segments=0, outer_frames=0, bisection_rejections=0,
+                    peak_vram_mib=None, peak_ram_mib=None, max_true_linear_residual=None)
+        try:
+            for i, stage in enumerate(m["stages"]):
+                job = work / stage["name"]
+                if i:
+                    _stage_input(bundle, job, m, stage, checkpoint)
+                timeout = None if timeout_s is None else timeout_s - (time.monotonic() - started)
+                result = self.command(job, "solver", ["--backend", self.backend, job / "input", job], timeout)
+                times, outer = _clock(job, stage)
+                checkpoint = job / "final_state" / f"state_{len(times)}"
+                positions = job / "accepted_x.f64"
+                if positions.stat().st_size != len(times)*n*24:
+                    raise ValueError(f"Truncated position stream in {job}")
+                last = np.fromfile(positions, "<f8", count=n*3, offset=(len(times)-1)*n*24)
+                velocity = np.fromfile(checkpoint / "v.bin", "<f8")
+                if (not _close(last, np.fromfile(checkpoint / "x.bin", "<f8")) or velocity.size != n*3 or
+                        not np.isfinite(velocity).all() or not _close(read_json(checkpoint / "state.json")["time_s"], times[-1])):
+                    raise ValueError(f"Checkpoint inconsistent with accepted state in {job}")
+                cost["stages"].append(dict(stage=stage["name"], **result))
+                cost["outer_frames"] += int(outer.sum())
+                cost["accepted_segments"] += len(times)
+                cost["bisection_rejections"] += sum(1 for _ in csv_rows(job / "rejections.csv"))
+                if result["peak_ram_mib"] is not None:
+                    cost["peak_ram_mib"] = max(cost["peak_ram_mib"] or 0., result["peak_ram_mib"])
+                if self.backend == "cuda":
+                    peak = max(int(row["gpu_peak_bytes"]) for row in csv_rows(job / "joint_timing.csv"))
+                    cost["peak_vram_mib"] = max(cost["peak_vram_mib"] or 0., peak / 2**20)
+                for row in csv_rows(job / "linear_solves.csv"):
+                    if row["status"] in ("success", "trivial_rhs"):
+                        value = float(row["true_relative_residual"])
+                        if not np.isfinite(value) or value < 0:
+                            raise ValueError("Invalid original-system residual")
+                        cost["max_true_linear_residual"] = max(cost["max_true_linear_residual"] or 0., value)
+        except Exception:
+            # A stopped stage may already have durable accepted rows and resource measurements.
+            command_file = job / "solver_command.json"
+            if (command_file.exists() and not any(s["stage"] == stage["name"] for s in cost["stages"])):
+                partial = read_json(command_file)
+                cost["stages"].append(dict(stage=stage["name"], **partial))
+                if partial.get("peak_ram_mib") is not None:
+                    cost["peak_ram_mib"] = max(cost["peak_ram_mib"] or 0., partial["peak_ram_mib"])
+                for file, key, marker in (("steps.csv", "accepted_segments", "accepted"),
+                                          ("outer_frames.csv", "outer_frames", "segment"),
+                                          ("rejections.csv", "bisection_rejections", "reason")):
+                    if (job / file).exists():
+                        cost[key] += sum(1 for r in csv_rows(job / file) if r.get(marker) and
+                                         (marker != "accepted" or r[marker] == "1"))
+            raise
+        finally:
+            cost["wall_time_s"] = time.monotonic() - started
+            cost["ms_per_outer_frame"] = 1000 * cost["wall_time_s"] / cost["outer_frames"] if cost["outer_frames"] else None
+            cost["vram_source"] = "native tracked device allocations" if self.backend == "cuda" else None
+            cost["ram_source"] = "process peak working set" if os.name == "nt" else "process RSS sampled every 30 ms"
+            save_json(run_dir / "cost.json", cost)
+        return cost
+
+    def export_standard_trajectory(self, bundle, work, run_dir):
+        m = read_json(bundle / "case.json")
+        a = load_arrays(bundle, m)
+        n, nf = m["counts"]["nodes"], m["counts"]["liquid_slots"]
+        clocks = [_clock(work / stage["name"], stage) for stage in m["stages"]]
+
+        def frames():
+            yield Frame(0., a["x_initial"], a["v_initial"], np.full(nf, np.nan))
+            offset = 0.
+            for i, (stage, (times, outer)) in enumerate(zip(m["stages"], clocks)):
+                job = work / stage["name"]
+                previous = np.fromfile(job / "input/x_initial.bin", "<f8").reshape(n, 3)
+                rho_path = job / "accepted_rho.f64"
+                if rho_path.stat().st_size != len(times)*nf*8:
+                    raise ValueError(f"Truncated accepted densities in {job}")
+                with (job / "accepted_x.f64").open("rb") as xs, rho_path.open("rb") as densities:
+                    prev_t = 0.
+                    for j, t in enumerate(times):
+                        x = np.fromfile(xs, "<f8", n*3).reshape(n, 3)
+                        v = (x - previous) / (t - prev_t)
+                        yield Frame(offset + t, x, v, np.fromfile(densities, "<f8", nf), outer=outer[j], stage=i)
+                        previous, prev_t = x, t
+                offset += float(times[-1])
+        count = 1 + sum(len(t) for t, _ in clocks)
+        return write_trajectory(run_dir / "standard_trajectory", m, a, count, frames(), ("v", "rho"),
+                                dict(x="native accepted endpoints", v="initial input, then accepted backward-Euler chord",
+                                     rho="accepted native samples; initial density unavailable (NaN)", activity="all slots active"))
+
+    def run_audit(self, bundle, work, run_dir):
+        m = read_json(bundle / "case.json")
+        results, passed = [], True
+        for stage in m["stages"]:
+            job = work / stage["name"]
+            cmd = self.command(job, "geometry_audit", ["--audit-material-geometry", job / "input", job], allow_failure=True)
+            row = json.loads((job / "geometry_audit.log").read_bytes())
+            count, _ = _clock(job, stage)
+            passed &= (cmd["exit_code"] == 0 and row["completed_frames"] == stage_steps(stage) and
+                       row["accepted_segments"] == len(count) and _close(row["end_s"], stage["duration_s"]) and
+                       not any(row[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures")))
+            results.append(dict(stage=stage["name"], **row))
+        has_tet = m["counts"]["collision_tetrahedra"] > 0
+        return dict(method="native independent accepted-segment replay", passed=bool(passed), stages=results,
+                    fluid_solid_ccd_hits=sum(r["fluid_solid_hits"] for r in results) if m["counts"]["liquid_slots"] and m["counts"]["surface_triangles"] else None,
+                    solid_solid_ccd_hits=sum(r["solid_solid_hits"] for r in results) if m["counts"]["surface_triangles"] else None,
+                    tet_inversion_failures=sum(r["tet_segment_failures"] for r in results) if has_tet else None,
+                    min_endpoint_det_F=min(r["min_endpoint_det_F"] for r in results) if has_tet else None,
+                    min_segment_det_F=min(r["min_segment_det_F"] for r in results) if has_tet else None)
+
+    def last_accepted_time(self, bundle, work, run_dir):
+        offset = 0.
+        for stage in read_json(bundle / "case.json")["stages"]:
+            steps = work / stage["name"] / "steps.csv"
+            if not steps.exists():
+                break
+            end = 0.
+            for row in csv_rows(steps):
+                if row.get("accepted") == "1" and row.get("time_end_s"):
+                    end = float(row["time_end_s"])
+            offset += end
+            if not _close(end, stage["duration_s"]):
+                break
+        return offset

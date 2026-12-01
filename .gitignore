@@ -1,0 +1,62 @@
+# Local environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Deterministic binary asset caches (manifest.json stays tracked)
+/assets/raw/
+/assets/processed/
+/assets/cache/
+
+# Simulation runs, full traces, review sequences, renders & exported cases
+/runs/
+/results/
+/exported_cases/
+/tmp/
+
+# Large binary simulation & mesh artifacts
+*.bin
+*.f64
+*.i32
+*.u8
+*.npz
+*.h5
+*.hdf5
+*.npy
+*.off
+*.node
+*.face
+*.ele
+*.gz
+*.mtl
+*.ply
+*.obj
+*.stl
+*.msh
+*.vtk
+*.vtp
+*.vtu
+*.bgeo
+*.mp4
+*.mov
+*.gif
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Credentials & local machine overrides
+.env
+.env.*
+!.env.example
+local_paths.json
+*.pem
+*.key

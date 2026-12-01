@@ -1,0 +1,10 @@
+{
+  "suite_id": "smoke",
+  "case_id": "smoke_drop",
+  "resolution": "base",
+  "baseline_arm": "wet",
+  "arms": ["wet", "no_tension"],
+  "varied_fields": ["physics.surface_tension"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cpu"]
+}
