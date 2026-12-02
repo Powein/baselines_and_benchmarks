@@ -2,7 +2,7 @@
 
 本仓提供受控算例、SI 输入导出、求解器适配、独立几何审计、物理测量和可视化。当前主线在 `sphandipc` 修复表面能、湿接触和 CUDA 求解器。本仓沿 `main` 小步更新算例与工具，负责原生接口联调和验收。[主仓入口](../sphandipc/AGENTS.md) · [跨仓联调入口](docs/04_code_agent_prompts.md)
 
-**当前唯一有效的对比基线是 Phase 2R-1。** Group 1 五个算例共有 18 个完整 base CUDA 对照臂。Group 2 案例可运行，现行记录为输入核验和原生初态体检。正式报告包含曲线、表格及本地回放入口。[Phase 2R-1 报告](docs/07_phase2r1_results.md) · [算例目录](docs/03_benchmark_catalog_and_baselines.md)
+**当前唯一有效的对比基线是 Phase 2R-1。** Group 1 五个算例共有 18 个完整 base CUDA 对照臂。Group 2 案例可运行，现行记录为输入核验和原生初态体检。正式报告包含曲线、表格及本地回放入口。[Phase 2R-1 报告](docs/07_phase2r1_results.md) · [表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）· [算例目录](docs/03_benchmark_catalog_and_baselines.md)
 
 里程碑 2 的 `R=3dx`、`ε=0.05`、`c_A=4.67`、`0.80dx` 互斥截断、7 点壁面润湿逐点行及仅外函数 `BᵀB` 切线已解冻。联调按相同物理定义和 FP64 容差比较 CPU 与 CUDA。常规推进以 GPU 常驻为目标，完整主机稀疏镜像用于 `--freeze-operators` 等小系统对拍与显式诊断。[开发规格](../SPHandIPC_选项B_开发规格/README.md)
 
