@@ -1,0 +1,31 @@
+{
+  "physical_ms": 0.32,
+  "arrays": {
+    "body_id.bin": "93c13b776e058e15789def239bb21ca225f6d5c8d58a9aa36fddfdc974f700e9",
+    "fixed.bin": "d0db90e53cd3046b144e0da018a2a65a5ea526b2436c270f41e71cebb463756a",
+    "mass.bin": "ed2161c3a0e5896454eef85c2c69b870c7c1c94890bca9d1d008fffdbe91c2f8",
+    "surface.bin": "11f9b89019c3f527f6aabcd8e8b7ae65de4e1e5bb4f99835a41aed39d61772c4",
+    "surface_material.bin": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+    "tet_density.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tet_poisson.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tet_young.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tets.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "v_initial.bin": "3262b09262be08ca1fccbfd072502b3517fe3c17335e85048e8ad796a521e261",
+    "x_initial.bin": "2fe7a0d9d680e8788352e6de31ec718d776fd7a13eb204c754b8c321545e030d",
+    "x_ref.bin": "2fe7a0d9d680e8788352e6de31ec718d776fd7a13eb204c754b8c321545e030d"
+  },
+  "wrappers": {
+    "legacy": {
+      "exe_sha256": "a1abc17dfc6370494a19948dc5dc6d7074ec0e3eb4982f225fa0a859c825c828",
+      "trace_sha256": "e416b69fa30a54693fbb85e7762b6edcbb53fbe75c378e01945b698aff30d7b4",
+      "physics_sha256": "3dabe2dfc5888944fcd0a7d5cac6a2838ae7db5d5fa56d1d8249a78ce05c4588",
+      "adapter_sha256": "cda6f6197d971e2dc65e6ada9784112bacf98369ff48383639bc611f0fa4848c"
+    },
+    "revised": {
+      "exe_sha256": "fba0d200cffeff53b4bf05c16100a7bf749f5fc8d854de9f696ea7d5472257ac",
+      "trace_sha256": "9de85077ab1fb1f3d73b2445dd2362d7ac5ee04f3b5cc7bf3300fb0abe56e60b",
+      "physics_sha256": "3dabe2dfc5888944fcd0a7d5cac6a2838ae7db5d5fa56d1d8249a78ce05c4588",
+      "adapter_sha256": "cda6f6197d971e2dc65e6ada9784112bacf98369ff48383639bc611f0fa4848c"
+    }
+  }
+}

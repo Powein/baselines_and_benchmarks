@@ -1,0 +1,122 @@
+{
+  "solver": {
+    "version": "0.1.0",
+    "git_commit": "70f3a3e62b200a99cf95ac8d246cc4d1b0289b0d",
+    "source_state": "clean",
+    "build_type": "Release",
+    "compiler": "GNU 16.2.0",
+    "model": "joint_operator_reference",
+    "material_trace_version": 1,
+    "prescribed_support_version": 1,
+    "precision": "double",
+    "solver_id": "next_cuda",
+    "backend": "cuda",
+    "device": "NVIDIA GeForce RTX 4090"
+  },
+  "executable_sha256": "2255e8d9e767bca3ee0e64e7b3b68db3511b8d7e01165e1f7ef10c77342d7d82",
+  "benchmark_commit": "e1d9293694c41cd983ce8192b95a3f27da211da7",
+  "gpu": "NVIDIA GeForce RTX 4090, 610.88, 23028 MiB",
+  "cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "SPHIPC_BUILD_NEXT": true,
+    "SPHIPC_NEXT_CUDSS": true,
+    "SPHIPC_PAPER_AUDIT": true
+  },
+  "ctest": {
+    "passed": 42,
+    "failed": 0,
+    "wall_s": 72.79,
+    "tests": [
+      "frozen_components",
+      "linear_residual_csv",
+      "wet_case_controls",
+      "fluid_solid_barrier",
+      "emitter_cuda_parity",
+      "p2_review",
+      "wall_viscosity_squeeze",
+      "impact_pressure_state18",
+      "emitter_outflow_cpu",
+      "applied_loads",
+      "emitter_rollback",
+      "interval_prescribed",
+      "frozen_component_compare",
+      "wet_case_docs",
+      "wet_case_inputs",
+      "numerical_validation",
+      "frozen_cpu_reference",
+      "step_backend_cli",
+      "next_cli_smoke",
+      "joint_cudss_reference",
+      "wall_seam_adapter",
+      "particle_repulsion",
+      "signed_fixed",
+      "next_cuda",
+      "next_pcg",
+      "p2_orientation",
+      "quadratic_fem",
+      "particle_pressure",
+      "wall_pressure",
+      "wall_viscosity",
+      "next_neighborhood",
+      "wall_area_and_visibility",
+      "incremental_volume",
+      "frozen_cuda_components",
+      "cli_smoke",
+      "wall_seam_compression",
+      "wall_sampling",
+      "wet_measurements",
+      "surface_energy",
+      "solver_parameters",
+      "next_contact",
+      "interval_impact"
+    ]
+  },
+  "pytest": {
+    "passed": 48,
+    "wall_s": 36.16
+  },
+  "ctest_log_sha256": "d0d0bb947491744d32303bdf67d0e3da9c8325cbf7e3aa8f146044c341dd08ce",
+  "pytest_log_sha256": "f77fc40f7d55e11dd2b6f122383867bb3acae060024c54291689016fe0c0508c",
+  "cold_cube_eight_frame_comparison": [
+    {
+      "repeat": "0",
+      "build": "first",
+      "wall_s": "5.092999999877065",
+      "newton_median": "7.5",
+      "sparse_s": "1.2171350000000003",
+      "fluid_s": "1.2763700000000002",
+      "linear_s": "0.828644",
+      "peak_mib": "93.37686157226562"
+    },
+    {
+      "repeat": "1",
+      "build": "revised",
+      "wall_s": "2.108999999705702",
+      "newton_median": "7.5",
+      "sparse_s": "0.013940000000000001",
+      "fluid_s": "0.9392219999999999",
+      "linear_s": "0.41664799999999996",
+      "peak_mib": "114.36651611328125"
+    },
+    {
+      "repeat": "2",
+      "build": "revised",
+      "wall_s": "2.280999999959022",
+      "newton_median": "7.5",
+      "sparse_s": "0.014714000000000001",
+      "fluid_s": "1.0017559999999999",
+      "linear_s": "0.419566",
+      "peak_mib": "114.36651611328125"
+    },
+    {
+      "repeat": "3",
+      "build": "first",
+      "wall_s": "4.75",
+      "newton_median": "7.5",
+      "sparse_s": "1.256578",
+      "fluid_s": "1.2359439999999997",
+      "linear_s": "0.840201",
+      "peak_mib": "93.37686157226562"
+    }
+  ]
+}

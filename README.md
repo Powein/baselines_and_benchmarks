@@ -4,6 +4,8 @@
 
 **当前唯一有效的对比基线是 Phase 2R-1。** Group 1 五个算例共有 18 个完整 base CUDA 对照臂。Group 2 案例可运行，现行记录为输入核验和原生初态体检。正式报告包含曲线、表格及本地回放入口。[Phase 2R-1 报告](docs/07_phase2r1_results.md) · [表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）· [算例目录](docs/03_benchmark_catalog_and_baselines.md)
 
+阶段 3 用完整带符号 Hessian 和自适应质量移位重跑了同一批 18 个 CUDA 臂，原生耗时从 274.71 降至 45.41 分钟，拒步从 182 降至 2。晨报列出各臂实测、涂层互换的断桥差异和五套本地影片。[阶段 3 晨报](docs/10_phase3_group1_results.md) · [CPU 门控](docs/phase3_convergence_report.md)
+
 阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
 
 现行算例采用阶段 3 对照胜出的原 Phase 2R-1 材料，液气支撑为 3 倍粒距、互斥截断为 0.80 倍粒距、亏缺死区为 0、平滑量为 0.05、面积系数为 4.67。历史归档仍按各自记录的材料解释。联调按相同物理定义和 FP64 容差比较 CPU 与 CUDA。常规 CUDA 推进在设备上组装流体切线并检查原方程真残差，完整主机稀疏镜像用于 `--freeze-operators` 等小系统对拍与显式诊断。[开发规格](../SPHandIPC_选项B_开发规格/README.md)

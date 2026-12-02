@@ -1,0 +1,182 @@
+[
+  {
+    "case": "g1_capillary_tube",
+    "arm": "water_like",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 7052,
+    "matched_stages": 1,
+    "historic_sha": "51221782fd6943bfeb21281dd98ea318700d5b305229d6aecb97b6e659b993e4",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_capillary_tube\\20261202T185038Z_e11d5136"
+  },
+  {
+    "case": "g1_capillary_tube",
+    "arm": "mercury_like",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 7052,
+    "matched_stages": 1,
+    "historic_sha": "d006c878c37f94806195ab84895ab0e3db5af96764e98abc344c9751c8cf2f35",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_capillary_tube\\20261202T185038Z_e11d5136"
+  },
+  {
+    "case": "g1_coating_swap",
+    "arm": "soft_wettable_lower",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 734,
+    "matched_stages": 3,
+    "historic_sha": "d13fe7e785ec95ea8c117d3f8080deed1ddb6611d3be432865d4429180616b86",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_coating_swap\\20261202T185041Z_96188570"
+  },
+  {
+    "case": "g1_coating_swap",
+    "arm": "soft_wettable_upper",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 734,
+    "matched_stages": 3,
+    "historic_sha": "877def1f1e0491d7aed610ba2d422b25679167a51b513a82290cb393f616c924",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_coating_swap\\20261202T185041Z_96188570"
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "standard",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1000,
+    "matched_stages": 1,
+    "historic_sha": "7a46e276829949fa0bbb7d11d33c494647b0c74e9584f4c58c872a9b36920af2",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_cube_to_sphere\\20261202T185042Z_dcd64579"
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "high_gamma",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1000,
+    "matched_stages": 1,
+    "historic_sha": "be408af14a1917db8dc7236e10fc46fcaff72b12de573b464fcae4ee3a62d6b7",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_cube_to_sphere\\20261202T185042Z_dcd64579"
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "high_viscosity",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1000,
+    "matched_stages": 1,
+    "historic_sha": "a2226effc7752e607cb59231039cb962adfe6b0ec152a008252ae183c294a8ec",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_cube_to_sphere\\20261202T185042Z_dcd64579"
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "no_surface_tension",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1000,
+    "matched_stages": 1,
+    "historic_sha": "6e2a6ca08e06403b84b1cc155399aee43b6be1f7c3b6183aab415017c415fb4c",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_cube_to_sphere\\20261202T185042Z_dcd64579"
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "water_merge",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1502,
+    "matched_stages": 1,
+    "historic_sha": "c55247a7186941fb99b90bdb8fdb37eb27ee81b9f90e25edc0246b7ae9032791",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_droplet_coalescence\\20261202T185043Z_be36154c"
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "viscous_merge",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1502,
+    "matched_stages": 1,
+    "historic_sha": "2ef7e1221f2215fd529ce4193dc0b4ccf69f1e3730f9b508807ff7629d1d7c15",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_droplet_coalescence\\20261202T185043Z_be36154c"
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "asymmetric_radii",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1055,
+    "matched_stages": 1,
+    "historic_sha": "353837bf8a18df5672e1d7820fdafdab7bdcf89731c97fa5c8e2f20a835f0fd8",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_droplet_coalescence\\20261202T185043Z_be36154c"
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "no_surface_tension",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1502,
+    "matched_stages": 1,
+    "historic_sha": "49db8990e3d2e85771361e102863b50fc5134a63d67ea1c047210aed8fe82649",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_droplet_coalescence\\20261202T185043Z_be36154c"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_60",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "198a67928bd8756002785b5a6e2e042176aacbfe2de7b74b338ec83647139d80",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_30",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "c7dc6fc0d7221184e4036ba65a8efb11d9d95599dca196cd7452876b67ecfe9f",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_90",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "d77d6ef0b16266e1f6cc07ea0df0a6de5207ed823de5fd4f427e69e6899bd654",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_120",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "5fb01129b39bba1df1f5713f750591dcc341bb04e5f76e85bf4bead7d80ec72e",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_140",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "89d152d019dfe695f7ce15696abd74b3f9735c20e358b0b435a0cfe3b3bc9140",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "no_surface_tension",
+    "native_preflight": true,
+    "matched_arrays": 12,
+    "liquid": 1088,
+    "matched_stages": 1,
+    "historic_sha": "9ada7b7c28f20ee4d86f5e0fd5adb079f28d0a74114d5fcc84728ea4c30cd8e1",
+    "verified_suite": "runs\\phase3_group1_final\\verify\\g1_sessile_drop\\20261202T185044Z_e2d08c70"
+  }
+]

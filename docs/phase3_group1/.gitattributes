@@ -1,0 +1,4 @@
+# Preserve the original bytes referenced by native_csv_sha256.csv and qualification.json.
+**/native/**/*.csv -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ctest.txt -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+pytest.txt -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

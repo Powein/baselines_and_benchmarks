@@ -1,0 +1,146 @@
+[
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_30",
+    "status": "completed",
+    "case_sha256": "afa41b71f38b75b942f9a39e5c1041e1571b177d8b7d91fa37fa44740d2c4d72",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/angle_30/sphipc_cuda/base/20261202T184311Z_90864c55",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "standard",
+    "status": "completed",
+    "case_sha256": "9b2d614490c5ce62932eab9254a6c8d6d1b8405dbec025779612f513d8977ee0",
+    "run": "runs/phase3_group1_final/single/g1_cube_to_sphere/standard/sphipc_cuda/base/20261202T185051Z_c810a32c",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "high_gamma",
+    "status": "completed",
+    "case_sha256": "f643866573abfc60613be4ec81042a03e0785c0cebb3908abe724a8d408b0a21",
+    "run": "runs/phase3_group1_final/single/g1_cube_to_sphere/high_gamma/sphipc_cuda/base/20261202T185109Z_216812d1",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "high_viscosity",
+    "status": "completed",
+    "case_sha256": "5b805ad3b3fe1fe66e9b9d1ea1c147bc1e6b24c76f21a60441b052d706d443f0",
+    "run": "runs/phase3_group1_final/single/g1_cube_to_sphere/high_viscosity/sphipc_cuda/base/20261202T185127Z_72ae459c",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_cube_to_sphere",
+    "arm": "no_surface_tension",
+    "status": "completed",
+    "case_sha256": "4eef9e91bcab9770a917ed612779162b469ce7529d95daf5372ea8fdec98bc8d",
+    "run": "runs/phase3_group1_final/single/g1_cube_to_sphere/no_surface_tension/sphipc_cuda/base/20261202T185143Z_28de7609",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_60",
+    "status": "completed",
+    "case_sha256": "6d17eaf1ce8f586a58c87e770c1483a139785563fd592a5989be63d8af9d2298",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/angle_60/sphipc_cuda/base/20261202T185151Z_29743de1",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_90",
+    "status": "completed",
+    "case_sha256": "4723eb1d1256ebbd0562e78bca3ad096467d2844a3cbd887f60b9c460620a763",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/angle_90/sphipc_cuda/base/20261202T185350Z_2e42d6d6",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_120",
+    "status": "completed",
+    "case_sha256": "1f217a3ce96dc8150b2b41118f5835a65ea3cabb6812dc8631f177b31ed3f234",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/angle_120/sphipc_cuda/base/20261202T185458Z_2a794793",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "angle_140",
+    "status": "completed",
+    "case_sha256": "8d35fdd51e2ab164b2f4ba6788ea0350b7603f109eee5edad5e239d466ad8e76",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/angle_140/sphipc_cuda/base/20261202T185647Z_42cdb1c2",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_sessile_drop",
+    "arm": "no_surface_tension",
+    "status": "completed",
+    "case_sha256": "591654153ffb1e35b95c4921aa14ecc1d11c2acdd1d96123eb2ffe610d72d045",
+    "run": "runs/phase3_group1_final/single/g1_sessile_drop/no_surface_tension/sphipc_cuda/base/20261202T185800Z_99897133",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "water_merge",
+    "status": "completed",
+    "case_sha256": "393f5861785d676681de1c2f7fb0067074e7869e751cfca087c9ef215c3acfc8",
+    "run": "runs/phase3_group1_final/single/g1_droplet_coalescence/water_merge/sphipc_cuda/base/20261202T190012Z_a194f64f",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "viscous_merge",
+    "status": "completed",
+    "case_sha256": "e5be31986ed7de121490184cb2ad93d7fff42069f4fc07739f29050550a194b7",
+    "run": "runs/phase3_group1_final/single/g1_droplet_coalescence/viscous_merge/sphipc_cuda/base/20261202T190044Z_8674eb33",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "asymmetric_radii",
+    "status": "completed",
+    "case_sha256": "abd961124a81c06e3bc1fc2683c39bcd6d8e91c4a40c54279476da34af4c5d53",
+    "run": "runs/phase3_group1_final/single/g1_droplet_coalescence/asymmetric_radii/sphipc_cuda/base/20261202T190103Z_d5e8b58f",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_droplet_coalescence",
+    "arm": "no_surface_tension",
+    "status": "completed",
+    "case_sha256": "8fd831ad26560c2a333d0f0835393ce086885ad6de175b92df8b784a76e44b30",
+    "run": "runs/phase3_group1_final/single/g1_droplet_coalescence/no_surface_tension/sphipc_cuda/base/20261202T190131Z_50f058ac",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_capillary_tube",
+    "arm": "water_like",
+    "status": "completed",
+    "case_sha256": "f0d27e73b1e7aec8561228f86d6f6f47679060963be793c25ded8fbbf2aadd89",
+    "run": "runs/phase3_group1_final/single/g1_capillary_tube/water_like/sphipc_cuda/base/20261202T190142Z_f9db6859",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_capillary_tube",
+    "arm": "mercury_like",
+    "status": "completed",
+    "case_sha256": "972e533b81505f125f5c6a66f660969644b1bddd31598ca2568f62fbb7acbb8f",
+    "run": "runs/phase3_group1_final/single/g1_capillary_tube/mercury_like/sphipc_cuda/base/20261202T191052Z_72a4cfaa",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_coating_swap",
+    "arm": "soft_wettable_lower",
+    "status": "completed",
+    "case_sha256": "0e80334a33e93ecd149fbe61088397e2661663c3efac99554b474e688c5de2bf",
+    "run": "runs/phase3_group1_final/single/g1_coating_swap/soft_wettable_lower/sphipc_cuda/base/20261202T191955Z_477af279",
+    "arm_limit_s": 1200
+  },
+  {
+    "case": "g1_coating_swap",
+    "arm": "soft_wettable_upper",
+    "status": "completed",
+    "case_sha256": "2e867eb27ffdf16d3c83683244e7f1b905ab2e8fe74128db0cf1bc55552a177e",
+    "run": "runs/phase3_group1_final/single/g1_coating_swap/soft_wettable_upper/sphipc_cuda/base/20261202T192341Z_e76d5660",
+    "arm_limit_s": 1200
+  }
+]

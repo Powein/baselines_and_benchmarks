@@ -1,0 +1,89 @@
+Test project C:/Users/powei/SPHandIPC/sphandipc/build
+      Start 22: frozen_components
+      Start 35: next_contact
+      Start 25: interval_impact
+      Start 15: fluid_solid_barrier
+      Start 27: linear_residual_csv
+ 1/42 Test #22: frozen_components ................   Passed    0.93 sec
+      Start  1: numerical_validation
+ 2/42 Test #27: linear_residual_csv ..............   Passed   16.52 sec
+      Start 30: wet_case_controls
+ 3/42 Test #30: wet_case_controls ................   Passed    5.81 sec
+      Start 40: emitter_cuda_parity
+ 4/42 Test #15: fluid_solid_barrier ..............   Passed   25.55 sec
+      Start 29: wall_viscosity_squeeze
+ 5/42 Test #40: emitter_cuda_parity ..............   Passed    4.68 sec
+      Start  9: p2_review
+ 6/42 Test  #9: p2_review ........................   Passed    2.86 sec
+      Start 20: emitter_outflow_cpu
+ 7/42 Test #29: wall_viscosity_squeeze ...........   Passed    4.47 sec
+      Start 17: impact_pressure_state18
+ 8/42 Test #17: impact_pressure_state18 ..........   Passed    1.24 sec
+      Start 26: applied_loads
+ 9/42 Test #20: emitter_outflow_cpu ..............   Passed    2.20 sec
+      Start 21: emitter_rollback
+10/42 Test #26: applied_loads ....................   Passed    1.24 sec
+      Start 31: wet_case_docs
+11/42 Test #21: emitter_rollback .................   Passed    1.24 sec
+      Start 24: interval_prescribed
+12/42 Test #24: interval_prescribed ..............   Passed    1.13 sec
+      Start 23: frozen_component_compare
+13/42 Test #23: frozen_component_compare .........   Passed    1.26 sec
+      Start 28: wet_case_inputs
+14/42 Test #31: wet_case_docs ....................   Passed    4.18 sec
+      Start 34: frozen_cpu_reference
+15/42 Test #28: wet_case_inputs ..................   Passed    1.05 sec
+      Start 42: step_backend_cli
+16/42 Test  #1: numerical_validation .............   Passed   36.24 sec
+      Start 39: next_cli_smoke
+17/42 Test #34: frozen_cpu_reference .............   Passed    0.72 sec
+      Start 41: frozen_cuda_components
+18/42 Test #42: step_backend_cli .................   Passed    0.84 sec
+      Start 33: joint_cudss_reference
+19/42 Test #39: next_cli_smoke ...................   Passed    0.76 sec
+      Start 18: wall_seam_adapter
+20/42 Test #33: joint_cudss_reference ............   Passed    0.53 sec
+      Start  3: particle_repulsion
+21/42 Test #18: wall_seam_adapter ................   Passed    0.32 sec
+      Start 36: next_cuda
+22/42 Test  #3: particle_repulsion ...............   Passed    0.24 sec
+      Start 11: signed_fixed
+23/42 Test #11: signed_fixed .....................   Passed    0.06 sec
+      Start 38: next_pcg
+24/42 Test #36: next_cuda ........................   Passed    0.27 sec
+      Start 32: wet_measurements
+25/42 Test #38: next_pcg .........................   Passed    0.60 sec
+      Start  8: p2_orientation
+26/42 Test  #8: p2_orientation ...................   Passed    0.07 sec
+      Start  7: quadratic_fem
+27/42 Test  #7: quadratic_fem ....................   Passed    0.06 sec
+      Start  2: particle_pressure
+28/42 Test  #2: particle_pressure ................   Passed    0.16 sec
+      Start  4: wall_pressure
+29/42 Test  #4: wall_pressure ....................   Passed    0.07 sec
+      Start  6: wall_viscosity
+30/42 Test  #6: wall_viscosity ...................   Passed    0.06 sec
+      Start 37: next_neighborhood
+31/42 Test #37: next_neighborhood ................   Passed    0.34 sec
+      Start 14: wall_area_and_visibility
+32/42 Test #14: wall_area_and_visibility .........   Passed    0.06 sec
+      Start 12: incremental_volume
+33/42 Test #12: incremental_volume ...............   Passed    0.04 sec
+      Start 16: cli_smoke
+34/42 Test #41: frozen_cuda_components ...........   Passed    2.55 sec
+      Start 13: wall_seam_compression
+35/42 Test #16: cli_smoke ........................   Passed    0.05 sec
+      Start  5: wall_sampling
+36/42 Test #13: wall_seam_compression ............   Passed    0.02 sec
+      Start 19: solver_parameters
+37/42 Test  #5: wall_sampling ....................   Passed    0.03 sec
+      Start 10: surface_energy
+38/42 Test #32: wet_measurements .................   Passed    1.55 sec
+39/42 Test #10: surface_energy ...................   Passed    0.06 sec
+40/42 Test #19: solver_parameters ................   Passed    0.27 sec
+41/42 Test #35: next_contact .....................   Passed   65.03 sec
+42/42 Test #25: interval_impact ..................   Passed   72.76 sec
+
+100% tests passed out of 42
+
+Total Test time (real) =  72.79 sec

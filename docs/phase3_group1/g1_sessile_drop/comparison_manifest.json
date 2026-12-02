@@ -1,0 +1,45 @@
+{
+  "suite": "../../../runs/phase3_group1_final/verify/g1_sessile_drop/20261202T185044Z_e2d08c70",
+  "runs": [
+    {
+      "arm": "angle_60",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/angle_60/sphipc_cuda/base/20261202T185151Z_29743de1",
+      "case_sha256": "6d17eaf1ce8f586a58c87e770c1483a139785563fd592a5989be63d8af9d2298"
+    },
+    {
+      "arm": "angle_30",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/angle_30/sphipc_cuda/base/20261202T184311Z_90864c55",
+      "case_sha256": "afa41b71f38b75b942f9a39e5c1041e1571b177d8b7d91fa37fa44740d2c4d72"
+    },
+    {
+      "arm": "angle_90",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/angle_90/sphipc_cuda/base/20261202T185350Z_2e42d6d6",
+      "case_sha256": "4723eb1d1256ebbd0562e78bca3ad096467d2844a3cbd887f60b9c460620a763"
+    },
+    {
+      "arm": "angle_120",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/angle_120/sphipc_cuda/base/20261202T185458Z_2a794793",
+      "case_sha256": "1f217a3ce96dc8150b2b41118f5835a65ea3cabb6812dc8631f177b31ed3f234"
+    },
+    {
+      "arm": "angle_140",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/angle_140/sphipc_cuda/base/20261202T185647Z_42cdb1c2",
+      "case_sha256": "8d35fdd51e2ab164b2f4ba6788ea0350b7603f109eee5edad5e239d466ad8e76"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase3_group1_final/single/g1_sessile_drop/no_surface_tension/sphipc_cuda/base/20261202T185800Z_99897133",
+      "case_sha256": "591654153ffb1e35b95c4921aa14ecc1d11c2acdd1d96123eb2ffe610d72d045"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "2255e8d9e767bca3ee0e64e7b3b68db3511b8d7e01165e1f7ef10c77342d7d82"
+  },
+  "video": "comparison_side_by_side.mp4"
+}
