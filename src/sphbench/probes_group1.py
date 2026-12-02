@@ -47,7 +47,7 @@ def capillary(p, f, opt):
     # The submerged end is open. Only consider columns above the tube entrance.
     inner = x[:, 1] >= opt.get("entrance_y_m", -.00125)
     if "grid_lo" not in p.state:
-        p.state["grid_lo"] = x[:,[0,2]].min(axis=0)-.5*p.dx
+        p.state["grid_lo"] = np.asarray(opt.get("grid_lo", x[:,[0,2]].min(axis=0)-.5*p.dx))
     grid = p.state["grid_lo"]
     center = _level(x[inner & (r <= .5*radius)], p.dx, grid)
     wall = _level(x[inner & (r >= .55*radius) & (r < radius)], p.dx, grid)
@@ -109,7 +109,8 @@ def cube(p, f, opt):
     return dict(sphericity=shape, inertia_axis_ratio=_axis_ratio(x), hull_area_m2=hull.area if hull is not None else None,
                 hull_surface_energy_J=phy["surface_tension"]*hull.area if hull is not None else None,
                 core_minus_rim_pressure_Pa=pressure, laplace_pressure_Pa=2*phy["surface_tension"]/radius,
-                **central_stress(x, mass, f.rho[f.active_fluid] if f.rho is not None else None, phy))
+                **central_stress(x, mass, f.rho[f.active_fluid] if f.rho is not None else None, phy,
+                                 repulsion_cutoff_ratio=opt.get("repulsion_cutoff_ratio", .8)))
 
 
 def coalescence(p, f, opt):

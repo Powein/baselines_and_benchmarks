@@ -79,6 +79,20 @@ def test_compressed_pair_virial_includes_all_forces():
     assert result["shell_to_core_density_ratio"] == pytest.approx(1)
 
 
+def test_virial_uses_the_measured_repulsion_range():
+    dx, rho0, modulus = .0004, 1000., 50000.
+    mass = np.full(2, rho0*dx**3)
+    x = np.array([[-.45*dx,0.,0.],[.45*dx,0.,0.]])
+    phy = dict(diameter=dx, rho0=rho0, bulk_modulus=0., repulsion_modulus=modulus,
+               surface_support_ratio=3., surface_smoothing=.05, surface_area_scale=4.67, surface_tension=0.)
+    assert central_stress(x,mass,None,phy)["central_virial_pressure_Pa"] == 0.
+    core = .5*(3*mass.sum()/(4*np.pi*rho0))**(1/3)
+    force = modulus*dx**2*(1-.9)**2*(1+2*.9)/(3*.9**2)
+    # The bond crosses the measuring ball along a diameter.
+    measured = central_stress(x,mass,None,phy,repulsion_cutoff_ratio=1.)
+    assert measured["central_virial_pressure_Pa"] == pytest.approx(force/(2*np.pi*core**2))
+
+
 def test_capillary_feed_counts_only_water_that_enters_the_bore(tmp_path):
     dx, radius, mass = .0004, .0022, 6.4e-8
     case = {"physics": dict(diameter=dx, rho0=1000., gravity=-9.81, surface_tension=.070,

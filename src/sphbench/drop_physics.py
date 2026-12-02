@@ -50,11 +50,12 @@ def _slope(d, support):
     return 8/(np.pi*support**4)*np.where(q < .5, q*(-12+18*q), -6*np.maximum(1-q, 0)**2)
 
 
-def central_stress(x, mass, rho, phy):
+def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=.8):
     """Volume-average the fractions of pair bonds inside the central ball of radius 0.5 Req.
 
-    This reconstructs the Phase 2R-1 deficit surface force, one-sided pressure
-    and 0.80 dx repulsion law from the accepted state. When those laws change,
+    This reconstructs the deficit surface force, one-sided pressure and radial
+    repulsion from the accepted state. The measurement cutoff defaults to the
+    Phase 2R-1 value of 0.80 dx; CPU probes supply their actual cutoff. When those laws change,
     update this probe and sphandipc/benchmarks/wet_contact_visual/m2_measure.py
     together and compare their free-drop stress terms at zero incremental bulk modulus.
     Gas pressure is zero. The outer shell comprises centres at r >= 0.8 Req.
@@ -67,7 +68,10 @@ def central_stress(x, mass, rho, phy):
     centered = x-np.average(x, axis=0, weights=mass)
     radius = np.linalg.norm(centered, axis=1)
     support = phy["surface_support_ratio"]*dx
-    i, j = cKDTree(x).query_pairs(max(support, 2*dx), output_type="ndarray").T
+    if not np.isfinite(repulsion_cutoff_ratio) or repulsion_cutoff_ratio <= 0:
+        raise ValueError("Expected a finite positive repulsion cutoff ratio")
+    cutoff = repulsion_cutoff_ratio*dx
+    i, j = cKDTree(x).query_pairs(max(support, 2*dx, cutoff), output_type="ndarray").T
     bond = centered[j]-centered[i]
     length = np.linalg.norm(bond, axis=1)
     if np.any(length == 0):
@@ -83,9 +87,9 @@ def central_stress(x, mass, rho, phy):
         # A native initial state has no accepted density yet. This is its free-fluid SPH sum.
         rho = kernel_sum(mass, 2*dx)
     ratio = rho/rho0
-    t = length/(.8*dx)
+    t = length/cutoff
     repulsion = (phy["repulsion_modulus"]*2*mass[i]*vol[j]/(mass[i]+mass[j])
-                 *np.maximum(1-t, 0)**2*(1+2*t)/(3*t*t*.8*dx))
+                 *np.maximum(1-t, 0)**2*(1+2*t)/(3*t*t*cutoff))
     excess = np.maximum(ratio-1, 0)
     bulk = vol*phy["bulk_modulus"]*np.where(excess < .002, excess**2/.004, excess-.001)
     compression = -(bulk[i]*vol[j]+bulk[j]*vol[i])*_slope(length, 2*dx)
