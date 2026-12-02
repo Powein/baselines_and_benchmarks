@@ -4,6 +4,8 @@
 
 **当前唯一有效的对比基线是 Phase 2R-1。** Group 1 五个算例共有 18 个完整 base CUDA 对照臂。Group 2 案例可运行，现行记录为输入核验和原生初态体检。正式报告包含曲线、表格及本地回放入口。[Phase 2R-1 报告](docs/07_phase2r1_results.md) · [表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）· [算例目录](docs/03_benchmark_catalog_and_baselines.md)
 
+阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
+
 里程碑 2 的 `R=3dx`、`ε=0.05`、`c_A=4.67`、`0.80dx` 互斥截断、7 点壁面润湿逐点行及仅外函数 `BᵀB` 切线已解冻。联调按相同物理定义和 FP64 容差比较 CPU 与 CUDA。常规推进以 GPU 常驻为目标，完整主机稀疏镜像用于 `--freeze-operators` 等小系统对拍与显式诊断。[开发规格](../SPHandIPC_选项B_开发规格/README.md)
 
 ## 运行与验证
