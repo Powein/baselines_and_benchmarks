@@ -54,8 +54,8 @@ def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=None):
     """Volume-average the fractions of pair bonds inside the central ball of radius 0.5 Req.
 
     This reconstructs the deficit surface force, one-sided pressure and radial
-    repulsion from the accepted material. Archives predating S90 have no dead zone
-    and use 0.80 dx. Experimental archives can supply an explicit cutoff. When those laws change,
+    repulsion from the accepted material. Phase 2R-1 and the signed Newton default
+    use zero dead zone and 0.80 dx. S90 archives specify their overrides. When those laws change,
     update this probe and sphandipc/benchmarks/wet_contact_visual/m2_measure.py
     together and compare their free-drop stress terms at zero incremental bulk modulus.
     Gas pressure is zero. The outer shell comprises centres at r >= 0.8 Req.

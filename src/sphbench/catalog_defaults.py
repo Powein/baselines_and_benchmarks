@@ -13,11 +13,11 @@ def scene(case_id, description, resolution, diameters, dt, duration, bounds, arm
                 resolutions=resolutions,
                 physics=dict(solver="joint", joint_solid="p1", rho0=1000., nu=1e-6, bulk_modulus=200000.,
                              repulsion_modulus=50000., incremental_bulk_modulus=0., surface_tension=.072,
-                             # Native export writes the frozen S90 material to physics.ini.
+                             # Native export writes the material qualified with the signed Newton operator.
                              # Update the case overrides alongside the solver defaults and wet material preset.
-                             equilibrium_angles=[90.], surface_support_ratio=2.5, surface_smoothing=.05,
-                             surface_deficit_deadzone=.05, repulsion_cutoff_ratio=.90,
-                             surface_area_scale=15.058680721279503, wetting_reference_area=False, solid_contact_model="material",
+                             equilibrium_angles=[90.], surface_support_ratio=3., surface_smoothing=.05,
+                             surface_deficit_deadzone=0., repulsion_cutoff_ratio=.80,
+                             surface_area_scale=4.67, wetting_reference_area=False, solid_contact_model="material",
                              kappa=1e7, fluid_solid_pressure=2560., fluid_solid_activation="wall_peak",
                              friction=0., friction_epsv=.01, gravity=-9.81, newton_tol=1e-5, max_newton=80,
                              ccd_tol=1e-9, adaptive_cfl=False, threads=1),
