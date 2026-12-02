@@ -50,12 +50,12 @@ def _slope(d, support):
     return 8/(np.pi*support**4)*np.where(q < .5, q*(-12+18*q), -6*np.maximum(1-q, 0)**2)
 
 
-def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=.8):
+def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=None):
     """Volume-average the fractions of pair bonds inside the central ball of radius 0.5 Req.
 
     This reconstructs the deficit surface force, one-sided pressure and radial
-    repulsion from the accepted state. The measurement cutoff defaults to the
-    Phase 2R-1 value of 0.80 dx; CPU probes supply their actual cutoff. When those laws change,
+    repulsion from the accepted material. Archives predating S90 have no dead zone
+    and use 0.80 dx. Experimental archives can supply an explicit cutoff. When those laws change,
     update this probe and sphandipc/benchmarks/wet_contact_visual/m2_measure.py
     together and compare their free-drop stress terms at zero incremental bulk modulus.
     Gas pressure is zero. The outer shell comprises centres at r >= 0.8 Req.
@@ -68,6 +68,8 @@ def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=.8):
     centered = x-np.average(x, axis=0, weights=mass)
     radius = np.linalg.norm(centered, axis=1)
     support = phy["surface_support_ratio"]*dx
+    if repulsion_cutoff_ratio is None:
+        repulsion_cutoff_ratio=phy.get("repulsion_cutoff_ratio", .8)
     if not np.isfinite(repulsion_cutoff_ratio) or repulsion_cutoff_ratio <= 0:
         raise ValueError("Expected a finite positive repulsion cutoff ratio")
     cutoff = repulsion_cutoff_ratio*dx
@@ -96,7 +98,7 @@ def central_stress(x, mass, rho, phy, *, repulsion_cutoff_ratio=.8):
     n = int(np.ceil(support/dx))
     grid = np.indices((2*n+1,)*3)-n
     normalization = _kernel(dx*np.linalg.norm(grid, axis=0), support).sum()*dx**3
-    deficit = np.maximum(0, 1-kernel_sum(vol, support)/normalization)
+    deficit = np.maximum(0, 1-phy.get("surface_deficit_deadzone",0.)-kernel_sum(vol, support)/normalization)
     surface_weight = (phy["surface_tension"]*phy["surface_area_scale"]*vol/dx
                       *deficit/np.hypot(deficit, phy["surface_smoothing"]))
     surface = (surface_weight[i]*vol[j]+surface_weight[j]*vol[i])*_slope(length, support)/normalization

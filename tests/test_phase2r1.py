@@ -74,7 +74,10 @@ def test_compressed_pair_virial_includes_all_forces():
     x = a["x_initial"]*.72
     result = central_stress(x, a["mass"], np.full(len(x),phy["rho0"]*1.01), phy)
     fields = [result["virial_"+k+"_Pa"] for k in ("compression","surface","repulsion")]
-    assert fields[0] > 0 and fields[1] < 0 and fields[2] > 0
+    # A deeply compressed S90 core is below the free-surface activation threshold.
+    assert fields[0] > 0 and fields[1] == 0 and fields[2] > 0
+    expanded = central_stress(1.15*a["x_initial"], a["mass"], None, phy)
+    assert expanded["virial_surface_Pa"] < 0 and expanded["virial_repulsion_Pa"] == 0
     assert result["central_virial_pressure_Pa"] == pytest.approx(sum(fields))
     assert result["shell_to_core_density_ratio"] == pytest.approx(1)
 

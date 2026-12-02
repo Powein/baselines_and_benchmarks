@@ -110,7 +110,7 @@ def cube(p, f, opt):
                 hull_surface_energy_J=phy["surface_tension"]*hull.area if hull is not None else None,
                 core_minus_rim_pressure_Pa=pressure, laplace_pressure_Pa=2*phy["surface_tension"]/radius,
                 **central_stress(x, mass, f.rho[f.active_fluid] if f.rho is not None else None, phy,
-                                 repulsion_cutoff_ratio=opt.get("repulsion_cutoff_ratio", .8)))
+                                 repulsion_cutoff_ratio=opt.get("repulsion_cutoff_ratio")))
 
 
 def coalescence(p, f, opt):
