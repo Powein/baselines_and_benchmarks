@@ -1,0 +1,5 @@
+arm,status,reported_ms,last_written_outer_ms,outer_frames,accepted_segments,apparent_angle_deg,y_min_over_dx,rejected,newton_accepted_median,completed_run_audit
+angle_30,stopped_by_request,24.64,25.28,77,162,57.346472223225575,0.1441188168867568,85,52.0,False
+angle_60,completed,40,40.0,125,231,61.95576571692967,0.14727040241926406,106,53,True
+angle_90,completed,40,40.0,125,136,74.14077034435276,0.1513537601382227,11,28.0,True
+angle_140,completed,40,40.0,125,133,116.21867575865214,0.8466809770727322,8,28,True

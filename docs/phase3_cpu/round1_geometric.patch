@@ -1,0 +1,265 @@
+diff --git a/backends/next/cuda_stencil.cpp b/backends/next/cuda_stencil.cpp
+index 7736fe4..e57bb4c 100644
+--- a/backends/next/cuda_stencil.cpp
++++ b/backends/next/cuda_stencil.cpp
+@@ -48,7 +48,7 @@ void cuda_stencil(const State& s,const Vec& start,double radius,const WallSampli
+     if (parts.wall && !wall.faces().empty()) {
+         wall.for_each_material([&](const WallSample& q,const std::vector<int>&) {
+             queries.push_back({q.face,q.bary[1],q.bary[2]});
+-            material.push_back({q.face,q.bary,q.area_ratio,0,0});
++            material.push_back({q.face,q.bary,q.area_ratio,0,0,q.wetting_ratio});
+         },radius,WallSampling::MaterialCandidates::face);
+     }
+     std::vector<int> faces,face_offsets{0};
+diff --git a/include/sphipc/wall_sampling.hpp b/include/sphipc/wall_sampling.hpp
+index 195e1ca..b48da91 100644
+--- a/include/sphipc/wall_sampling.hpp
++++ b/include/sphipc/wall_sampling.hpp
+@@ -24,6 +24,7 @@ struct WallSample {
+     double area;
+     double area_ratio;
+     size_t stencil_index=0;
++    double wetting_ratio=0; // Material subtriangle area at its centroid.
+
+     std::array<V3,3> point_load(const V3& force) const {
+         return {bary[0]*force, bary[1]*force, bary[2]*force};
+@@ -36,6 +37,7 @@ struct WallStencilPoint {
+     V3 bary;
+     double area_ratio;
+     size_t begin, end;
++    double wetting_ratio=0;
+ };
+ struct VisibleStencil {
+     std::vector<std::vector<int>> particles;
+diff --git a/src/surface_energy.cpp b/src/surface_energy.cpp
+index 6cd007d..f2d285a 100644
+--- a/src/surface_energy.cpp
++++ b/src/surface_energy.cpp
+@@ -31,6 +31,27 @@ double kernel_gradient_scale(double r,double R,double norm) {
+     return -6*norm*(1-t)*(1-t)/(R*r);
+ }
+
++double kernel_second(double r,double R,double norm) {
++    const double q=r/R;
++    return norm/(R*R)*(q<.5 ? 36*q-12 : 12*(1-q));
++}
++
++// The two tangential eigenvalues coincide. Use the analytic square root of
++// the projected radial kernel Hessian without choosing a tangent frame.
++void liquid_pair_curvature(SurfacePotential& out,int i,int j,const V3& delta,
++                           double R,double norm,double amplitude,SurfaceSearchColumns* columns) {
++    const double r=delta.norm();
++    const double t=std::sqrt(std::max(0.,-amplitude*kernel_gradient_scale(r,R,norm)));
++    const double n=std::sqrt(std::max(0.,-amplitude*kernel_second(r,R,norm)));
++    const V3 unit=r>0 ? V3(delta/r) : V3::Zero();
++    for (int k=0;k<3;++k) {
++        const V3 root=t*V3::Unit(k)+(n-t)*unit[k]*unit;
++        out.write_factor(out.rows,i,root,1,columns);
++        out.write_factor(out.rows,j,-root,1,columns);
++        ++out.rows;
++    }
++}
++
+ // Integral from r to R of W(s) s^2 ds, evaluated without cancellation at R.
+ double exterior_moment(double t) {
+     if (t<.5) {
+@@ -100,10 +121,30 @@ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,c
+         V3 e1,e2;
+         std::vector<int> particle_face(s.nf,-1), side(s.nf);
+         std::array<Row,2> wet_rows;
++        struct NormalTerm { double signed_sum=0,weight=0; V3 bary=V3::Zero(); };
++        std::vector<NormalTerm> normal_terms(tangent?s.nf:0);
++        std::vector<int> wet_nodes;
++        auto finish_face=[&] {
++            if (wet_nodes.empty()) return;
++            const auto& f=wall.faces()[last_face];
++            for (int i:wet_nodes) {
++                auto& t=normal_terms[i];
++                if (t.signed_sum>0) {
++                    const double root=std::sqrt(t.signed_sum);
++                    out.write_factor(out.rows,i,f.normal,root,columns);
++                    for (int j=0;j<3;++j)
++                        out.write_factor(out.rows,f.ids[j],(-t.bary[j]/t.weight)*f.normal,root,columns);
++                    ++out.rows;
++                }
++                t=NormalTerm{};
++            }
++            wet_nodes.clear();
++        };
+         wall.for_each_visible([&](const WallSample& q,const std::vector<int>& particles) {
+             const auto& face=wall.faces()[q.face];
+             const auto& id=face.ids;
+             if (q.face!=last_face) {
++                finish_face();
+                 e1=at(x,id[1])-at(x,id[0]);
+                 e2=at(x,id[2])-at(x,id[0]);
+                 if (c.wetting_reference_area) {
+@@ -112,7 +153,8 @@ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,c
+                 }
+                 last_face=q.face;
+             }
+-            const double delta=contrast.at(face.material);
++            const double delta=q.wetting_ratio>0 ? contrast.at(face.material) : 0.;
++            const double wet_area=q.wetting_ratio*face.area;
+             double coverage[2]={};
+             for (auto& row:wet_rows) row.clear();
+             for (int i:particles) {
+@@ -149,12 +191,12 @@ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,c
+             for (int half=0;half<2;++half) {
+                 const double t=std::min(coverage[half],1.);
+                 if (t==0) continue;
+-                const double chi=t*t*t*(10+t*(-15+6*t)), area=q.area*reference_ratio;
++                const double chi=t*t*t*(10+t*(-15+6*t)), area=wet_area*reference_ratio;
+                 out.wetting+=delta*area*chi;
+                 if (!deriv) continue;
+                 if (!c.wetting_reference_area)
+                     for (int j=0;j<3;++j) {
+-                        const V3 g=delta*chi*q.area*face.grad[j];
++                        const V3 g=delta*chi*wet_area*face.grad[j];
+                         add(out.gradient,id[j],g);
+                         if (load) loads[q.face][j]-=g;
+                     }
+@@ -164,11 +206,27 @@ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,c
+                 for (const auto& b:row) total+=b.value;
+                 for (int j=0;j<3;++j) row.push_back({id[j],-q.bary[j]*total});
+                 const double slope=30*t*t*(1-t)*(1-t);
++                if (tangent) for (int i:particles) {
++                    if ((side[i]>0)!=bool(half)) continue;
++                    const V3 d=at(x,i)-q.position;
++                    const double r=d.norm(),cosine=face.normal.dot(d)/r;
++                    const double transverse=kernel_gradient_scale(r,R,norm);
++                    const double kn=delta*area*slope*2*volume[i]*
++                        (transverse+(kernel_second(r,R,norm)-transverse)*cosine*cosine);
++                    if (kn==0) continue;
++                    auto& term=normal_terms[i];
++                    if (term.weight==0) wet_nodes.push_back(i);
++                    term.signed_sum+=kn;
++                    term.weight+=std::abs(kn);
++                    term.bary+=std::abs(kn)*q.bary;
++                }
+                 if (load) for (int j=0;j<3;++j) loads[q.face][j]+=delta*area*slope*q.bary[j]*total;
+                 accumulate(out,row,delta*area*slope,delta*area*60*t*(1-t)*(1-2*t),tangent,columns);
+             }
+         },R);
++        finish_face();
+     }
++    Vec slopes=tangent?Vec::Zero(s.nf):Vec();
+     for (int i=0;i<s.nf;++i) {
+         if (!s.present(i)) continue;
+         const double d=deficit[i]-c.surface_deficit_deadzone;
+@@ -177,12 +235,18 @@ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,c
+         const double a=c.surface_tension*c.surface_area_scale*volume[i]/c.diameter;
+         out.liquid_gas+=a*d*(d/(h+c.surface_smoothing));
+         if (deriv) {
++            if (tangent) slopes[i]=a*d/h;
+             const double e=c.surface_smoothing/h;
+             accumulate(out,rows[i],a*d/h,a*e*e/h,tangent,columns);
+             if (load) for (auto [face,start]:face_blocks[i])
+                 for (int j=0;j<3;++j) loads[face][j]-=(a*d/h)*rows[i][start+j].value;
+         }
+     }
++    if (tangent) for (int i=0;i<s.nf;++i) for (int j:neighbors[i]) {
++        if (j<=i) continue;
++        const double amplitude=scale*(slopes[i]*volume[j]+slopes[j]*volume[i]);
++        if (amplitude>0) liquid_pair_curvature(out,i,j,at(x,i)-at(x,j),R,norm,amplitude,columns);
++    }
+     if (load) for (int f=0;f<int(loads.size());++f)
+         if (loads[f][0].squaredNorm()+loads[f][1].squaredNorm()+loads[f][2].squaredNorm()>0)
+             load(f,loads[f]);
+diff --git a/src/wall_sampling.cpp b/src/wall_sampling.cpp
+index 97fd16b..d5e7f69 100644
+--- a/src/wall_sampling.cpp
++++ b/src/wall_sampling.cpp
+@@ -10,7 +10,7 @@
+ namespace sphipc {
+
+ struct MaterialQuadrature {
+-    struct Point { V3 bary; double ratio; };
++    struct Point { V3 bary; double ratio,wetting_ratio; };
+     // Preorder. Interior nodes store a split edge and right child. Leaves
+     // store the offset of their seven positive quadrature points.
+     struct Branch { int edge,index; };
+@@ -155,7 +155,7 @@ void FrozenWallVisibility::prepare(const State& material,double diameter,double
+         wall.for_each_visible([&](const WallSample& q,const std::vector<int>& particles) {
+             const size_t begin=cache->links.size();
+             cache->links.insert(cache->links.end(),particles.begin(),particles.end());
+-            cache->points.push_back({q.face,q.bary,q.area_ratio,begin,cache->links.size()});
++            cache->points.push_back({q.face,q.bary,q.area_ratio,begin,cache->links.size(),q.wetting_ratio});
+         },halo);
+     }
+     candidates_=std::move(cache);
+@@ -318,9 +318,9 @@ int split_edge(const std::array<Corner,3>& v,double dx) {
+ template<class Emit>
+ void leaf_samples(const std::array<Corner,3>& v,double area,const Emit& emit) {
+     const V3 sum=v[0].bary+v[1].bary+v[2].bary;
+-    emit(sum/3,.225*area);
++    emit(sum/3,.225*area,area);
+     auto orbit=[&](double b,double weight) {
+-        for (const auto& corner:v) emit(b*sum+(1-3*b)*corner.bary,weight*area);
++        for (const auto& corner:v) emit(b*sum+(1-3*b)*corner.bary,weight*area,0.);
+     };
+     orbit(.4701420641051151,.1323941527885062);
+     orbit(.1012865073234563,.1259391805448271);
+@@ -342,7 +342,7 @@ void quadrature(const std::array<Corner,3>& v, double area, double dx, double su
+     if (local.empty()) return;
+     const int edge=split_edge(v,dx);
+     if (edge<0) {
+-        leaf_samples(v,area,[&](const V3& bary,double ratio){emit(bary,ratio,local);});
++        leaf_samples(v,area,[&](const V3& bary,double ratio,double wet){emit(bary,ratio,wet,local);});
+         return;
+     }
+     const auto& a=v[edge];
+@@ -374,7 +374,7 @@ bool flatten(MaterialQuadrature::Rule& rule,const std::array<Corner,3>& v,double
+     const int node=int(rule.nodes.size());
+     rule.nodes.push_back({edge,int(rule.points.size())});
+     if (edge<0) {
+-        leaf_samples(v,ratio,[&](const V3& bary,double weight){rule.points.push_back({bary,weight});});
++        leaf_samples(v,ratio,[&](const V3& bary,double weight,double wet){rule.points.push_back({bary,weight,wet});});
+         return true;
+     }
+     const auto& a=v[edge]; const auto& b=v[(edge+1)%3]; const auto& c=v[(edge+2)%3];
+@@ -410,7 +410,7 @@ void visit_rule(const MaterialQuadrature::Rule& rule,const std::array<Corner,3>&
+         if (branch.edge<0) {
+             for (int j=0;j<7;++j) {
+                 const auto& p=rule.points[branch.index+j];
+-                emit(p.bary,p.ratio,local);
++                emit(p.bary,p.ratio,p.wetting_ratio,local);
+             }
+         } else {
+             const auto& a=v[branch.edge]; const auto& b=v[(branch.edge+1)%3]; const auto& c=v[(branch.edge+2)%3];
+@@ -459,13 +459,13 @@ void WallSampling::for_each_material(const MaterialVisit& visit,double support,M
+         if (by_face[f].empty()) continue;
+         const auto& face=faces_[f];
+         const auto corners=material_corners(material_,x_,face.ids);
+-        auto sample=[&](const V3& bary,double ratio) {
++        auto sample=[&](const V3& bary,double ratio,double wet) {
+             const V3 q=face.origin+bary[1]*(at(x_,face.ids[1])-face.origin)
+                                   +bary[2]*(at(x_,face.ids[2])-face.origin);
+-            return WallSample{f,face.material,bary,q,ratio*face.area,ratio};
++            return WallSample{f,face.material,bary,q,ratio*face.area,ratio,0,wet};
+         };
+-        auto emit=[&](const V3& bary,double ratio,const std::vector<int>& candidates) {
+-            visit(sample(bary,ratio),candidates);
++        auto emit=[&](const V3& bary,double ratio,double wet,const std::vector<int>& candidates) {
++            visit(sample(bary,ratio,wet),candidates);
+         };
+         if (!rules || rules->faces[f].nodes.empty()) {
+             quadrature(corners,1.,diameter_,support,x_,by_face[f],emit);
+@@ -480,7 +480,7 @@ void WallSampling::for_each_material(const MaterialVisit& visit,double support,M
+             const V3 halo=V3::Constant(support+margin);
+             lo-=halo; hi+=halo;
+             for (const auto& p:rules->faces[f].points) {
+-                const auto q=sample(p.bary,p.ratio);
++                const auto q=sample(p.bary,p.ratio,p.wetting_ratio);
+                 if ((q.position.array()>=lo.array()).all() && (q.position.array()<=hi.array()).all()) visit(q,by_face[f]);
+             }
+         } else {
+@@ -516,7 +516,7 @@ void WallSampling::for_each_visible(const Visit& visit,double support) const {
+             }
+             if (!visible.empty()) {
+                 ScopedJointPhase consumer(timer_,traversal.enclosing());
+-                visit({sample.face,face.material,sample.bary,q,sample.area_ratio*face.area,sample.area_ratio,size_t(&sample-cache.points.data())},visible);
++                visit({sample.face,face.material,sample.bary,q,sample.area_ratio*face.area,sample.area_ratio,size_t(&sample-cache.points.data()),sample.wetting_ratio},visible);
+             }
+         }
+         return;

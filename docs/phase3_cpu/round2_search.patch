@@ -1,0 +1,79 @@
+diff --git a/src/newton.cpp b/src/newton.cpp
+index 160eafc..4b3ee3a 100644
+--- a/src/newton.cpp
++++ b/src/newton.cpp
+@@ -1,6 +1,8 @@
+ #include <sphipc/integrator.hpp>
+ #include <sphipc/joint_cholesky.hpp>
++#include <Eigen/QR>
+ #include <algorithm>
++#include <deque>
+ #include <cmath>
+ #include <iomanip>
+ #include <iostream>
+@@ -14,6 +16,35 @@ namespace {
+ constexpr double armijo_coefficient = 1e-4;
+ constexpr int max_backtracks = 60;
+
++// Anderson mixing of the last six preconditioned corrections within this substep.
++class CorrectionHistory {
++public:
++    Vec extrapolate(const Vec& x, const Vec& correction) {
++        if (last_x.size()) {
++            Vec difference = correction - last_correction;
++            const double scale = difference.norm();
++            if (scale > 0 && std::isfinite(scale)) {
++                if (columns.size() == 6) columns.pop_front();
++                columns.push_back({difference / scale, (x - last_x + difference) / scale});
++            }
++        }
++        last_x = x;
++        last_correction = correction;
++        if (columns.empty()) return {};
++        Eigen::MatrixXd differences(x.size(), columns.size());
++        for (size_t j = 0; j < columns.size(); ++j) differences.col(j) = columns[j].difference;
++        const Vec weights = differences.colPivHouseholderQr().solve(correction);
++        Vec result = correction;
++        for (size_t j = 0; j < columns.size(); ++j) result -= weights[j] * columns[j].update;
++        return result;
++    }
++
++private:
++    struct Column { Vec difference, update; };
++    std::deque<Column> columns;
++    Vec last_x, last_correction;
++};
++
+ double feasible_newton_step(const Integrator& sim, const Vec& x, const Vec& p, Stats& stats) {
+     const auto t = Clock::now();
+     double alpha = sim.contact.feasible_step(x, p, &stats);
+@@ -85,6 +116,7 @@ Vec Integrator::nonlinear(const Vec& start, const Vec& target, Stats& stats, Sol
+     Vec x = start;
+     const double dt = cfg.dt;
+     double last_gradient = 0, last_alpha = 1;
++    CorrectionHistory search_history;
+     for (int iteration = 0; iteration < cfg.max_newton; ++iteration) {
+         const auto assembly_start = Clock::now();
+         StepLinearization current;
+@@ -148,7 +180,20 @@ Vec Integrator::nonlinear(const Vec& start, const Vec& target, Stats& stats, Sol
+         for (int j=0; j<x.size() && at_roundoff_equilibrium; ++j)
+             at_roundoff_equilibrium = std::abs(direction[j]) <= 8*std::numeric_limits<double>::epsilon()*
+                 std::max(cfg.diameter,std::abs(x[j]));
+-        last_alpha = backtrack(x, target, current, direction, stats, at_roundoff_equilibrium);
++        bool extrapolated = false;
++        if (state.nf && cfg.surface_tension > 0 && !converged) {
++            const Vec trial = search_history.extrapolate(x, direction);
++            if (trial.size() && trial.allFinite() && current.g.dot(trial) < 0) {
++                try {
++                    last_alpha = backtrack(x, target, current, trial, stats, false);
++                    extrapolated = true;
++                } catch (const StepRejected&) {
++                    search_history = CorrectionHistory{};
++                }
++            }
++        }
++        if (!extrapolated)
++            last_alpha = backtrack(x, target, current, direction, stats, at_roundoff_equilibrium);
+         if (last_alpha == 0) {
+             stats.final_gradient_norm = last_gradient;
+             return x;

@@ -1,0 +1,5 @@
+case,dofs,cuda_pcg_true_relative,cuda_direct_true_relative
+drop,81,1.971e-12,5.802e-16
+frog,102,9.748e-12,9.622e-16
+plunger,102,1.923e-12,2.594e-15
+direct,30,5.070e-16,8.073e-16

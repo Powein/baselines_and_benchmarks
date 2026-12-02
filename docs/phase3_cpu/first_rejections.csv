@@ -1,0 +1,10 @@
+model,run,first_attempt_ms,joint_solves,velocity_step_m_s,gradient_norm,last_alpha,last_pcg_true_residual,max_pcg_true_residual,raw
+s90_outer,standard_0_36,0.25,80,2.43069e-02,3.76930e-12,1.00000e+00,9.740995711073381e-05,9.993277230847629e-05,runs/phase3_cpu/s90_outer/standard_0_36/native_raw/advance
+s90_outer,angle_30_0_3.2,0.32,80,1.38977e-02,3.83547e-12,1.00000e+00,9.6059144091815204e-05,9.973748534928137e-05,runs/phase3_cpu/s90_outer/angle_30_0_3.2/native_raw/advance
+s90_outer,angle_30_32_35.2,0.32,80,4.45841e-02,9.19042e-12,6.25000e-02,9.7683357832450296e-05,9.997368255331821e-05,runs/phase3_cpu/s90_outer/angle_30_32_35.2/native_raw/advance
+round1,standard_0_36,0.25,80,2.11691e-02,3.32544e-12,1.00000e+00,9.9313918504297878e-05,9.988288236208526e-05,runs/phase3_cpu/round1/standard_0_36/native_raw/advance
+round1,angle_30_0_3.2,0.32,80,5.68347e-03,3.68396e-12,1.00000e+00,9.0349183223283657e-05,9.999579979986587e-05,runs/phase3_cpu/round1/angle_30_0_3.2/native_raw/advance
+round1,angle_30_32_35.2,0.32,80,1.25618e-01,2.43945e-11,1.25000e-01,9.8125757089272906e-05,9.998739575504544e-05,runs/phase3_cpu/round1/angle_30_32_35.2/native_raw/advance
+round2,standard_0_36,0.25,80,3.31168e-02,1.41543e-11,1.00000e+00,9.7089102397651995e-05,9.886438903184917e-05,runs/phase3_cpu/round2/standard_0_36/native_raw/advance
+round2,angle_30_0_3.2,0.32,80,8.78062e-03,6.55697e-12,1.00000e+00,9.809544366682637e-05,9.998421733143382e-05,runs/phase3_cpu/round2/angle_30_0_3.2/native_raw/advance
+round2,angle_30_32_35.2,0.32,80,3.85339e-02,8.73793e-12,2.50000e-01,9.6317636970410383e-05,9.998926544697611e-05,runs/phase3_cpu/round2/angle_30_32_35.2/native_raw/advance
