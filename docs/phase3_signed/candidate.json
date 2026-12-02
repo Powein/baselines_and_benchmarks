@@ -1,0 +1,8 @@
+{
+  "source": "25a87464e12ffa67072bc33d1a7130fdebf1a304",
+  "experimental_patch_sha256": "0d6fa3a4ae5cdb3573e689cb0e24a808d1e4f629a31df1c8183582ff54ed6782",
+  "candidate_exe_sha256": "645d83160f8f8d35fbbc2f7e001c5efdbb2f3652fa2510205d7c72a3430b6c35",
+  "compiler": "GNU 16.2.0 -O3 -DNDEBUG, FP64",
+  "linked": "Pinned dependency archives from the workstation Release build",
+  "note": "The experimental overlay links the existing version header. Use this source and executable hash for trial provenance."
+}

@@ -1,0 +1,908 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -63,7 +63,7 @@
+   add_library(sphipc
+     src/state.cpp src/fluid.cpp src/particle_density.cpp src/particle_potential.cpp src/surface_energy.cpp src/incremental_volume.cpp src/wall_sampling.cpp src/wall_viscosity.cpp
+     src/fem.cpp src/quadratic_fem.cpp src/p2_orientation.cpp src/contact.cpp src/solid_contact.cpp src/solid_contact_work.cpp
+-    src/linear.cpp src/joint_cholesky.cpp src/energy.cpp src/step_backend.cpp src/newton.cpp src/solver.cpp src/interval.cpp src/scene.cpp)
++    src/linear.cpp src/joint_cholesky.cpp src/signed_geometry.cpp src/energy.cpp src/step_backend.cpp src/newton.cpp src/solver.cpp src/interval.cpp src/scene.cpp)
+   target_include_directories(sphipc PUBLIC include)
+   target_link_libraries(sphipc PUBLIC ipc::toolkit TBB::tbb)
+   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9)
+diff --git a/include/sphipc/integrator.hpp b/include/sphipc/integrator.hpp
+--- a/include/sphipc/integrator.hpp
++++ b/include/sphipc/integrator.hpp
+@@ -5,6 +5,7 @@
+ #include <sphipc/fluid.hpp>
+ #include <sphipc/linear.hpp>
+ #include <sphipc/step_backend.hpp>
++#include <sphipc/signed_geometry.hpp>
+ #include <stdexcept>
+ 
+ namespace sphipc {
+@@ -17,6 +18,7 @@
+     Sparse nonlinear; // Constrained elasticity and current contacts.
+ };
+ struct JointTangent : StepOperator {
++    std::shared_ptr<SignedGeometry> geometry;
+     Sparse base, particle_rows; // Constrained base and dt-scaled PSD particle factors.
+     Vec apply(const Vec&) const;
+     Vec apply_Av(const Vec& v) const override { return apply(v); }
+diff --git a/include/sphipc/linear.hpp b/include/sphipc/linear.hpp
+--- a/include/sphipc/linear.hpp
++++ b/include/sphipc/linear.hpp
+@@ -2,10 +2,16 @@
+ 
+ #include <sphipc/types.hpp>
+ #include <functional>
++#include <stdexcept>
+ 
+ namespace sphipc {
+ 
+ enum class SolvePurpose { NewtonDirection, SmallReference };
++struct CurvatureFailure : std::runtime_error {
++    Vec witness;
++    double quadratic;
++    CurvatureFailure(const char* message,Vec p,double value):std::runtime_error(message),witness(std::move(p)),quadratic(value) {}
++};
+ inline constexpr double reference_residual_tolerance = 1e-7;
+ 
+ struct LinearResult {
+diff --git a/include/sphipc/particle_potential.hpp b/include/sphipc/particle_potential.hpp
+--- a/include/sphipc/particle_potential.hpp
++++ b/include/sphipc/particle_potential.hpp
+@@ -8,6 +8,7 @@
+ inline constexpr double pressure_transition = .002; // fractional excess density
+ 
+ class FrozenWallVisibility;
++class SignedGeometry;
+ struct ParticlePotential {
+     double pressure = 0, repulsion = 0;
+     double energy() const { return pressure + repulsion; }
+@@ -26,7 +27,7 @@
+ ParticlePotential particle_potential(const State&,const Config&,const Vec& x,const FrozenWallVisibility&,
+                                      bool gradient=false,bool tangent=false,
+                                      const Vec& direction=Vec(),const ParticleWallLoad& wall_load={},
+-                                     JointPhaseTimer* timer=nullptr,bool device_trial=false);
++                                     JointPhaseTimer* timer=nullptr,bool device_trial=false,SignedGeometry* geometry=nullptr);
+ double particle_energy_change(const State&,const Config&,const Vec& start,const Vec& end,
+                               const Vec& displacement,const FrozenWallVisibility&);
+ double particle_energy_change(const State&, const Config&, const Vec& start,
+diff --git a/include/sphipc/signed_geometry.hpp b/include/sphipc/signed_geometry.hpp
+new file mode 100644
+--- /dev/null
++++ b/include/sphipc/signed_geometry.hpp
+@@ -0,0 +1,47 @@
++#pragma once
++#include <sphipc/wall_sampling.hpp>
++#include <cstdint>
++#include <unordered_map>
++
++namespace sphipc {
++// Hessians of the inner functions have only material-face or 1-hop support.
++// A negative outer derivative keeps its own row in the factored operator.
++class SignedGeometry {
++    struct Edge { int i,j; M3 block; };
++    const State& s_;
++    double dt_;
++    std::vector<M3> diagonal_;
++    std::vector<Edge> edges_;
++    std::unordered_map<std::uint64_t,size_t> lookup_;
++    std::vector<Triplet> negative_entries_;
++    int rows_=0;
++    Sparse negative_;
++public:
++    SignedGeometry(const State& s,double dt):s_(s),dt_(dt),diagonal_(s.nodes(),M3::Zero()) {}
++    bool free(int i) const { return !s_.constrained(i); }
++    void block(int i,int j,const M3& H);
++    void bond(int i,int j,const M3& H);
++    template<class Row> void negative_row(const Row& row,double magnitude) {
++        const double weight=dt_*std::sqrt(magnitude);
++        for (const auto& b:row) if (free(b.node))
++            for (int a=0;a<3;++a) if (b.value[a]!=0.)
++                negative_entries_.emplace_back(rows_,3*b.node+a,weight*b.value[a]);
++        ++rows_;
++    }
++    void finish();
++    void apply(const Vec& v,Vec& out) const;
++    void add_diagonal(std::vector<M3>& blocks) const;
++};
++
++M3 radial_hessian(const V3& r,double transverse,double longitudinal);
++
++// Chain rule for E(r,A), r = x_i - sum bary_k v_k, A = (v1-v0) x (v2-v0)/2.
++struct FaceCurvature {
++    const WallFace& f;
++    bool moving;
++    std::array<M3,4> J;
++    FaceCurvature(const SignedGeometry&,const WallFace&,const Vec&);
++    void add(SignedGeometry&,int particle,const V3& bary,const M3& rr,
++             const M3& rA,const M3& AA,const V3& gradA) const;
++};
++}
+diff --git a/include/sphipc/surface_energy.hpp b/include/sphipc/surface_energy.hpp
+--- a/include/sphipc/surface_energy.hpp
++++ b/include/sphipc/surface_energy.hpp
+@@ -3,6 +3,7 @@
+ #include <sphipc/wall_sampling.hpp>
+ 
+ namespace sphipc {
++class SignedGeometry;
+ 
+ class SurfaceSearchColumns {
+     struct Entry { int row; unsigned mask; std::array<double,3> value; };
+@@ -34,6 +35,6 @@
+ SurfacePotential surface_potential(const State&,const Config&,const Vec&,const FrozenWallVisibility&,
+                                    bool gradient=false,bool tangent=false,const SurfaceWallLoad& load={},
+                                    JointPhaseTimer* timer=nullptr,bool device_trial=false,
+-                                   SurfaceSearchColumns* columns=nullptr);
++                                   SurfaceSearchColumns* columns=nullptr,SignedGeometry* geometry=nullptr);
+ 
+ } // namespace sphipc
+diff --git a/include/sphipc/wall_sampling.hpp b/include/sphipc/wall_sampling.hpp
+--- a/include/sphipc/wall_sampling.hpp
++++ b/include/sphipc/wall_sampling.hpp
+@@ -24,6 +24,7 @@
+     double area;
+     double area_ratio;
+     size_t stencil_index=0;
++    double wetting_ratio=0; // Material subtriangle area at its centroid.
+ 
+     std::array<V3,3> point_load(const V3& force) const {
+         return {bary[0]*force, bary[1]*force, bary[2]*force};
+@@ -36,6 +37,7 @@
+     V3 bary;
+     double area_ratio;
+     size_t begin, end;
++    double wetting_ratio=0;
+ };
+ struct VisibleStencil {
+     std::vector<std::vector<int>> particles;
+diff --git a/src/energy.cpp b/src/energy.cpp
+--- a/src/energy.cpp
++++ b/src/energy.cpp
+@@ -72,6 +72,7 @@
+ 
+ Vec JointTangent::apply(const Vec& v) const {
+     Vec out = base*v;
++    if (geometry) geometry->apply(v,out);
+     if (particle_rows.nonZeros()) {
+         const Vec projected = particle_rows*v;
+         out += particle_rows.transpose()*projected;
+@@ -100,6 +101,7 @@
+             }
+         }
+     }
++    if (geometry) geometry->add_diagonal(blocks);
+     return blocks;
+ }
+ 
+@@ -117,6 +119,9 @@
+     if (derivatives)
+         out.g = mass.cwiseProduct(displacement);
+     std::vector<Triplet> entries;
++    if (hessian && state.nf && (cfg.bulk_modulus>0 || cfg.repulsion_modulus>0 || cfg.surface_tension>0))
++        out.tangent.geometry=std::make_shared<SignedGeometry>(state,cfg.dt);
++    auto* geometry=out.tangent.geometry.get();
+     auto* detail = timings ? &timer : nullptr;
+     timer.switch_to(&JointTimings::viscosity_ms);
+     out.e += dt_squared * fluid.viscosity_energy(x);
+@@ -124,7 +129,7 @@
+         out.g.head(fluid.x0.size()) += dt_squared * fluid.viscosity_gradient(x);
+     if (state.nf && (cfg.bulk_modulus > 0 || cfg.repulsion_modulus > 0)) {
+         timer.switch_to(&JointTimings::pressure_repulsion_ms);
+-        auto particles = particle_potential(state,cfg,x,fluid.visibility,derivatives,hessian,Vec(),{},detail,true);
++        auto particles = particle_potential(state,cfg,x,fluid.visibility,derivatives,hessian,Vec(),{},detail,true,geometry);
+         out.e += dt_squared * particles.energy();
+         if (derivatives) out.g += dt_squared * particles.gradient;
+         if (hessian) {
+@@ -138,7 +143,7 @@
+         std::optional<SurfaceSearchColumns> columns;
+         if (hessian) columns.emplace(state,cfg.dt);
+         auto surface=surface_potential(state,cfg,x,fluid.visibility,derivatives,hessian,{},detail,true,
+-                                       columns?&*columns:nullptr);
++                                       columns?&*columns:nullptr,geometry);
+         out.e+=dt_squared*surface.energy();
+         if (derivatives) out.g+=dt_squared*surface.gradient;
+         if (hessian && surface.columns.cols()) {
+@@ -147,6 +152,7 @@
+             append_frozen_rows(out.tangent.particle_rows,surface.columns);
+         } else if (hessian && surface.rows) columns->append_to(out.tangent.particle_rows,surface.rows);
+     }
++    if (geometry) geometry->finish();
+     const auto& inc=fluid.incremental;
+     if (inc.factor.nonZeros()) {
+         timer.switch_to(&JointTimings::incremental_volume_ms);
+diff --git a/src/linear.cpp b/src/linear.cpp
+--- a/src/linear.cpp
++++ b/src/linear.cpp
+@@ -2,6 +2,7 @@
+ #include "linear_refinement.hpp"
+ #include <algorithm>
+ #include <Eigen/Cholesky>
++#include <Eigen/Eigenvalues>
+ #include <Eigen/SparseCholesky>
+ #include <cmath>
+ #include <stdexcept>
+@@ -21,8 +22,12 @@
+     inverse_diagonal.reserve(diagonal.size());
+     for (const auto& D : diagonal) {
+         Eigen::LLT<M3> llt(.5 * (D + D.transpose()));
+-        if (llt.info() != Eigen::Success)
+-            throw std::runtime_error("PCG requires a positive-definite preconditioner block");
++        if (llt.info() != Eigen::Success) {
++            Eigen::SelfAdjointEigenSolver<M3> eig(.5*(D+D.transpose()));
++            Vec p=Vec::Zero(n);
++            p.segment<3>(3*int(inverse_diagonal.size()))=eig.eigenvectors().col(0);
++            throw CurvatureFailure("PCG requires a positive-definite preconditioner block",std::move(p),eig.eigenvalues()[0]);
++        }
+         inverse_diagonal.push_back(llt.solve(M3::Identity()));
+     }
+     auto previous_sample = Clock::now();
+@@ -51,8 +56,7 @@
+         Vec product = apply(p);
+         double curvature = p.dot(product);
+         if (!(curvature > 0) || !std::isfinite(curvature))
+-            throw std::runtime_error(
+-                "PCG: nonpositive curvature; refusing CG on indefinite operator");
++            throw CurvatureFailure("PCG: nonpositive curvature",p,curvature);
+         double alpha = rz / curvature;
+         out.x += alpha * p;
+         r -= alpha * product;
+diff --git a/src/newton.cpp b/src/newton.cpp
+--- a/src/newton.cpp
++++ b/src/newton.cpp
+@@ -3,6 +3,8 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <iomanip>
++#include <fstream>
++#include <cstdlib>
+ #include <iostream>
+ #include <limits>
+ #include <sstream>
+@@ -13,6 +15,66 @@
+ 
+ constexpr double armijo_coefficient = 1e-4;
+ constexpr int max_backtracks = 60;
++
++struct ShiftInfo {
++    double lambda=0,lowest_rayleigh=0,unshifted_residual=0;
++    int retries=0,negative_node=-1;
++};
++
++LinearResult signed_direction(const StepOperator& op,const Vec& rhs,const Vec& mass,ShiftInfo& info) {
++    const auto start=Clock::now();
++    const auto original=op.diagonal_blocks();
++    for (;info.retries<26;++info.retries) {
++        auto blocks=original;
++        for (int i=0;i<int(blocks.size());++i) blocks[i].diagonal().array()+=info.lambda*mass[3*i];
++        auto apply=[&](const Vec& p) -> Vec {
++            Vec v=op.apply_Av(p);
++            if (info.lambda>0) v.array()+=info.lambda*mass.array()*p.array();
++            return v;
++        };
++        try {
++            auto result=pcg(apply,rhs,blocks,1e-4,300,SolvePurpose::NewtonDirection);
++            // The true residual of the equation just solved and that of the
++            // unshifted Newton equation are distinct whenever lambda is positive.
++            const Vec residual=op.residual(rhs,result.x);
++            const double norm=std::max(rhs.norm(),1e-30);
++            info.unshifted_residual=residual.norm()/norm;
++            result.residual=(residual-info.lambda*mass.cwiseProduct(result.x)).norm()/norm;
++            if (result.residual<=1.000001e-4 && (rhs.squaredNorm()==0 || rhs.dot(result.x)>0)) {
++                result.elapsed_ms=ms(start);
++                return result;
++            }
++        } catch (const CurvatureFailure& failure) {
++            const auto weights=mass.cwiseProduct(failure.witness.cwiseProduct(failure.witness));
++            const double ray=failure.quadratic/weights.sum()-info.lambda;
++            if (!std::isfinite(ray)) throw;
++            if (ray<info.lowest_rayleigh) {
++                info.lowest_rayleigh=ray;
++                Eigen::Index k; weights.maxCoeff(&k); info.negative_node=int(k/3);
++            }
++        }
++        info.lambda=std::max({.125,2*info.lambda,1.25*(-info.lowest_rayleigh)+.125});
++    }
++    throw StepRejected("Failed to regularize the signed Newton equation");
++}
++
++void trace_iteration(int iteration,double dt,const State& s,const Vec& x,const Vec& g,
++                     const ShiftInfo& shift,const LinearResult& result,double alpha,double correction,double secant) {
++    const char* file=std::getenv("SPHIPC_TRIAL_TRACE");
++    if (!file || !*file) return;
++    static std::ofstream stream(file);
++    if (stream.tellp()==0)
++        stream<<"iteration,dt,lambda,retries,min_rayleigh,negative_node,pcg,shifted_residual,unshifted_residual,alpha,velocity,scaled_grad,grad_norm,grad_node,grad_node_y,secant_model\n";
++    double grad=0;int worst=-1;
++    for (int i=0;i<s.nodes();++i) if (!s.constrained(i)) {
++        const double a=at(g,i).lpNorm<Eigen::Infinity>()/(s.mass[i]*dt);
++        if (a>grad) {grad=a;worst=i;}
++    }
++    stream<<std::setprecision(12)<<iteration<<','<<dt<<','<<shift.lambda<<','<<shift.retries<<','<<shift.lowest_rayleigh<<','
++          <<shift.negative_node<<','<<result.iterations<<','<<result.residual<<','<<shift.unshifted_residual<<','<<alpha<<','
++          <<correction<<','<<grad<<','<<g.norm()<<','<<worst<<','<<(worst>=0?at(x,worst).y():0)<<','<<secant<<'\n';
++    if (iteration==0 || alpha==0) stream.flush();
++}
+ 
+ double feasible_newton_step(const Integrator& sim, const Vec& x, const Vec& p, Stats& stats) {
+     const auto t = Clock::now();
+@@ -85,6 +147,9 @@
+     Vec x = start;
+     const double dt = cfg.dt;
+     double last_gradient = 0, last_alpha = 1;
++    double lambda=0;
++    Vec mass=mass_dofs(state),previous_g,previous_x;
++    for (int i=0;i<state.nodes();++i) if (state.constrained(i)) mass.segment<3>(3*i).setZero();
+     for (int iteration = 0; iteration < cfg.max_newton; ++iteration) {
+         const auto assembly_start = Clock::now();
+         StepLinearization current;
+@@ -99,8 +164,13 @@
+         if (!current.op) throw std::logic_error("Step backend did not return the requested Newton operator");
+         if (observer) observer->newton_operator(*this, iteration, x, target, -current.g, *current.op);
+         LinearResult solve;
++        ShiftInfo shift;
++        shift.lambda=lambda;
++        const auto* cpu=dynamic_cast<const JointTangent*>(current.op.get());
++        const bool signed_op=cpu && cpu->geometry;
+         try {
+-            solve = step_backend->solve_linear(*current.op, -current.g, joint_factor, stats.joint);
++            if (signed_op) solve=signed_direction(*current.op,-current.g,mass,shift);
++            else solve = step_backend->solve_linear(*current.op, -current.g, joint_factor, stats.joint);
+         } catch (const std::runtime_error& error) {
+             throw StepRejected(error.what());
+         }
+@@ -139,7 +209,15 @@
+         // The first Joint iterate is the previous free position. Discarding
+         // its correction each step pins a slowly driven or coasting particle
+         // indefinitely, even when the correction is exactly representable.
++        double secant=0;
++        if (previous_g.size()) {
++            const Vec dx=x-previous_x;
++            const double model=-last_alpha*previous_g.dot(dx);
++            if (model>0) secant=dx.dot(current.g-previous_g)/model;
++        }
++        if (signed_op && std::getenv("SPHIPC_TRIAL_TRACE")) {previous_g=current.g; previous_x=x;}
+         if (converged && (iteration!=0 || x + direction == x)) {
++            if (signed_op) trace_iteration(iteration,dt,state,x,current.g,shift,solve,0,velocity_step,secant);
+             stats.final_gradient_norm = current.g.norm();
+             return x;
+         }
+@@ -149,6 +227,11 @@
+             at_roundoff_equilibrium = std::abs(direction[j]) <= 8*std::numeric_limits<double>::epsilon()*
+                 std::max(cfg.diameter,std::abs(x[j]));
+         last_alpha = backtrack(x, target, current, direction, stats, at_roundoff_equilibrium);
++        if (signed_op) {
++            trace_iteration(iteration,dt,state,previous_x.size()?previous_x:x,current.g,shift,solve,last_alpha,velocity_step,secant);
++            lambda=shift.lambda*(last_alpha>=.75 ? .2 : .75);
++            if (lambda<.1) lambda=0;
++        }
+         if (last_alpha == 0) {
+             stats.final_gradient_norm = last_gradient;
+             return x;
+diff --git a/src/particle_potential.cpp b/src/particle_potential.cpp
+--- a/src/particle_potential.cpp
++++ b/src/particle_potential.cpp
+@@ -1,6 +1,8 @@
+ #include <sphipc/particle_potential.hpp>
+ #include <sphipc/fluid.hpp>
+ #include "particle_density.hpp"
++#include "wall_kernel.hpp"
++#include <sphipc/signed_geometry.hpp>
+ #include <algorithm>
+ #include <cmath>
+ #include <iterator>
+@@ -86,7 +88,7 @@
+ 
+ ParticlePotential particle_potential(const State& s,const Config& c,const Vec& x,const FrozenWallVisibility& frozen,
+                                      bool gradient,bool tangent,const Vec& direction,const ParticleWallLoad& wall_load,
+-                                     JointPhaseTimer* timer,bool device_trial) {
++                                     JointPhaseTimer* timer,bool device_trial,SignedGeometry* geometry) {
+     const double R = 2*c.diameter, normalization = 8/(pi()*R*R*R);
+     const bool signed_action = direction.size() != 0;
+     const bool rows = tangent || signed_action;
+@@ -178,7 +180,9 @@
+                 add(out.gradient,i,radial*unit);
+                 add(out.gradient,j,-radial*unit);
+             }
+-            if (rows) {
++            if (geometry) {
++                geometry->bond(i,j,radial_hessian(offset,radial/r,scale*b.second/(cutoff*cutoff)));
++            } else if (rows) {
+                 const V3 block = std::sqrt(scale*b.second)/cutoff*unit;
+                 factor_block(entries,row,i,block);
+                 factor_block(entries,row++,j,-block);
+@@ -201,11 +205,35 @@
+             const V3 offset = at(x,i)-at(x,j);
+             const double r = offset.norm();
+             const double curvature = pair_slope * normalization/(c.rho0*R*R) * kernel_curvature(r/R);
++            if (geometry) {
++                const double transverse=r>0 ? pair_slope*normalization*kernel_slope(r/R)/(c.rho0*R*r) : curvature;
++                geometry->bond(i,j,radial_hessian(offset,transverse,curvature));
++                continue;
++            }
+             if (curvature <= 0 || r == 0) continue;
+             const V3 block = (std::sqrt(curvature)/r)*offset;
+             factor_block(entries,row,i,block);
+             factor_block(entries,row++,j,-block);
+         }
++    }
++    if (geometry && frozen.tree() && pressure_slopes.size() && pressure_slopes.maxCoeff()>0) {
++        const WallSampling wall(s,x,c.diameter,frozen,0,timer);
++        const double dx2=c.diameter*c.diameter, coefficient=wall_kernel_coefficient()/dx2;
++        wall.for_each_visible([&](const WallSample& q,const std::vector<int>& particles) {
++            const WallFace& f=wall.faces()[q.face];
++            FaceCurvature face(*geometry,f,x);
++            for (int i:particles) {
++                if (pressure_slopes[i]==0) continue;
++                const V3 r=at(x,i)-q.position;
++                const double t=1-r.squaredNorm()/dx2, a=pressure_slopes[i]*coefficient*q.area;
++                const double k=-6*a*t*t/dx2;
++                const M3 rr=k*M3::Identity()+(24*a*t/(dx2*dx2))*r*r.transpose();
++                if (!face.moving) { geometry->block(i,i,rr); continue; }
++                const double area_slope=a*t*t*t/f.area;
++                face.add(*geometry,i,q.bary,rr,(k/f.area)*r*f.normal.transpose(),
++                         (area_slope/f.area)*(M3::Identity()-f.normal*f.normal.transpose()),area_slope*f.normal);
++            }
++        },c.diameter);
+     }
+     if (rows) {
+         out.factor.resize(row, x.size());
+diff --git a/src/signed_geometry.cpp b/src/signed_geometry.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/signed_geometry.cpp
+@@ -0,0 +1,77 @@
++#include <sphipc/signed_geometry.hpp>
++
++namespace sphipc {
++void SignedGeometry::block(int i,int j,const M3& H) {
++    if (!free(i) || !free(j)) return;
++    const double scale=dt_*dt_;
++    if (i==j) {diagonal_[i]+=scale*H; return;}
++    const int lo=std::min(i,j), hi=std::max(i,j);
++    const auto key=(std::uint64_t(lo)<<32)|std::uint32_t(hi);
++    const auto [it,inserted]=lookup_.emplace(key,edges_.size());
++    if (inserted) edges_.push_back({lo,hi,M3::Zero()});
++    if (i==lo) edges_[it->second].block+=scale*H;
++    else edges_[it->second].block+=scale*H.transpose();
++}
++void SignedGeometry::bond(int i,int j,const M3& H) {
++    block(i,i,H); block(j,j,H); block(i,j,-H);
++}
++void SignedGeometry::finish() {
++    negative_.resize(rows_,s_.dofs());
++    negative_.setFromTriplets(negative_entries_.begin(),negative_entries_.end());
++    negative_entries_.clear(); lookup_.clear();
++}
++void SignedGeometry::apply(const Vec& v,Vec& out) const {
++    for (int i=0;i<int(diagonal_.size());++i)
++        out.segment<3>(3*i).noalias()+=diagonal_[i]*v.segment<3>(3*i);
++    for (const auto& e:edges_) {
++        out.segment<3>(3*e.i).noalias()+=e.block*v.segment<3>(3*e.j);
++        out.segment<3>(3*e.j).noalias()+=e.block.transpose()*v.segment<3>(3*e.i);
++    }
++    if (negative_.nonZeros()) {
++        const Vec t=negative_*v;
++        out.noalias()-=negative_.transpose()*t;
++    }
++}
++void SignedGeometry::add_diagonal(std::vector<M3>& blocks) const {
++    for (int i=0;i<int(blocks.size());++i) {
++        blocks[i]+=diagonal_[i];
++        if (!negative_.nonZeros()) continue;
++        for (int a=0;a<3;++a) for (int b=0;b<=a;++b) {
++            const double val=negative_.col(3*i+a).dot(negative_.col(3*i+b));
++            blocks[i](a,b)-=val;
++            if (a!=b) blocks[i](b,a)-=val;
++        }
++    }
++}
++M3 radial_hessian(const V3& r,double transverse,double longitudinal) {
++    M3 H=transverse*M3::Identity();
++    if (r.squaredNorm()>0) H.noalias()+=((longitudinal-transverse)/r.squaredNorm())*r*r.transpose();
++    return H;
++}
++static M3 cross_matrix(const V3& a) {
++    M3 m; m<<0.,-a.z(),a.y(),a.z(),0.,-a.x(),-a.y(),a.x(),0.; return m;
++}
++FaceCurvature::FaceCurvature(const SignedGeometry& g,const WallFace& face,const Vec& x):f(face),
++    moving(g.free(f.ids[0]) || g.free(f.ids[1]) || g.free(f.ids[2])) {
++    if (!moving) return;
++    J[0].setZero();
++    J[2]=-.5*cross_matrix(at(x,f.ids[2])-f.origin);
++    J[3]= .5*cross_matrix(at(x,f.ids[1])-f.origin);
++    J[1]=-J[2]-J[3];
++}
++void FaceCurvature::add(SignedGeometry& g,int particle,const V3& bary,const M3& rr,
++                        const M3& rA,const M3& AA,const V3& gradA) const {
++    if (particle>=0) g.block(particle,particle,rr);
++    if (!moving) return;
++    const int nodes[]={particle,f.ids[0],f.ids[1],f.ids[2]};
++    const double h[]={1.,-bary[0],-bary[1],-bary[2]}, u[]={0.,-1.,1.,0.}, v[]={0.,-1.,0.,1.};
++    const M3 cross=-.5*cross_matrix(gradA);
++    for (int i=(particle<0);i<4;++i) for (int j=std::max(i,1);j<4;++j) {
++        if (!g.free(nodes[i]) || !g.free(nodes[j])) continue;
++        M3 H=h[i]*h[j]*rr+h[i]*rA*J[j]+h[j]*J[i].transpose()*rA.transpose();
++        H.noalias()+=J[i].transpose()*AA*J[j];
++        H+=(u[i]*v[j]-v[i]*u[j])*cross;
++        g.block(nodes[i],nodes[j],H);
++    }
++}
++}
+diff --git a/src/step_backend.cpp b/src/step_backend.cpp
+--- a/src/step_backend.cpp
++++ b/src/step_backend.cpp
+@@ -39,7 +39,7 @@
+                               JointTimings& timings,SolvePurpose purpose) const override {
+         constexpr int small_direct_dofs = 2048;
+         const auto* cpu = dynamic_cast<const JointTangent*>(&op);
+-        if (purpose==SolvePurpose::NewtonDirection && cpu && !cpu->particle_rows.nonZeros() &&
++        if (purpose==SolvePurpose::NewtonDirection && cpu && !cpu->geometry && !cpu->particle_rows.nonZeros() &&
+             (direct || rhs.size() <= small_direct_dofs))
+             return joint_direct_solve(cpu->base, rhs, nullptr, direct, &timings);
+         const auto start = Clock::now();
+@@ -57,7 +57,7 @@
+ } // namespace
+ 
+ Vec JointTangent::residual(const Vec& rhs, const Vec& direction) const {
+-    return particle_rows.nonZeros() ? Vec(rhs - apply_Av(direction))
++    return geometry || particle_rows.nonZeros() ? Vec(rhs - apply_Av(direction))
+                                    : accurate_linear_residual(base, rhs, direction);
+ }
+ 
+diff --git a/src/surface_energy.cpp b/src/surface_energy.cpp
+--- a/src/surface_energy.cpp
++++ b/src/surface_energy.cpp
+@@ -1,5 +1,6 @@
+ #include <sphipc/surface_energy.hpp>
+ #include <sphipc/fluid.hpp>
++#include <sphipc/signed_geometry.hpp>
+ #include <algorithm>
+ #include <cmath>
+ #include <limits>
+@@ -32,6 +33,10 @@
+ }
+ 
+ // Integral from r to R of W(s) s^2 ds, evaluated without cancellation at R.
++double kernel_second(double r,double R,double norm) {
++    const double q=r/R;
++    return norm/(R*R)*(q<.5 ? 36*q-12 : 12*(1-q));
++}
+ double exterior_moment(double t) {
+     if (t<.5) {
+         const double t2=t*t, t3=t2*t;
+@@ -53,7 +58,7 @@
+ }
+ 
+ SurfacePotential surface_potential(const State& s,const Config& c,const Vec& x,const FrozenWallVisibility& sight,
+-                                   bool gradient,bool tangent,const SurfaceWallLoad& load,JointPhaseTimer* timer,bool device_trial,SurfaceSearchColumns* columns) {
++                                   bool gradient,bool tangent,const SurfaceWallLoad& load,JointPhaseTimer* timer,bool device_trial,SurfaceSearchColumns* columns,SignedGeometry* geometry) {
+     SurfacePotential out;
+     const bool deriv=gradient || tangent || bool(load);
+     if (deriv) out.gradient=Vec::Zero(x.size());
+@@ -112,7 +117,8 @@
+                 }
+                 last_face=q.face;
+             }
+-            const double delta=contrast.at(face.material);
++            const double wet_area=q.wetting_ratio*face.area;
++            const double delta=q.wetting_ratio>0 ? contrast.at(face.material) : 0.;
+             double coverage[2]={};
+             for (auto& row:wet_rows) row.clear();
+             for (int i:particles) {
+@@ -149,26 +155,51 @@
+             for (int half=0;half<2;++half) {
+                 const double t=std::min(coverage[half],1.);
+                 if (t==0) continue;
+-                const double chi=t*t*t*(10+t*(-15+6*t)), area=q.area*reference_ratio;
++                const double chi=t*t*t*(10+t*(-15+6*t)), area=wet_area*reference_ratio;
+                 out.wetting+=delta*area*chi;
+                 if (!deriv) continue;
+                 if (!c.wetting_reference_area)
+                     for (int j=0;j<3;++j) {
+-                        const V3 g=delta*chi*q.area*face.grad[j];
++                        const V3 g=delta*chi*wet_area*face.grad[j];
+                         add(out.gradient,id[j],g);
+                         if (load) loads[q.face][j]-=g;
+                     }
++                if (geometry && !c.wetting_reference_area) {
++                    FaceCurvature jet(*geometry,face,x);
++                    if (jet.moving) {
++                        const double a=delta*chi*q.wetting_ratio;
++                        jet.add(*geometry,-1,q.bary,M3::Zero(),M3::Zero(),
++                                (a/face.area)*(M3::Identity()-face.normal*face.normal.transpose()),a*face.normal);
++                    }
++                }
+                 if (t==1) continue;
+                 auto& row=wet_rows[half];
+                 V3 total=V3::Zero();
+                 for (const auto& b:row) total+=b.value;
+                 for (int j=0;j<3;++j) row.push_back({id[j],-q.bary[j]*total});
+                 const double slope=30*t*t*(1-t)*(1-t);
++                if (geometry) {
++                    FaceCurvature jet(*geometry,face,x);
++                    for (size_t k=0;k+3<row.size();++k) {
++                        const int i=row[k].node;
++                        const V3 r=at(x,i)-q.position;
++                        const double dist=r.norm(), w=delta*area*slope*2*volume[i];
++                        const M3 rr=radial_hessian(r,w*kernel_gradient_scale(dist,R,norm),w*kernel_second(dist,R,norm));
++                        if (!jet.moving) {geometry->block(i,i,rr); continue;}
++                        M3 cross=M3::Zero();
++                        if (!c.wetting_reference_area)
++                            cross=delta*q.wetting_ratio*slope*row[k].value*face.normal.transpose();
++                        jet.add(*geometry,i,q.bary,rr,cross,M3::Zero(),V3::Zero());
++                    }
++                    const double curvature=delta*area*60*t*(1-t)*(1-2*t);
++                    if (curvature<0) geometry->negative_row(row,-curvature);
++                }
+                 if (load) for (int j=0;j<3;++j) loads[q.face][j]+=delta*area*slope*q.bary[j]*total;
+                 accumulate(out,row,delta*area*slope,delta*area*60*t*(1-t)*(1-2*t),tangent,columns);
+             }
+         },R);
+     }
++    Vec slopes=geometry?Vec::Zero(s.nf):Vec();
+     for (int i=0;i<s.nf;++i) {
+         if (!s.present(i)) continue;
+         const double d=deficit[i]-c.surface_deficit_deadzone;
+@@ -177,12 +208,43 @@
+         const double a=c.surface_tension*c.surface_area_scale*volume[i]/c.diameter;
+         out.liquid_gas+=a*d*(d/(h+c.surface_smoothing));
+         if (deriv) {
++            if (geometry) slopes[i]=a*d/h;
+             const double e=c.surface_smoothing/h;
+             accumulate(out,rows[i],a*d/h,a*e*e/h,tangent,columns);
+             if (load) for (auto [face,start]:face_blocks[i])
+                 for (int j=0;j<3;++j) loads[face][j]-=(a*d/h)*rows[i][start+j].value;
+         }
+     }
++    if (geometry) {
++        for (int i=0;i<s.nf;++i) for (int j:neighbors[i]) {
++            if (j<=i) continue;
++            const double w=-scale*(slopes[i]*volume[j]+slopes[j]*volume[i]);
++            if (w==0) continue;
++            const V3 r=at(x,i)-at(x,j);
++            const double d=r.norm();
++            geometry->bond(i,j,radial_hessian(r,w*kernel_gradient_scale(d,R,norm),w*kernel_second(d,R,norm)));
++        }
++        if (sight.tree()) {
++            const WallSampling wall(s,x,c.diameter,sight,R,timer);
++            std::vector<int> last(s.nf,-1),side(s.nf);
++            wall.for_each_visible([&](const WallSample& q,const std::vector<int>& particles) {
++                const WallFace& f=wall.faces()[q.face];
++                FaceCurvature jet(*geometry,f,x);
++                for (int i:particles) {
++                    if (slopes[i]==0) continue;
++                    if (last[i]!=q.face) {side[i]=sight.side(i,q.face); last[i]=q.face;}
++                    const double w=-side[i]*slopes[i]*q.area_ratio;
++                    const V3 r=at(x,i)-q.position, A=w*f.area*f.normal;
++                    const double d2=r.squaredNorm(),d=std::sqrt(d2),dot=A.dot(r);
++                    const double k=exterior_moment(d/R)/(d2*d), l=-(cubic_kernel(d,R)+3*k)/d2;
++                    const double m=-(kernel_gradient_scale(d,R,norm)+5*l)/d2;
++                    const M3 rr=l*(A*r.transpose()+r*A.transpose()+dot*M3::Identity())+m*dot*r*r.transpose();
++                    if (!jet.moving) {geometry->block(i,i,rr); continue;}
++                    jet.add(*geometry,i,q.bary,rr,w*(k*M3::Identity()+l*r*r.transpose()),M3::Zero(),w*k*r);
++                }
++            },R);
++        }
++    }
+     if (load) for (int f=0;f<int(loads.size());++f)
+         if (loads[f][0].squaredNorm()+loads[f][1].squaredNorm()+loads[f][2].squaredNorm()>0)
+             load(f,loads[f]);
+diff --git a/src/wall_sampling.cpp b/src/wall_sampling.cpp
+--- a/src/wall_sampling.cpp
++++ b/src/wall_sampling.cpp
+@@ -10,7 +10,7 @@
+ namespace sphipc {
+ 
+ struct MaterialQuadrature {
+-    struct Point { V3 bary; double ratio; };
++    struct Point { V3 bary; double ratio,wetting_ratio; };
+     // Preorder. Interior nodes store a split edge and right child. Leaves
+     // store the offset of their seven positive quadrature points.
+     struct Branch { int edge,index; };
+@@ -155,7 +155,7 @@
+         wall.for_each_visible([&](const WallSample& q,const std::vector<int>& particles) {
+             const size_t begin=cache->links.size();
+             cache->links.insert(cache->links.end(),particles.begin(),particles.end());
+-            cache->points.push_back({q.face,q.bary,q.area_ratio,begin,cache->links.size()});
++            cache->points.push_back({q.face,q.bary,q.area_ratio,begin,cache->links.size(),q.wetting_ratio});
+         },halo);
+     }
+     candidates_=std::move(cache);
+@@ -318,9 +318,9 @@
+ template<class Emit>
+ void leaf_samples(const std::array<Corner,3>& v,double area,const Emit& emit) {
+     const V3 sum=v[0].bary+v[1].bary+v[2].bary;
+-    emit(sum/3,.225*area);
++    emit(sum/3,.225*area,area);
+     auto orbit=[&](double b,double weight) {
+-        for (const auto& corner:v) emit(b*sum+(1-3*b)*corner.bary,weight*area);
++        for (const auto& corner:v) emit(b*sum+(1-3*b)*corner.bary,weight*area,0.);
+     };
+     orbit(.4701420641051151,.1323941527885062);
+     orbit(.1012865073234563,.1259391805448271);
+@@ -342,7 +342,7 @@
+     if (local.empty()) return;
+     const int edge=split_edge(v,dx);
+     if (edge<0) {
+-        leaf_samples(v,area,[&](const V3& bary,double ratio){emit(bary,ratio,local);});
++        leaf_samples(v,area,[&](const V3& bary,double ratio,double wet){emit(bary,ratio,wet,local);});
+         return;
+     }
+     const auto& a=v[edge];
+@@ -374,7 +374,7 @@
+     const int node=int(rule.nodes.size());
+     rule.nodes.push_back({edge,int(rule.points.size())});
+     if (edge<0) {
+-        leaf_samples(v,ratio,[&](const V3& bary,double weight){rule.points.push_back({bary,weight});});
++        leaf_samples(v,ratio,[&](const V3& bary,double weight,double wet){rule.points.push_back({bary,weight,wet});});
+         return true;
+     }
+     const auto& a=v[edge]; const auto& b=v[(edge+1)%3]; const auto& c=v[(edge+2)%3];
+@@ -410,7 +410,7 @@
+         if (branch.edge<0) {
+             for (int j=0;j<7;++j) {
+                 const auto& p=rule.points[branch.index+j];
+-                emit(p.bary,p.ratio,local);
++                emit(p.bary,p.ratio,p.wetting_ratio,local);
+             }
+         } else {
+             const auto& a=v[branch.edge]; const auto& b=v[(branch.edge+1)%3]; const auto& c=v[(branch.edge+2)%3];
+@@ -459,13 +459,13 @@
+         if (by_face[f].empty()) continue;
+         const auto& face=faces_[f];
+         const auto corners=material_corners(material_,x_,face.ids);
+-        auto sample=[&](const V3& bary,double ratio) {
++        auto sample=[&](const V3& bary,double ratio,double wet) {
+             const V3 q=face.origin+bary[1]*(at(x_,face.ids[1])-face.origin)
+                                   +bary[2]*(at(x_,face.ids[2])-face.origin);
+-            return WallSample{f,face.material,bary,q,ratio*face.area,ratio};
++            return WallSample{f,face.material,bary,q,ratio*face.area,ratio,0,wet};
+         };
+-        auto emit=[&](const V3& bary,double ratio,const std::vector<int>& candidates) {
+-            visit(sample(bary,ratio),candidates);
++        auto emit=[&](const V3& bary,double ratio,double wet,const std::vector<int>& candidates) {
++            visit(sample(bary,ratio,wet),candidates);
+         };
+         if (!rules || rules->faces[f].nodes.empty()) {
+             quadrature(corners,1.,diameter_,support,x_,by_face[f],emit);
+@@ -480,7 +480,7 @@
+             const V3 halo=V3::Constant(support+margin);
+             lo-=halo; hi+=halo;
+             for (const auto& p:rules->faces[f].points) {
+-                const auto q=sample(p.bary,p.ratio);
++                const auto q=sample(p.bary,p.ratio,p.wetting_ratio);
+                 if ((q.position.array()>=lo.array()).all() && (q.position.array()<=hi.array()).all()) visit(q,by_face[f]);
+             }
+         } else {
+@@ -516,7 +516,7 @@
+             }
+             if (!visible.empty()) {
+                 ScopedJointPhase consumer(timer_,traversal.enclosing());
+-                visit({sample.face,face.material,sample.bary,q,sample.area_ratio*face.area,sample.area_ratio,size_t(&sample-cache.points.data())},visible);
++                visit({sample.face,face.material,sample.bary,q,sample.area_ratio*face.area,sample.area_ratio,size_t(&sample-cache.points.data()),sample.wetting_ratio},visible);
+             }
+         }
+         return;
+diff --git a/tests/signed_fixed_check.cpp b/tests/signed_fixed_check.cpp
+new file mode 100644
+--- /dev/null
++++ b/tests/signed_fixed_check.cpp
+@@ -0,0 +1,78 @@
++#include <sphipc/integrator.hpp>
++#include <sphipc/particle_potential.hpp>
++#include <sphipc/surface_energy.hpp>
++#include <Eigen/Eigenvalues>
++#include <iomanip>
++#include <iostream>
++
++using namespace sphipc;
++int main() {
++    State s;
++    Config c;
++    c.diameter=.001; s.nf=5; s.x.resize(24);
++    s.x<<.2,.38,.1, -.3,.6,-.5, .8,.8,.3, -.3,-.5,.3, .9,-.7,-.2,
++          -1.5,0,-1.4, 1.6,.05,-.8, -.4,0,1.7;
++    s.x*=c.diameter;
++    s.mass=Vec::Constant(8,3*c.rho0*std::pow(c.diameter,3));
++    s.mass[0]*=.85; s.surface={{5,6,7}}; s.fixed.assign(8,false);
++    s.wall_reference=s.x.tail(9);
++    const FrozenWallVisibility sight(s,s.x);
++    Vec x=s.x;
++    x[19]+=.14*c.diameter; x[23]+=.21*c.diameter;
++    const double h=1e-6*c.diameter;
++    c.equilibrium_angles={30.};
++    std::cout<<std::setprecision(12)<<"model,term,energy,grad_fd,hessian_fd,diag_rel,net_force,net_torque,explicit_true_residual\n";
++    for (int model=0;model<2;++model) {
++        c.surface_support_ratio=model?3:2.5; c.surface_deficit_deadzone=model?0:.05;
++        c.surface_area_scale=model?4.67:15.058680721279503; c.repulsion_cutoff_ratio=model?.8:.9;
++        for (int term=0;term<4;++term) {
++            c.bulk_modulus=term==0?2e5:0.; c.repulsion_modulus=term==1?5e4:0.;
++            c.surface_tension=term>=2?.072:0.; c.equilibrium_angles={term==3?30.:90.};
++            if (term==1 && model) x[3]=-.21*c.diameter;
++            else x[3]=-.3*c.diameter;
++            auto sample=[&](const Vec& pose,SignedGeometry* geom,Vec& g,Sparse* B) -> double {
++                if (term<2) {
++                    auto p=particle_potential(s,c,pose,sight,true,geom,{}, {},nullptr,false,geom);
++                    if (B) *B=std::move(p.factor);
++                    g=std::move(p.gradient); return p.energy();
++                }
++                auto e=surface_potential(s,c,pose,sight,true,geom,{},nullptr,false,nullptr,geom);
++                if (B) { B->resize(e.rows,pose.size()); B->setFromTriplets(e.factor.begin(),e.factor.end()); }
++                g=std::move(e.gradient); return e.energy();
++            };
++            JointTangent H;
++            H.geometry=std::make_shared<SignedGeometry>(s,1.);
++            H.base.resize(x.size(),x.size());
++            Vec g;
++            const double energy=sample(x,H.geometry.get(),g,&H.particle_rows);
++            H.geometry->finish();
++            Mat exact(x.size(),x.size()),fd(x.size(),x.size());
++            Vec gf(x.size());
++            for (int j=0;j<x.size();++j) {
++                const Vec v=Vec::Unit(x.size(),j);
++                Vec a,b;
++                const double plus=sample(x+h*v,nullptr,a,nullptr),minus=sample(x-h*v,nullptr,b,nullptr);
++                gf[j]=(plus-minus)/(2*h); fd.col(j)=(a-b)/(2*h);
++                exact.col(j)=H.apply(v);
++            }
++            const double gradient=(gf-g).norm()/g.norm(), hessian=(exact-fd).norm()/fd.norm();
++            auto blocks=H.diagonal_blocks(); double diag=0;
++            V3 force=V3::Zero(),moment=V3::Zero();
++            for (int i=0;i<s.nodes();++i) {
++                diag=std::max(diag,(blocks[i]-exact.block<3,3>(3*i,3*i)).norm()/exact.norm());
++                force+=at(g,i); moment+=at(x,i).cross(at(g,i));
++            }
++            // Independent small reference. Unit inertia larger than the absolute row sum is SPD.
++            const double inertia=2*exact.cwiseAbs().rowwise().sum().maxCoeff();
++            H.base.setIdentity(); H.base*=inertia;
++            exact.diagonal().array()+=inertia;
++            const Vec rhs=Vec::LinSpaced(x.size(),-.4,.8);
++            auto result=pcg([&](const Vec& v){return H.apply(v);},rhs,H.diagonal_blocks(),1e-11,300,SolvePurpose::SmallReference);
++            const double residual=(exact*result.x-rhs).norm()/rhs.norm();
++            const double f=force.norm()/g.norm(),m=moment.norm()/(c.diameter*g.norm());
++            std::cout<<(model?"R1":"S90")<<','<<term<<','<<energy<<','<<gradient<<','<<hessian<<','<<diag<<','<<f<<','<<m<<','<<residual<<'\n';
++            if (!(gradient<3e-6 && hessian<3e-6 && diag<1e-12 && f<1e-12 && m<1e-12 && residual<1e-7))
++                throw std::runtime_error("Fixed signed-operator check failed");
++        }
++    }
++}
+diff --git a/tests/surface_energy_check.cpp b/tests/surface_energy_check.cpp
+--- a/tests/surface_energy_check.cpp
++++ b/tests/surface_energy_check.cpp
+@@ -17,6 +17,7 @@
+           -1.5,0,-1.4, 1.6,.05,-.8, -.4,0,1.7;
+     s.x*=c.diameter;
+     s.mass=Vec::Constant(8,c.rho0*std::pow(c.diameter,3));
++    s.fixed.assign(8,false);
+     s.mass[0]*=.85;
+     s.surface={{5,6,7}};
+     s.wall_reference=s.x.tail(9);
+@@ -59,6 +60,24 @@
+         }
+         double err=(fd-e.gradient).norm()/e.gradient.norm(), f=force.norm()/e.gradient.norm(),
+                m=torque.norm()/(c.diameter*e.gradient.norm());
++        SignedGeometry geometry(s,1.);
++        auto signed_surface=surface_potential(s,c,x,frozen,true,true,{},nullptr,false,nullptr,&geometry);
++        geometry.finish();
++        Sparse outer(signed_surface.rows,x.size());
++        outer.setFromTriplets(signed_surface.factor.begin(),signed_surface.factor.end());
++        Mat dense(x.size(),x.size());
++        for (int j=0;j<x.size();++j) {
++            Vec v=Vec::Unit(x.size(),j), a=x+h*v,b=x-h*v;
++            Vec hv=outer.transpose()*(outer*v);
++            geometry.apply(v,hv);
++            dense.col(j)=hv;
++            Vec reference_hv=(surface_potential(s,c,a,frozen,true).gradient-
++                              surface_potential(s,c,b,frozen,true).gradient)/(2*h);
++            if ((hv-reference_hv).norm()>2e-6*std::max(reference_hv.norm(),1e-12))
++                throw std::runtime_error("Signed surface geometry FD failed at column "+std::to_string(j));
++        }
++        if ((dense-dense.transpose()).norm()>2e-11*dense.norm())
++            throw std::runtime_error("Asymmetric signed surface Hessian");
+         std::cout<<"reference="<<reference<<" angle="<<angle<<" gradient="<<err<<" force="<<f<<" moment="<<m<<'\n';
+         if (!(err<2e-7 && f<1e-13 && m<1e-13 && (angle!=90 || e.wetting==0)))
+             throw std::runtime_error("Wet energy derivative or invariance check failed");
