@@ -7,6 +7,7 @@ import tempfile
 import numpy as np
 
 from .io import read_json, save_json
+from .particles import dynamic
 
 
 @dataclass
@@ -18,11 +19,14 @@ class Frame:
     active_fluid: np.ndarray | None = None
     outer: bool = True
     stage: int = -1
+    born_fluid: np.ndarray | None = None
+    wall_force_N: np.ndarray | None = None
 
 
-def _write_fields(folder, count, n, nf, frames, optional):
+def _write_fields(folder, count, n, nf, groups, frames, optional):
     shapes = dict(t_s=("<f8", ()), x=("<f8", (n, 3)), outer=("u1", ()), stage=("<i4", ()))
-    fields = dict(v=("<f8", (n, 3)), rho=("<f8", (nf,)), active_fluid=("u1", (nf,)))
+    fields = dict(v=("<f8", (n, 3)), rho=("<f8", (nf,)), active_fluid=("u1", (nf,)), born_fluid=("u1", (nf,)),
+                  wall_force_N=("<f8", (groups, 3)))
     shapes.update({k: fields[k] for k in optional})
     with ExitStack() as stack:
         streams = {}
@@ -42,10 +46,12 @@ def _write_fields(folder, count, n, nf, frames, optional):
                     raise ValueError(f"Invalid {key} shape at frame {i}")
                 if key in ("x", "v") and not np.isfinite(val).all():
                     raise ValueError(f"Nonfinite {key} at frame {i}")
-                if key == "active_fluid" and not np.isin(val, (0, 1)).all():
+                if key in ("active_fluid", "born_fluid") and not np.isin(val, (0, 1)).all():
                     raise ValueError("Invalid active-fluid mask")
                 if key == "rho" and (np.isinf(val).any() or np.any(np.asarray(val) < 0)):
                     raise ValueError("Invalid density")
+                if key == "wall_force_N" and np.isinf(val).any():
+                    raise ValueError("Invalid wall reaction")
                 streams[key].write(np.ascontiguousarray(val, dtype=dtype))
             prev, written = frame.t_s, i + 1
         if written != count:
@@ -56,14 +62,14 @@ def _write_fields(folder, count, n, nf, frames, optional):
 def write_trajectory(target, case, arrays, count, frames, optional=(), provenance=None):
     target = Path(target)
     nf, n = case["counts"]["liquid_slots"], case["counts"]["nodes"]
-    if (case["emitters"] or case["outflows"] or case["counts"]["initial_active_liquid"] != nf) and "active_fluid" not in optional:
+    if (dynamic(case) or "active_initial" in arrays) and "active_fluid" not in optional:
         raise ValueError("Dynamic slots require per-frame activity")
     if target.exists() or count < 1:
         raise ValueError("Expected a new trajectory path and a nonempty frame stream")
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         folder = Path(temp) / "trajectory"
         folder.mkdir()
-        fields = _write_fields(folder, count, n, nf, frames, optional)
+        fields = _write_fields(folder, count, n, nf, len(case["groups"]), frames, optional)
         topology = {"tri": "surface", "tet": "tets", "body_id": "body_id", "surface_material": "surface_material",
                     "mass": "mass", "x_ref": "x_ref", "fixed": "fixed"}
         if "tet10" in arrays:
@@ -98,18 +104,30 @@ class Trajectory:
         return Frame(float(self.t[i]), d["x"][i], d["v"][i] if "v" in d else None,
                      d["rho"][i] if "rho" in d else None,
                      d["active_fluid"][i].astype(bool) if "active_fluid" in d else np.ones(self.nf, bool),
-                     bool(d["outer"][i]), int(d["stage"][i]))
+                     bool(d["outer"][i]), int(d["stage"][i]),
+                     d["born_fluid"][i].astype(bool) if "born_fluid" in d else None,
+                     d["wall_force_N"][i] if "wall_force_N" in d else None)
 
     def at_time(self, t):
         """Display interpolation only. Birth/death events take effect at their stored endpoints."""
         if not self.t[0] <= t <= self.t[-1]:
             raise ValueError("Display time outside recorded interval")
         j = int(np.searchsorted(self.t, t))
-        if self.t[j] == t:
+        if abs(self.t[j]-t) <= 1e-14:
             return self.frame(j)
+        if j and t-self.t[j-1] <= 1e-14:
+            return self.frame(j-1)
         a, b = self.frame(j - 1), self.frame(j)
         weight = (t - a.t_s) / (b.t_s - a.t_s)
-        x = (1 - weight) * a.x + weight * b.x
-        changed = np.flatnonzero(a.active_fluid != b.active_fluid)
-        x[changed] = a.x[changed]
-        return Frame(t, x, active_fluid=a.active_fluid, outer=False, stage=a.stage)
+        changed_mask = a.active_fluid != b.active_fluid
+        if b.born_fluid is not None:
+            changed_mask |= b.born_fluid
+        changed = np.flatnonzero(changed_mask)
+        def interpolate(left, right):
+            if left is None or right is None:
+                return None
+            values = (1-weight)*left + weight*right
+            values[changed] = left[changed]
+            return values
+        return Frame(t, interpolate(a.x,b.x), interpolate(a.v,b.v), interpolate(a.rho,b.rho),
+                     active_fluid=a.active_fluid, outer=False, stage=a.stage)

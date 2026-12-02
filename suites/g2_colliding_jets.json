@@ -1,0 +1,30 @@
+{
+  "suite_id": "g2_colliding_jets",
+  "case_id": "g2_colliding_jets",
+  "resolution": "base",
+  "baseline_arm": "standard_water",
+  "arms": [
+    "standard_water",
+    "high_gamma",
+    "no_surface_tension",
+    "viscous"
+  ],
+  "varied_fields": {
+    "high_gamma": [
+      "physics.surface_tension"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ],
+    "viscous": [
+      "physics.nu"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

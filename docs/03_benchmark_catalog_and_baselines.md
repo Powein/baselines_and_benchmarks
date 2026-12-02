@@ -17,24 +17,28 @@
 
 ### Group 1 · 基础 Adhesion & Cohesion 机理验证（P0 首批落地，无 Emitter 依赖）
 
+Group 1 的登记参数如下，完整 CUDA 窗口、观测值、影片与原生耗时见 [Phase 2R-1 实跑报告](07_phase2r1_results.md)。
+
 | ID | 算例名 | 核心物理展示 | 几何与初始条件（SI 基准） | 受控对照 / 消融臂（`arms`） | 专属定量指标（`metrics` 插件） |
 |---|---|---|---|---|---|
-| `g1_sessile_drop` | 平面静滴润湿角 | **Adhesion**：不同液体/涂层在平面上呈现不同平衡接触角 | 平坦刚性底板 + 球缺/半球初滴（半径 $R_0 = 2.0\text{ mm}$，$\gamma=0.072\text{ N/m}$，$g=-9.81\text{ m/s}^2$，时长 40–80 ms） | `angle_30` / `angle_60` / `angle_90` / `angle_120` / `angle_140`；+ 消融 `no_wetting`、分辨率加密 | 末态稳态高度 $H$、铺展底面半径 $R_b$、表观接触角 $\theta_{\text{meas}}$ 及相对理论误差 $\Delta\theta$、质心沉降曲线 |
-| `g1_capillary_tube` | 毛细管上升与下降 | **Adhesion + 重力平衡**：水-like 上升 vs 水银-like 下降；不同管径满足 Jurin 尺度律 | 底部方形液池 + 垂直中空刚性圆柱毛细管（插入液面下）；内径三档 $r \in \{1.0, 1.5, 2.2\}\text{ mm}$，高 12–16 mm | 液体对照：`water_like` ($\theta=30^\circ, \rho=1000, \gamma=0.072$) vs `mercury_like` ($\theta=140^\circ, \rho=13500\text{ 或 }1000\text{ 标度}, \gamma=0.072\text{–}0.48$)；管径对照：`r_small` / `r_mid` / `r_large`；消融：`neutral_90` | 管内液面中心与近壁高度（识别凹/凸弯月面）、相对外液面抬升/压降 $\Delta h(t)$、$r\cdot\Delta h$ 与 Jurin 理论比值 |
-| `g1_cube_to_sphere` | 零重力方形水体变圆 | **Cohesion**：液气表面能驱动尖角收缩成球与表面张力振荡 | 零重力（$g=0$），边长 $L=4.0\text{ mm}$ 立方体水块，$\gamma=0.072\text{ N/m}$ | `standard` / `high_gamma` / `high_viscosity` / `no_surface_tension`（预期保持方块或飘散） | 球度（sphericity / 主惯性矩纵横比 $\lambda_{\max}/\lambda_{\min} \to 1$）、表面积/能量衰减、中心与边缘机械压差 $\Delta p$ 对标 $2\gamma/R$ |
-| `g1_droplet_coalescence` | 双液滴合并 | **Cohesion**：两颗液滴接触后形成液颈并融合成稳定单球 | 零重力（$g=0$），两颗半径 $R=1.6\text{ mm}$ 液滴，以极小低速相向靠近接触（初间距 $< 2.2\Delta x$ 或微速 $0.05\text{ m/s}$） | `water_merge` / `viscous_merge` / `asymmetric_radii` / `no_surface_tension`（撞后不融合或反弹飞散） | 液颈半径 $r_{\text{neck}}(t)$ 生长曲线、连通分量数（$2 \to 1$ 时刻）、融合后长短轴振荡衰减、界面能下降量 |
-| `g1_coating_swap` | 涂层对换与残液转移 | **Adhesion 不对称 + 软壁耦合**：互换涂层导致优势留液侧翻转（从旧仓迁入规范化） | 上板（软体 P1/P2 或刚体，半径 5 mm）+ 固定下板 + 初始 5 mm 高液桥；压合 1 mm → 拉开 7 mm → 保持 240 ms | `soft_wettable_lower` / `soft_wettable_upper` / `rigid_wettable_lower` / `rigid_wettable_upper` / `no_wetting` | 断桥时间窗 $[t_{\text{conn}}, t_{\text{sep}}]$、上壁/下壁/液桥/游离滴互斥质量归属（粒子编号逐一统计）、转移率翻转幅值 |
+| `g1_sessile_drop` | 平面静滴 | 涂层与铺展 | 半径 2 mm 半球，base 粒距 0.25 mm，40 ms | 30°、60°、90°、120°、140° 与 `no_surface_tension` | 高度、足印半径、表观角、Bashforth–Adams 重力修正、最低粒子高度 / 粒距 |
+| `g1_capillary_tube` | 毛细升降 | 管内接触角与 Jurin 标度 | 开口杯半径 5.8 mm，水深 6.5 mm，管浸深 5.4 mm，内半径 1.6 / 2.2 / 2.8 mm，60 ms | 内壁 30° / 140° / 90°，ρ = 1,000 kg/m³，γ = 0.070 N/m，外壁与端面 90° | 管内相对外池液位、近壁减中心高度、外池偏移、净进液量折合柱高、Jurin 高度与比值 |
+| `g1_cube_to_sphere` | 方块变球 | 零重力下表面张力驱动收缩 | 边长 4 mm，base 为 10³ 个粒子，36 ms | `standard` / `high_gamma` / `high_viscosity` / `no_surface_tension` | 凸包球度、惯性轴比、中心球内三项机械维里压差、外壳 / 核心密度、Laplace 压差 |
+| `g1_droplet_coalescence` | 双滴合并 | 接触、颈生长与后续形变 | 两个半径 1.6 mm 的液滴，初始名义表面间隙 0.504 mm，速度 ±0.08 m/s，40 ms | `water_merge` / `viscous_merge` / `asymmetric_radii` / `no_surface_tension` | 首次连通时刻、单连通液颈等效半径、混合液体中截面、连通分量、惯性轴比 |
+| `g1_coating_swap` | 涂层互换 | 断桥后残液的优势侧 | 上板半径 5 mm，初始板距 5 mm，25 ms 压下 1 mm、70 ms 拉开 7 mm、35 ms 保持 | 软 / 刚上板各自互换 40° / 115°，另有双中性臂 | 末次连桥至首个持续分离端点、逐槽互斥归属、上板残液比例和配对优势侧符号 |
 
 ---
 
 ### Group 2 · 中等尺度 Adhesion + Cohesion 经典流体现象（依赖 Phase 0 原生 Emitter/Outflow）
 
+当前液冠使用开口圆杯，水钟使用 12° 锥帽靶柱，对撞射流主视图为 YZ。四组当前几何已通过三档原生初态体检，完整窗口有待复核。[逐臂体检表](phase2r1_results/verification.csv)
+
 | ID | 算例名 | 核心物理展示 | 几何与发射器配置（SI 基准） | 受控对照 / 消融臂（`arms`） | 专属定量指标（`metrics` 插件） |
 |---|---|---|---|---|---|
 | `g2_stream_over_sphere` | 水流冲刷圆球（Coandă 润湿） | **中尺度 Adhesion + Cohesion**：水流沿亲水球体表面完整包裹贴合流下 vs 疏水弹开 | 直径 $D=12\text{ mm}$ 固定球体（可扩展软球臂）；正上方圆口 Emitter（半径 1.8 mm，初速 $v_y = -1.2\text{ m/s}$）；底部 `outside_aabb` Outflow | `hydrophilic_30` / `neutral_90` / `hydrophobic_130` / `no_surface_tension` / `soft_hydrophilic`（软球变形对照） | 球面分纬度（上/赤道/下半球）湿覆率（coverage %）、水流分离角 $\theta_{\text{sep}}$、水在球面附着质量、球所受竖向总载荷 |
-| `g2_droplet_crown_splash` | 水滴落入水缸液冠 | **中尺度 Cohesion + 冲击**：高速液滴撞击浅液池形成对称液冠与冠状边缘细滴 | 开放方形水缸 + 浅液池（深 2.5–3.5 mm）+ 上方大水滴（半径 2.2 mm，初速 $v_y = -2.2\text{–}-3.0\text{ m/s}$，纯固定粒子数，不需 Emitter） | `standard_water` / `low_gamma` / `no_surface_tension`（对照碎散飞溅 vs 光滑液冠）/ `high_viscosity` | 液冠最大高度与最大径向扩展半径 $R_{\text{crown}}(t)$、飞溅出池颗粒占比、液面动能耗散曲线 |
+| `g2_droplet_crown_splash` | 水滴落入水缸液冠 | **中尺度 Cohesion + 冲击**：高速液滴撞击浅液池形成对称液冠与冠状边缘细滴 | 半径 7.5 mm 开放圆杯 + 浅液池（深 2.5–3.5 mm）+ 上方大水滴（半径 2.2 mm，初速 $v_y = -2.2\text{–}-3.0\text{ m/s}$，纯固定粒子数，不需 Emitter） | `standard_water` / `low_gamma` / `no_surface_tension`（对照碎散飞溅 vs 光滑液冠）/ `high_viscosity` | 液冠最大高度与最大径向扩展半径 $R_{\text{crown}}(t)$、飞溅出池颗粒占比、液面动能耗散曲线 |
 | `g2_colliding_jets` | 双水管水流合并（Liquid Sheet） | **中尺度 Cohesion**：两股相向倾斜射流碰撞并靠表面张力聚合成稳定光滑液膜 | 两个对称倾斜刚性喷嘴（夹角 $60^\circ$–$90^\circ$）+ 两个独立圆口 Emitter（互不重叠槽位，初速 $1.8\text{ m/s}$）+ 域边界 Outflow | `standard_water` / `high_gamma` / `no_surface_tension`（撞后穿插散开无法形成稳定闭合液膜）/ `viscous` | 合并液膜展宽、最小厚度与平面度（沿法向 RMS 厚度）、液膜边界边缘闭合度、稳态阶段主连通分量占比 |
-| `g2_water_bell` | 水冲击圆柱产生“水钟” | **中尺度 Cohesion + 动量-张力平衡**：垂直射流撞击小圆盘/圆柱顶面形成经典 Savart 钟形液膜 | 底部小直径刚性圆柱冲击靶（直径 6–8 mm，边缘倒角或平顶）+ 正上方垂直圆口 Emitter（半径 1.6 mm，初速 $v_y=-2.0\text{–}-2.8\text{ m/s}$）+ 底部 Outflow | `standard_bell` / `high_gamma_closed`（向内收缩闭合形成完整钟形）/ `no_surface_tension`（纯伞状外飞不回拢）/ `speed_sweep` | 水钟最大半径 $R_{\max}$、闭合收口半径 $R_{\text{close}}$ 与高度、液膜连通完整度、轴对称均方差 |
+| `g2_water_bell` | 水冲击圆柱产生“水钟” | **中尺度 Cohesion + 动量-张力平衡**：垂直射流撞击小圆盘/圆柱顶面形成经典 Savart 钟形液膜 | 直径 6.4 mm 的 12° 锥帽，半径 1 mm 的支撑杆+ 正上方垂直圆口 Emitter（半径 1.6 mm，初速 $v_y=-2.0\text{–}-2.8\text{ m/s}$）+ 底部 Outflow | `standard_bell` / `high_gamma_closed`（向内收缩闭合形成完整钟形）/ `no_surface_tension`（纯伞状外飞不回拢）/ `speed_sweep` | 水钟最大半径 $R_{\max}$、闭合收口半径 $R_{\text{close}}$ 与高度、液膜连通完整度、轴对称均方差 |
 
 ---
 
@@ -89,7 +93,7 @@
 
 ### 3.2 `SolverAdapter` Python/CLI 接口契约
 
-内置 CPU/CUDA 适配器位于 `src/sphbench/adapters/`。外部包通过 `sphbench.adapters` entry point 注册实现。Phase 1 的原生适配器在 Phase 0 联调完成前声明 `emitter_outflow=false`。能力字段、缺测口径和接入示例见[运行与扩展手册](05_phase1_workflow.md)。
+内置 CPU/CUDA 适配器位于 `src/sphbench/adapters/`。外部包通过 `sphbench.adapters` entry point 注册实现。当前原生适配器声明 `emitter_outflow=true`，动态算例通过可执行文件的原生体检检测协议支持。能力字段、缺测口径和接入示例见[运行与扩展手册](05_phase1_workflow.md)。
 
 ```python
 class SolverAdapter(ABC):

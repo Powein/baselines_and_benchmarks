@@ -1,4 +1,4 @@
-# Phase 1 运行与扩展手册
+# 基准运行与扩展手册
 
 ## 两端安装和数据位置
 
@@ -84,4 +84,116 @@ my_baseline = "my_package.adapter:MySolver"
 
 `check_available` 返回可序列化的版本/设备信息，依赖缺失时抛出具体异常。`run` 保留原生文件，并写 `cost.json`。`export_standard_trajectory` 调用 `write_trajectory`，传入帧数和生成 `Frame` 的迭代器。声明可用的 `fluid`、`velocities`、`density`、`peak_vram` 等能力，并给出相应实测字段。内置默认审计仅计算线性四面体端点 det F，连续段 CCD 和翻转计数留空。具备独立审计的基线覆写 `run_audit`。失败或超时可通过 `last_accepted_time` 报告最后接受时刻。
 
-Phase 1 已保留 `emitters`、`outflows`、`active_initial` 及逐帧动态掩码的 IR/轨迹契约。原生适配器的 `emitter_outflow` 当前为 `false`，接入 Phase 0 时需要同时验证原生的发射记录、阶段检查点及带活跃掩码的独立审计。
+## Phase 2 算例入口与验证窗口
+
+`bench case list` 递归发现 `cases/` 下的 JSON 和 Python 文件，文件名是唯一算例 ID。Python 构造器定义 `build_case(resolution)`，返回与 JSON 相同的字典。构造器在本地执行，可以用 Python 生成几何或计算池容量。注册的算例代码应来自可信工作区。现成示例见 [静滴](../cases/g1_adhesion_cohesion/g1_sessile_drop.py) 和 [双喷口](../cases/g2_mesoscale_fluid/g2_colliding_jets.py)。
+
+```sh
+bench case inspect g2_water_bell --resolution fine
+bench case build g1_coating_swap --arm rigid_wettable_upper --resolution standard --out exported_cases/swap_upper
+bench suite verify g2_colliding_jets --resolution fine
+bench suite run g2_colliding_jets --solvers sphipc_cpu --window-s .005
+bench suite run g2_stream_over_sphere --arms hydrophilic_30 hydrophobic_130 --solvers sphipc_cpu --window-s .016
+```
+
+`--window-s` 取原物理时钟的前缀，终点须落在外层边界上。速度、驱动律、发射窗、初始液量和储备槽数均沿用登记算例。省略该选项会运行所有阶段。短窗的 `completed_ratio` 以本次目标为分母，`validation_window_s` 和 `full_duration_s` 同时写入算例包和汇总。用 `--resolution` 可在相同套件上选择三档粒径。验证子集可用 `--arms`，其中须包含基线臂。
+
+套件可继续使用 Phase 1 的公共叶路径列表，也可在 `varied_fields` 中按非基线臂登记独立列表。几何变化可登记 `input.x_ref` 等具名数组，允许该数组的字节和形状变化，数组 dtype 仍按 IR 固定检查。选用 `input.surface_material.sha256` 可只放开涂层编号。核验报告逐臂列出实际变化的叶路径，可锁定的域指纹为 `solids_sha256` 和 `initial_liquid_sha256`。`suite verify` 在本机有 CPU 求解器时还会为每个臂运行原生体检，结果见各自的 `bundles/<arm>/preflight.json`。
+
+### 刚性表面和分区材料
+
+在 `solids` 中定义 `kind="wall"`。可用几何有水平有限 `plane`、`box`、开口矩形槽 `tank`、仅含侧壁的 `rim`、`sphere`、`cylinder`、开口圆杯 `cup`、带壁厚的 `tube`、锥帽靶柱 `cone_post`，以及给出 `vertices` 和零基局部 `faces` 的 `mesh`。回转几何默认沿 Y 轴，可用 `axis` 指定朝向。`cylinder_skin` 提取与软板相同的四面体外表面。壁节点全部固定，可以由 `prescribed_supports` 驱动，原生节点的占位质量遵循主仓约定。通用动能统计排除纯壁占位质量。
+
+`coating_id` 可为单一涂层编号或与本体表面三角形同序等长的编号列表，映射到 `physics.equilibrium_angles`。体单元材料在每个实体上设置，也可用 `material_regions` 覆盖。以下块选取参考单元中心位于给定闭盒内的区域，后列区域可覆盖前项。P2/P0 的八个碰撞子单元共享所属宏元的材料。节点质量由实际单元密度集成。
+
+```json
+{"material_regions": [{"bounds": [[0, -0.01, -0.01], [0.01, 0.01, 0.01]], "young_Pa": 180000, "density_kg_m3": 1300}]}
+```
+
+不同液体分组可用 `density_kg_m3` 设置采样质量。原生求解器的状态方程参考密度 `rho0`、运动黏度 `nu` 和表面张力仍是全局材料量。毛细管的汞样臂使用等密度、等张力、等黏度的涂层对照。
+
+### 原生发射与流出
+
+CPU 和显式 CUDA 适配器均声明 `emitter_outflow=true`。动态输入的原生体检必须返回 `active_particles`，旧可执行文件会在推进前收到升级提示。每个 `fluid` 中的 `shape="reserve"` 分组需要正整数 `slots`，可用 `parking_m` 指定有限的休眠坐标。其单槽质量默认是 ρ₀Δx³。构造器把初始液体和储备按登记顺序放进流体前缀，同时生成 `input/active_initial.bin`。
+
+```json
+{
+  "fluid": [{"name":"jet", "shape":"reserve", "slots":256, "parking_m":[0,0.007,0]}],
+  "emitters": [{"shape":"disk", "origin":[0,0.007,0], "normal":[0,-1,0], "tangent":[1,0,0],
+    "p1":0.001, "p2":0, "velocity":[0,-1,0], "t_start":0, "t_end":0.006,
+    "spacing":0.0005, "clearance":0.000275, "recycle":1, "pool":"jet"}],
+  "outflows": [{"kind":"outside_aabb", "min":[-0.01,-0.01,-0.01], "max":[0.01,0.01,0.01], "t_start":0, "t_end":0.02}]
+}
+```
+
+几何、时间和速度分别采用 m、s 和 m/s。`pool` 展开为该分组的 `slot_first` 和 `slot_count`，也可显式提供这两项。喷口槽区间须互斥。`rect` 使用 `p1,p2` 两个半宽，`disk` 使用半径和零。边界先处理流出再发射。喷口窗为半开区间，流出窗含两端。外层步长取不大于层周期 `spacing / dot(velocity, unit_normal)` 可避免积欠两层。
+
+固定粒子算例可按阶段切换支承和载荷，后续阶段接续前一阶段的最终位置、速度。含活跃掩码、喷口或流出域的算例共用一个原生阶段，通过多条记录的时间窗启停各喷口和流出域。原生单次运行维护已用槽位、层号及外层帧号。阶段驱动的涂层对换和连续射流的完整实例分别见 [coating_swap](../cases/g1_adhesion_cohesion/g1_coating_swap.py) 和 [water_bell](../cases/g2_mesoscale_fluid/g2_water_bell.py)。
+
+`native_raw/<stage>/` 保存边界输入、逐接受段 `accepted_active.u8`、`particle_events.csv`、`fluid_mass.json` 及含 `active.bin`、`used.bin`、`emitter_layers.txt` 的原生检查点。标准轨迹逐帧流写 `active_fluid.npy` 和 `born_fluid.npy`，后者也标记同一边界流出再出生的槽位。首段速度用事件中的出生位置作位移差分起点，显示插值在发生槽位复用时保留旧端点直到切换帧。具有壁反力记录的原生运行另提供 `wall_force_N.npy`，形状为 `(F, 分组数, 3)`，按接触面所属实体累加 IPC 与壁面交换反力，初始帧缺测。
+
+`bench audit` 从原生输入和全部接受段独立重放。动态运行必须通过两类 CCD、连续翻转、发射净空四项检查。另按初态掩码、末态掩码、逐事件槽号和真实质量独立复算初始、注入、流出、末态四本账，并逐项核对原生质量报告。结果含 `spawned_particles`、`despawned_particles`、`max_active_particles`、`spawn_clearance_failures` 和 `mass_balance_error_kg`。无对应几何的顶层指标保留 N/A，原生逐阶段报告保留真实检查计数。
+
+### 添加测量探针
+
+`case["probes"]` 是“插件名 → 参数字典”。框架每个真实接受帧调用一次插件。返回同名数值列，缺测用 `None`。逐帧列写入 `metrics.csv`，末帧值带 `final_` 前缀进入 `summary.json`。可在 `probe.summary` 登记事件时间或用 `probe.peak` 维护峰值。所有标量进入比较表。探针通过 `frame.active_fluid` 和 `probe.fluid(frame)` 选择活跃粒子，`probe.state` 仅在本次测量内存活。内置实现见 [Group 1](../src/sphbench/probes_group1.py) 和 [Group 2](../src/sphbench/probes_group2.py)。
+
+```python
+def drop_top(probe, frame, options):
+    xyz, mass = probe.fluid(frame)
+    top = float(xyz[:, 1].max()) if len(mass) else None
+    probe.peak("highest_y_m", top)
+    return {"top_y_m": top}
+```
+
+外部包用以下 entry point 注册该函数，算例中配置 `"probes": {"drop_top": {}}`。重新执行 `bench measure <run>` 即可用保存的标准轨迹重算。
+
+```toml
+[project.entry-points."sphbench.probes"]
+drop_top = "my_package.metrics:drop_top"
+```
+
+跨臂标量可以用函数属性 `drop_top.compare = compare_function` 补充。`compare_function(summaries, options)` 接收本批次的汇总行和探针参数，可为比较表追加派生列。涂层对换用它按求解器、分辨率、上板类型配对，检查两臂的断桥证据后计算上板转移率差。
+
+Group 1 的完整窗口及 Group 2 的三档输入体检见当前基线报告。[Phase 2R-1](07_phase2r1_results.md)
+
+## Group 1 完整 CUDA 对照与本地影片
+
+`bench run` 默认使用 `sphipc_cuda`。Group 1 的五个套件都以 CUDA 为登记后端。省略 `--window-s` 即可执行算例的完整驱动时钟。已完成的独立运行可以直接和同分辨率的已体检套件配对。下面的 PowerShell 示例同时给出一次连续套件运行和独立运行的归档方式。
+
+```powershell
+bench suite run g1_cube_to_sphere --arms standard no_surface_tension
+$verified = bench suite verify g1_cube_to_sphere
+$on = bench run g1_cube_to_sphere --arm standard --no-preview
+$off = bench run g1_cube_to_sphere --arm no_surface_tension --no-preview
+$review = Join-Path $verified review
+bench compare $verified --runs $on $off --out $review
+bench preview $on --out (Join-Path $review baseline)
+python scripts/collect_native_diagnostics.py $review
+```
+
+`compare` 核验每个归档输入的 SHA-256、基线臂、求解器二进制一致性和完整状态。目标目录直接包含 `comparison_side_by_side.mp4`、六时刻图板、曲线、CSV、`comparison_manifest.json` 与 `playback.json`。后者给出视频每一帧的物理时刻、相机和色彩模式。诊断脚本复制逐阶段原始步表、计时、拒步原因和外层帧对应表，并输出可检索的 `native_diagnostics.csv`。固定质量算例在每个阶段将原生质量报告与输入液体质量独立比对，并检查单粒子质量变化为零。
+
+### 壁面与喷口
+
+坐标系为 Y 向上。`tank` 保留底面，`rim` 只有侧面，二者绕序均朝向槽内。`cup` 由 `radius`、`height`、`center`、`sections` 描述，底部与侧壁朝内且顶部开放。`bath.radius_m` 可将原有浴池格点限制在以包围盒中心为轴的圆盘内，`avoid` 继续按封闭实体的有符号距离筛选。
+
+`tube` 的 `radius` 与 `outer_radius` 是内外半径。`inner_coating_id` 仅覆盖内侧径向面，两个环形端面及外壁使用 `coating_id`（默认 0）。`axial_segments` 可细分长管。`nozzle()` 归一化任意非零方向并构造正交切向，在上游设置有厚度的实体封盖。`cone_post` 以帽沿圆心定位，`radius` 为帽半径，`cap_angle_deg` 从水平面量起，`stem_radius`、`height` 和 `rim_thickness_m` 分别控制支撑杆半径、帽沿到底面的距离和边厚。
+
+### 视角、颜色与指标标注
+
+```json
+{
+  "views": ["slice_xy", "yz", "iso"],
+  "bounds_m": [[-0.004,-0.004,-0.004],[0.004,0.004,0.004]],
+  "preview_fps": 24, "playback_s": 5, "fit_active": true,
+  "slice_z_m": 0, "slice_half_width_dx": 1,
+  "color_by": "group", "view_colors": {"slice_xy":"density","yz":"speed"},
+  "density_ratio_range": [0.65,1.10], "speed_range_m_s": [0,0.5],
+  "overlay": [{"field":"sphericity","label":"Sphericity"}]
+}
+```
+
+`xy`、`xz`、`yz`、`iso` 投影整场。`slice_xy` 显示中心面两侧指定厚度内的粒子，以及三角面和中心面的真实交线。相机在一次对照的所有臂和时刻固定，默认扩展给定范围以纳入共同时间区间的活跃粒子，`fit_active: false` 可锁定原始范围。图中位置单位为 mm。默认播放 24 fps、5 秒，帧数上限取所有臂共同覆盖的最少真实外层帧数。外层时钟一致时直接抽取端点。时钟不同时位置、速度、密度作显示插值，离散归属与指标取最近已接受端点。出生、失活和同槽复用均在真实端点生效。
+
+`group` 使用流体分组色，可由 `body_colors` 覆写。`density` 显示 ρ/ρ₀，`speed` 显示 m/s，量程在全部对照臂共用，灰色表示缺测。`owner` 读取测量阶段逐接受帧、逐槽写出的 `coating_owner.npy`。互斥归属沿用连通分量与当帧变形三角面，编码按 `free/lower/upper/bridge/rim/lower_rim/upper_rim/bridge_rim` 排列，255 为非活跃槽。对旧涂层轨迹先运行 `bench measure` 即可生成归属场。`overlay` 可引用任一逐帧指标，可选 `label`、`scale`、`unit` 控制显示。每组当前的影片与量化结果见 [Phase 2R-1 报告](07_phase2r1_results.md)。

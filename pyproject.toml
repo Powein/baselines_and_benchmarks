@@ -22,6 +22,8 @@ where = ["src"]
 [tool.setuptools.data-files]
 "share/sphbench/assets" = ["assets/manifest.json"]
 "share/sphbench/cases" = ["cases/*.json"]
+"share/sphbench/cases/g1_adhesion_cohesion" = ["cases/g1_adhesion_cohesion/*.py"]
+"share/sphbench/cases/g2_mesoscale_fluid" = ["cases/g2_mesoscale_fluid/*.py"]
 "share/sphbench/suites" = ["suites/*.json"]
 
 [tool.pytest.ini_options]

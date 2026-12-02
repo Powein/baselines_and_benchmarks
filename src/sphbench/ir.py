@@ -8,6 +8,8 @@ import numpy as np
 from .assets.geometry import EDGES, SUBTETS, volumes
 from .cases import construct, description
 from .io import fingerprint, identifier, read_json, save_json, sha256
+from .particles import validate_boundaries
+from .view_settings import validate_visualization
 
 DTYPES = {k: "<f8" for k in ("x_ref", "x_initial", "v_initial", "mass", "tet_young", "tet_poisson", "tet_density")}
 DTYPES.update({k: "<i8" for k in ("body_id", "surface", "surface_material", "tets", "tet10")})
@@ -106,6 +108,13 @@ def validate(folder):
             tags = a["body_id"][a[name]]
             if np.any(tags != tags[:, :1]):
                 raise ValueError(f"Cell crosses body groups: {name}")
+    for g in m["groups"]:
+        if g["kind"] == "wall" and (not a["fixed"][g["start"]:g["start"]+g["count"]].all()
+                                    or np.any(a["body_id"][a["tets"][:, 0]] == g["id"])):
+            raise ValueError("Rigid wall bodies require fixed nodes and surface triangles only")
+    if (np.any(a["tet_young"] <= 0) or np.any(a["tet_density"] <= 0) or
+            np.any(a["tet_poisson"] <= -1) or np.any(a["tet_poisson"] >= .5)):
+        raise ValueError("Invalid elastic material")
     if np.any(volumes(a["x_ref"], a["tets"]) <= 0) or np.any(volumes(a["x_initial"], a["tets"]) <= 0):
         raise ValueError("Nonpositive rest or initial tetrahedral volume")
     if "tet10" in a:
@@ -128,12 +137,8 @@ def validate(folder):
         for law in [*stage.get("prescribed_supports", []), *stage.get("applied_loads", [])]:
             if law["body"] not in solid_names:
                 raise ValueError(f"Unknown driven solid {law['body']}")
-    vis = m["visualization"]
-    bounds = np.asarray(vis["bounds_m"], float)
-    if (bounds.shape != (2, 3) or not np.isfinite(bounds).all() or not np.all(bounds[1] > bounds[0]) or
-            not vis["views"] or any(v not in ("xy", "xz", "iso") for v in vis["views"]) or
-            not np.isfinite(vis["preview_fps"]) or vis["preview_fps"] <= 0):
-        raise ValueError("Invalid fixed camera bounds, views or preview FPS")
+    validate_boundaries(m, a["fixed"])
+    validate_visualization(m["visualization"])
     if domain_hashes(a, nf) != m["hashes"]:
         raise ValueError("Liquid / solid fingerprint mismatch")
     return m
@@ -169,9 +174,24 @@ def write_bundle(target, meta, arrays):
     return target
 
 
-def build(paths, name, arm, resolution, target):
-    source = description(paths, name)
-    return write_bundle(target, *construct(paths, source, arm or source["baseline_arm"], resolution))
+def build(paths, name, arm, resolution, target, window_s=None):
+    source = description(paths, name, resolution)
+    meta, arrays = construct(paths, source, arm or source["baseline_arm"], resolution)
+    if window_s is not None:
+        full = sum(s["duration_s"] for s in meta["stages"])
+        if not 0 < window_s <= full + 1e-14:
+            raise ValueError(f"Validation window must be positive and within {full:g} s")
+        end, prefix = 0., []
+        for stage in meta["stages"]:
+            duration = min(stage["duration_s"], window_s-end)
+            if duration <= 1e-14:
+                break
+            shortened = dict(stage, duration_s=duration)
+            stage_steps(shortened)
+            prefix.append(shortened)
+            end += duration
+        meta.update(stages=prefix, validation_window_s=window_s, full_duration_s=full)
+    return write_bundle(target, meta, arrays)
 
 
 def _leaves(obj, prefix=""):
@@ -196,12 +216,26 @@ def verify_controls(bundles, baseline, varied_fields, expected_invariants=()):
             m.setdefault("invariants", {})[key] = hashes[key]
         controls[arm] = dict(_leaves(m))
     reference = controls[baseline]
-    allowed = set(varied_fields)
     known = set().union(*(c.keys() for c in controls.values()))
-    if allowed - known or any(k.startswith("invariants.") for k in allowed):
-        raise ValueError(f"Unknown or protected control leaves: {sorted(allowed)}")
+    per_arm = isinstance(varied_fields, dict)
+    if per_arm and set(varied_fields) != set(controls) - {baseline}:
+        raise ValueError("Provide control allowances for each non-baseline arm")
+    def expand(fields):
+        allowed = set()
+        for key in fields:
+            if key.startswith("input.") and key[6:] in DTYPES:
+                # Geometry controls may change the length and bytes of this named array.
+                allowed.update(k for k in known if k.startswith((key+".shape.", key+".sha256")))
+                if key+".dtype" not in reference or any(key+".dtype" not in c for c in controls.values()):
+                    allowed.update({key+".dtype"} & known)
+            elif key in known and not key.startswith("invariants."):
+                allowed.add(key)
+            else:
+                raise ValueError(f"Unknown or protected control leaf: {key}")
+        return allowed
     changes = {}
     for arm, candidate in controls.items():
+        allowed = expand(varied_fields.get(arm, []) if per_arm else varied_fields)
         diff = {k for k in reference.keys() | candidate.keys()
                 if k not in reference or k not in candidate or reference[k] != candidate[k]}
         if diff - allowed:
@@ -209,5 +243,5 @@ def verify_controls(bundles, baseline, varied_fields, expected_invariants=()):
         if arm != baseline and allowed and not diff:
             raise ValueError(f"Arm {arm} does not vary a declared field")
         changes[arm] = sorted(diff)
-    return dict(baseline_arm=baseline, varied_fields=sorted(allowed), differences=changes,
+    return dict(baseline_arm=baseline, varied_fields=varied_fields, differences=changes,
                 fingerprints={arm: fingerprint(v) for arm, v in controls.items()})

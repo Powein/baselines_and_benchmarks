@@ -2,6 +2,7 @@ import datetime as dt
 import platform
 import shutil
 import subprocess
+import tempfile
 import uuid
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -10,6 +11,7 @@ from .adapters import adapters
 from .io import fingerprint, identifier, read_json, save_json, sha256
 from .ir import build, validate, verify_controls
 from .metrics import measure
+from .particles import dynamic
 
 
 def run_id():
@@ -60,7 +62,7 @@ def execute(paths, bundle, solver, root, *, preview=True, review=False, with_tet
         meta["solver_version"] = adapter.check_available()
         save_json(run / "run_meta.json", meta)
         phase = "preflight"
-        if (m["emitters"] or m["outflows"] or m["counts"]["liquid_slots"] != m["counts"]["initial_active_liquid"]) and not capabilities.get("emitter_outflow"):
+        if dynamic(m) and not capabilities.get("emitter_outflow"):
             raise ValueError(f"{solver} lacks emitter_outflow")
         adapter.prepare_input(archived, work)
         phase = "solve"
@@ -104,7 +106,7 @@ def execute(paths, bundle, solver, root, *, preview=True, review=False, with_tet
     return run
 
 
-def suite(paths, spec, root, *, solvers=None, verify_only=False, **options):
+def suite(paths, spec, root, *, solvers=None, verify_only=False, window_s=None, **options):
     suite_id = identifier(spec["suite_id"])
     out = (Path(root) / suite_id / run_id()).resolve()
     out.mkdir(parents=True)
@@ -116,14 +118,31 @@ def suite(paths, spec, root, *, solvers=None, verify_only=False, **options):
     record = dict(status="checking_controls", definition=spec, solvers=selected, runs=[], solver_versions={},
                   benchmark_version=bench_revision(paths.root), host=platform.node())
     try:
-        bundles = {arm: build(paths, spec["case_id"], arm, spec["resolution"], out / "bundles" / identifier(arm)) for arm in arms}
+        record["validation_window_s"] = window_s
+        bundles = {arm: build(paths, spec["case_id"], arm, spec["resolution"], out / "bundles" / identifier(arm), window_s)
+                   for arm in arms}
         record["controls"] = verify_controls(bundles.values(), spec["baseline_arm"], spec["varied_fields"],
                                              spec.get("expected_invariants", ()))
         record["status"] = "verified"
         save_json(out / "suite_manifest.json", record)
         if verify_only:
+            native = adapters(paths)["sphipc_cpu"]
+            record["preflight"] = {}
+            for arm, bundle in bundles.items():
+                if native.exe.is_file():
+                    with tempfile.TemporaryDirectory(dir=out) as temp:
+                        try:
+                            report = native.prepare_input(bundle, Path(temp))
+                        finally:
+                            if (Path(temp) / "preflight.json").is_file():
+                                shutil.copyfile(Path(temp) / "preflight.json", bundle / "preflight.json")
+                else:
+                    report = dict(passed=None, reason="CPU executable unavailable")
+                    save_json(bundle / "preflight.json", report)
+                record["preflight"][arm] = report["passed"]
             return out
         record["status"] = "running"
+        save_json(out / "suite_manifest.json", record)
         for arm, bundle in bundles.items():
             for solver in selected:
                 try:

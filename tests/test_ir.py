@@ -57,7 +57,7 @@ def test_failed_solver_remains_in_suite_manifest(tmp_path, monkeypatch):
         compare(manifest.parent)
 
 
-def test_dynamic_pool_declared_and_rejected_before_native_calls(tmp_path):
+def test_dynamic_pool_requires_one_native_clock_before_native_calls(tmp_path):
     paths = Paths()
     source = description(paths, "smoke_drop")
     m, a = construct(paths, source, "wet", "base")
@@ -65,12 +65,11 @@ def test_dynamic_pool_declared_and_rejected_before_native_calls(tmp_path):
     m["emitters"] = [{"id": "inlet"}]
     a["active_initial"] = np.zeros(nf, np.uint8)
     m["counts"]["initial_active_liquid"] = 0
-    bundle = write_bundle(tmp_path / "pool", m, a)
     native = adapters(paths)["sphipc_cpu"]
-    assert not native.capabilities()["emitter_outflow"]
-    with pytest.raises(ValueError, match="emitter_outflow"):
-        native.prepare_input(bundle, tmp_path / "native")
-    assert not (tmp_path / "native").exists()
+    assert native.capabilities()["emitter_outflow"]
+    with pytest.raises(ValueError, match="single stage"):
+        write_bundle(tmp_path / "pool", m, a)
+    assert not (tmp_path / "pool").exists()
 
 
 def test_refuses_incomplete_stage_and_duplicate_output(tmp_path):

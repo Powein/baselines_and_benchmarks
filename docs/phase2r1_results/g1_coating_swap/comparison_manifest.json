@@ -1,0 +1,21 @@
+{
+  "suite": "../../../runs/phase2r1_verify/base/g1_coating_swap/20261202T061542Z_e496856f",
+  "runs": [
+    {
+      "arm": "soft_wettable_lower",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_coating_swap/soft_wettable_lower/sphipc_cuda/base/20261202T083911Z_b770b21d",
+      "case_sha256": "d13fe7e785ec95ea8c117d3f8080deed1ddb6611d3be432865d4429180616b86"
+    },
+    {
+      "arm": "soft_wettable_upper",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_coating_swap/soft_wettable_upper/sphipc_cuda/base/20261202T090442Z_3a93ae80",
+      "case_sha256": "877def1f1e0491d7aed610ba2d422b25679167a51b513a82290cb393f616c924"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "ca2011886c44ad106879e15cf5ae4816c83fc85692bdf640ef0cf4d5a387aa4a"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

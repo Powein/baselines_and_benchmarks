@@ -1,0 +1,68 @@
+{
+  "suite_id": "g1_coating_swap",
+  "case_id": "g1_coating_swap",
+  "resolution": "base",
+  "baseline_arm": "soft_wettable_lower",
+  "arms": [
+    "soft_wettable_lower",
+    "soft_wettable_upper",
+    "rigid_wettable_lower",
+    "rigid_wettable_upper",
+    "no_wetting"
+  ],
+  "varied_fields": {
+    "soft_wettable_upper": [
+      "input.surface_material"
+    ],
+    "rigid_wettable_lower": [
+      "counts.collision_tetrahedra",
+      "counts.fem_tetrahedra",
+      "counts.nodes",
+      "groups.3.count",
+      "groups.3.element",
+      "groups.3.kind",
+      "input.body_id",
+      "input.fixed",
+      "input.mass",
+      "input.surface",
+      "input.tet_density",
+      "input.tet_poisson",
+      "input.tet_young",
+      "input.tets",
+      "input.v_initial",
+      "input.x_initial",
+      "input.x_ref",
+      "input.tet10"
+    ],
+    "rigid_wettable_upper": [
+      "counts.collision_tetrahedra",
+      "counts.fem_tetrahedra",
+      "counts.nodes",
+      "groups.3.count",
+      "groups.3.element",
+      "groups.3.kind",
+      "input.body_id",
+      "input.fixed",
+      "input.mass",
+      "input.surface",
+      "input.surface_material",
+      "input.tet_density",
+      "input.tet_poisson",
+      "input.tet_young",
+      "input.tets",
+      "input.v_initial",
+      "input.x_initial",
+      "input.x_ref",
+      "input.tet10"
+    ],
+    "no_wetting": [
+      "input.surface_material"
+    ]
+  },
+  "expected_invariants": [
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

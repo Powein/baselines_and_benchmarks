@@ -1,0 +1,30 @@
+{
+  "suite_id": "g2_stream_over_sphere",
+  "case_id": "g2_stream_over_sphere",
+  "resolution": "base",
+  "baseline_arm": "hydrophilic_30",
+  "arms": [
+    "hydrophilic_30",
+    "neutral_90",
+    "hydrophobic_130",
+    "no_surface_tension"
+  ],
+  "varied_fields": {
+    "neutral_90": [
+      "physics.equilibrium_angles.1"
+    ],
+    "hydrophobic_130": [
+      "physics.equilibrium_angles.1"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

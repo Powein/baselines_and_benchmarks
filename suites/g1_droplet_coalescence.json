@@ -1,0 +1,38 @@
+{
+  "suite_id": "g1_droplet_coalescence",
+  "case_id": "g1_droplet_coalescence",
+  "resolution": "base",
+  "baseline_arm": "water_merge",
+  "arms": [
+    "water_merge",
+    "viscous_merge",
+    "asymmetric_radii",
+    "no_surface_tension"
+  ],
+  "varied_fields": {
+    "viscous_merge": [
+      "physics.nu"
+    ],
+    "asymmetric_radii": [
+      "counts.initial_active_liquid",
+      "counts.liquid_slots",
+      "counts.nodes",
+      "groups.1.count",
+      "input.body_id",
+      "input.fixed",
+      "input.mass",
+      "input.v_initial",
+      "input.x_initial",
+      "input.x_ref"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

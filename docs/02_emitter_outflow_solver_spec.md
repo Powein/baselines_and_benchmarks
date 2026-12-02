@@ -1,6 +1,7 @@
 # 02 · `sphandipc` C++/CUDA 原生粒子发射器（Emitter）与流出域（Outflow）扩展规格
 
-> **目标仓库**：`C:\Users\powei\SPHandIPC\sphandipc\`（在独立开发分支实施，验收后合入 `main`）  
+发射与流出已在 `sphandipc/main` 落地，后续按主仓协作约定开发。[主仓协作入口](../../sphandipc/AGENTS.md)
+
 > **前置背景**：射流冲刷圆球、双水管水流合并、水钟（Water Bell）与水射流冲击软体 Armadillo 均需要持续流体注入（Emitter）及可选越界回收/流出（Outflow）。本规格在不破坏 `sphandipc` 现有物理红线、区间二分回滚、独立几何审计与 CUDA 常驻内存设计的前提下，给出最小、最稳健的原生扩展方案。
 
 ---
@@ -18,7 +19,7 @@
 ### 推荐方案：预分配固定容量流体池 + `active` 掩码 + 仅在外层帧边界变迁
 - **固定容量。** 输入资产预留全部流体槽位，包含初始液体和喷口储备。整个轨迹的固体节点始终位于 `[nf,n)`。
 - **激活掩码 `State::fluid_active`**：长度为 `nf` 的 `std::vector<uint8_t>`（1 = 活跃流体粒子，0 = 休眠/已流出槽位）。
-  - 若输入未提供 `active_initial.bin`、`emitters.txt` 与 `outflows.txt`，则 `fluid_active` 默认全 `1`——**与现有 38 项 CTest 及所有既有算例保持逐字节兼容**。
+  - 省略 `active_initial.bin` 时，`fluid_active` 默认全 `1`。同时省略 `emitters.txt` 与 `outflows.txt` 时，运行沿用固定粒子数输入的语义。
 - **只在“已接受的外层帧边界”执行发射与流出（NEVER inside `IntervalClock::advance`）**：
   - 每次准备推进第 $k$ 个外层区间 $[t_k, t_{k+1}]$ 之前（此时上一外层区间已完全接受、无待走二分栈）：
     1. Outflow 检测把命中流出条件的活跃槽位置 0，清零速度并保留最后坐标。回收资格取决于拥有该槽位的喷口及其使用历史。
@@ -124,7 +125,7 @@ inside_aabb   -0.05 -0.03 -0.05   0.05 -0.015 0.05 0.0 10.0
 
 ## 5. 验收测试矩阵（全部注册进 `sphandipc` CTest）
 
-1. **零回归检查**：无 `emitters.txt`/`outflows.txt`/`active_initial.bin` 时，既有 38 项 CTest 全绿；青蛙/撞击锚点轨迹逐字节一致。
+1. **固定粒子数回归。** 省略 `emitters.txt`、`outflows.txt` 和 `active_initial.bin`，运行现有 CTest 并复核锚点轨迹的时钟、物理量和独立几何审计。
 2. **单测 `emitter_outflow_cpu`**：
    - 圆口和矩形口向倾斜固定板附近射流，检测真实流固接触、两种 AABB 流出和两种回收策略。另一个四面体输入在同一边界跨固体复用活跃槽位，再篡改首段端点来验证审计能捕获穿墙。
    - 验证：休眠粒子梯度/受力/能量/外功严格为 0；新发射粒子无初态穿透；独立 `--audit-material-geometry` 全部 0/0/0 且 `spawn_clearance_failures == 0`。

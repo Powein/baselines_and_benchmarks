@@ -1,0 +1,45 @@
+{
+  "suite": "../../../runs/phase2r1_verify/base/g1_sessile_drop/20261202T042525Z_942cb0eb",
+  "runs": [
+    {
+      "arm": "angle_60",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/angle_60/sphipc_cuda/base/20261202T041414Z_124b851b",
+      "case_sha256": "198a67928bd8756002785b5a6e2e042176aacbfe2de7b74b338ec83647139d80"
+    },
+    {
+      "arm": "angle_30",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/angle_30/sphipc_cuda/base/20261202T070012Z_f98f4c15",
+      "case_sha256": "c7dc6fc0d7221184e4036ba65a8efb11d9d95599dca196cd7452876b67ecfe9f"
+    },
+    {
+      "arm": "angle_90",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/angle_90/sphipc_cuda/base/20261202T093351Z_645814d0",
+      "case_sha256": "d77d6ef0b16266e1f6cc07ea0df0a6de5207ed823de5fd4f427e69e6899bd654"
+    },
+    {
+      "arm": "angle_120",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/angle_120/sphipc_cuda/base/20261202T095146Z_b688ca1d",
+      "case_sha256": "5fb01129b39bba1df1f5713f750591dcc341bb04e5f76e85bf4bead7d80ec72e"
+    },
+    {
+      "arm": "angle_140",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/angle_140/sphipc_cuda/base/20261202T044219Z_a6f09949",
+      "case_sha256": "89d152d019dfe695f7ce15696abd74b3f9735c20e358b0b435a0cfe3b3bc9140"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_sessile_drop/no_surface_tension/sphipc_cuda/base/20261202T065929Z_5a791e5f",
+      "case_sha256": "9ada7b7c28f20ee4d86f5e0fd5adb079f28d0a74114d5fcc84728ea4c30cd8e1"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "ca2011886c44ad106879e15cf5ae4816c83fc85692bdf640ef0cf4d5a387aa4a"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

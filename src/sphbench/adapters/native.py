@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import time
+from contextlib import ExitStack
 from pathlib import Path
 
 import numpy as np
@@ -14,11 +15,66 @@ from . import SolverAdapter
 from ..assets.fluid_sampler import signed_distance
 from ..io import csv_rows, read_json, save_json, sha256
 from ..ir import load_arrays, stage_steps, validate
+from ..particles import dynamic, write_boundaries
 from ..trajectory import Frame, write_trajectory
 
 
 def _close(a, b):
     return np.shape(a) == np.shape(b) and np.allclose(a, b, rtol=1e-12, atol=1e-12)
+
+
+def _mass_audit(bundle, case, job, segments, replay):
+    nf = case["counts"]["liquid_slots"]
+    arrays = load_arrays(bundle, case)
+    mass = arrays["mass"][:nf]
+    native = read_json(job / "fluid_mass.json")
+    if not dynamic(case):
+        expected = float(mass.sum())
+        error = max(abs(native[k]-expected) for k in ("initial_kg", "final_kg"))
+        passed = native["max_particle_change_kg"] == 0 and error <= expected*1e-10
+        return dict(**native, mass_balance_error_kg=error, mass_budget_passed=bool(passed))
+    initial = arrays.get("active_initial", np.ones(nf, bool)).astype(bool)
+    final = np.fromfile(job / "accepted_active.u8", "u1", nf, offset=(segments-1)*nf).astype(bool)
+    measured = dict(initial_kg=float(mass[initial].sum()), final_kg=float(mass[final].sum()),
+                    spawned_kg=0., despawned_kg=0.)
+    counts = dict(spawn=0, despawn=0)
+    for event in csv_rows(job / "particle_events.csv"):
+        kind, slot = event["event_type"], int(event["particle_id"])
+        if kind not in counts or not 0 <= slot < nf:
+            raise ValueError("Invalid particle event in mass audit")
+        counts[kind] += 1
+        measured[kind + "ed_kg"] += float(mass[slot])
+    error = abs(measured["initial_kg"] + measured["spawned_kg"] - measured["despawned_kg"] - measured["final_kg"])
+    tol = max(measured["initial_kg"] + measured["spawned_kg"], float(mass.max())) * 1e-10
+    passed = (error <= tol and all(abs(native[k] - v) <= tol for k, v in measured.items())
+              and native["max_particle_change_kg"] == 0
+              and all(counts[k] == replay[k + "ed_particles"] for k in counts))
+    return dict(**native, mass_balance_error_kg=error, mass_budget_passed=passed)
+
+
+def _wall_loads(files, job, face_groups, ng, times):
+    sources = []
+    for index, key, labels, values, nids, nvals in (
+            ("wall_frames.csv", "rows", "wall_ids.i32", "wall_loads.f64", 3, 8),
+            ("accepted_trace.csv", "pairs", "material_contacts.i32", "barrier_reaction.f64", 2, 3)):
+        sources.append((csv_rows(job/index), key, files.enter_context((job/labels).open("rb")),
+                        files.enter_context((job/values).open("rb")), nids, nvals))
+    for step,t in enumerate(times, 1):
+        reaction = np.zeros((ng, 3))
+        for rows, key, ids, values, nids, nvals in sources:
+            row = next(rows, {})
+            if int(row.get("step", -1)) != step or not _close(float(row["time_s"]), t):
+                raise ValueError("Wall reaction index differs from accepted clock")
+            n = int(row[key])
+            face = np.fromfile(ids, "<i4", n*nids).reshape(n,nids)[:, -1]
+            force = np.fromfile(values, "<f8", n*nvals).reshape(n,nvals)[:, :3]
+            if np.any(face < 0) or np.any(face >= len(face_groups)) or not np.isfinite(force).all():
+                raise ValueError("Invalid native material reaction")
+            np.add.at(reaction, face_groups[face], force)
+        yield reaction
+    for rows, _, ids, values, _, _ in sources:
+        if next(rows, None) is not None or ids.read(1) or values.read(1):
+            raise ValueError("Wall reaction trace extends beyond accepted clock")
 
 
 def _clock(job, stage):
@@ -66,6 +122,7 @@ def _stage_input(bundle, job, m, stage, checkpoint=None):
             f.write(f"{key}={value if isinstance(value, str) else json.dumps(value)}\n")
     dimensions = [c["nodes"], c["liquid_slots"], c["collision_tetrahedra"], c["surface_triangles"], steps, 1, 0, 0]
     (job / "adapter.txt").write_text(" ".join(map(str, dimensions)), encoding="ascii")
+    write_boundaries(job, m)
     groups = {g["name"]: g for g in m["groups"]}
     for name in ("prescribed_supports", "applied_loads"):
         if not stage.get(name):
@@ -125,7 +182,7 @@ class Native(SolverAdapter):
 
     def capabilities(self):
         return dict(fluid=True, elastic=True, p2p0=True, wetting=True, density=True, velocities=True,
-                    native_audit=True, prescribed_supports=True, applied_loads=True, emitter_outflow=False,
+                    native_audit=True, prescribed_supports=True, applied_loads=True, emitter_outflow=True,
                     peak_vram=self.backend == "cuda")
 
     def check_available(self):
@@ -171,8 +228,6 @@ class Native(SolverAdapter):
 
     def prepare_input(self, bundle, work):
         m = validate(bundle)
-        if m["emitters"] or m["outflows"] or m["counts"]["liquid_slots"] != m["counts"]["initial_active_liquid"]:
-            raise ValueError(f"{self.solver_id} does not support emitter_outflow in this adapter version")
         a = load_arrays(bundle, m, mmap=False)
         stage = m["stages"][0]
         job = work / stage["name"]
@@ -180,6 +235,8 @@ class Native(SolverAdapter):
         self.command(job, "contact_health", ["--contact-health", job / "input", job], 120)
         with (job / "contact_health.log").open(encoding="utf-8") as f:
             row, = csv.DictReader(f)
+        if dynamic(m) and "active_particles" not in row:
+            raise ValueError(f"{self.exe} lacks Phase 0 emitter/outflow support (no active_particles in --contact-health)")
         force = float(row["free_force_l2_N"])
         energy = float(row["energy_J"])
         gap = fluid_clearance(m, a)
@@ -215,6 +272,18 @@ class Native(SolverAdapter):
                 if (not _close(last, np.fromfile(checkpoint / "x.bin", "<f8")) or velocity.size != n*3 or
                         not np.isfinite(velocity).all() or not _close(read_json(checkpoint / "state.json")["time_s"], times[-1])):
                     raise ValueError(f"Checkpoint inconsistent with accepted state in {job}")
+                if dynamic(m):
+                    nf = m["counts"]["liquid_slots"]
+                    mask = job / "accepted_active.u8"
+                    if mask.stat().st_size != len(times)*nf:
+                        raise ValueError(f"Truncated accepted activity in {job}")
+                    last_active = np.fromfile(mask, "u1", nf, offset=(len(times)-1)*nf)
+                    used = np.fromfile(checkpoint / "used.bin", "u1")
+                    layers = list(map(int, (checkpoint / "emitter_layers.txt").read_text().split()))
+                    if (not np.array_equal(last_active, np.fromfile(checkpoint / "active.bin", "u1"))
+                            or used.shape != (nf,) or np.any(used > 1) or np.any(last_active > used)
+                            or len(layers) != 1 + len(m["emitters"]) or layers[0] != int(outer.sum()) or min(layers) < 0):
+                        raise ValueError(f"Inconsistent dynamic checkpoint in {job}")
                 cost["stages"].append(dict(stage=stage["name"], **result))
                 cost["outer_frames"] += int(outer.sum())
                 cost["accepted_segments"] += len(times)
@@ -258,9 +327,17 @@ class Native(SolverAdapter):
         a = load_arrays(bundle, m)
         n, nf = m["counts"]["nodes"], m["counts"]["liquid_slots"]
         clocks = [_clock(work / stage["name"], stage) for stage in m["stages"]]
+        pool = dynamic(m)
+        ng = len(m["groups"])
+        loads = bool(m["counts"]["surface_triangles"]) and all((work/s["name"]/"wall_frames.csv").is_file() for s in m["stages"])
+        face_groups = a["body_id"][a["surface"][:,0]]
 
         def frames():
-            yield Frame(0., a["x_initial"], a["v_initial"], np.full(nf, np.nan))
+            initial = np.asarray(a.get("active_initial", np.ones(nf, bool)), bool)
+            velocity = a["v_initial"].copy()
+            velocity[:nf][~initial] = 0
+            yield Frame(0., a["x_initial"], velocity, np.full(nf, np.nan), initial, born_fluid=np.zeros(nf, bool),
+                        wall_force_N=np.full((ng,3), np.nan) if loads else None)
             offset = 0.
             for i, (stage, (times, outer)) in enumerate(zip(m["stages"], clocks)):
                 job = work / stage["name"]
@@ -268,38 +345,94 @@ class Native(SolverAdapter):
                 rho_path = job / "accepted_rho.f64"
                 if rho_path.stat().st_size != len(times)*nf*8:
                     raise ValueError(f"Truncated accepted densities in {job}")
-                with (job / "accepted_x.f64").open("rb") as xs, rho_path.open("rb") as densities:
-                    prev_t = 0.
+                with ExitStack() as files:
+                    xs = files.enter_context((job / "accepted_x.f64").open("rb"))
+                    densities = files.enter_context(rho_path.open("rb"))
+                    if loads:
+                        reactions = _wall_loads(files, job, face_groups, ng, times)
+                    if pool:
+                        masks = files.enter_context((job / "accepted_active.u8").open("rb"))
+                        events = csv.DictReader(files.enter_context((job / "particle_events.csv").open(newline="")))
+                        event = next(events, None)
+                    prev_t, outer_id = 0., 1
                     for j, t in enumerate(times):
+                        born, active = None, None
+                        if pool:
+                            born = np.zeros(nf, bool)
+                            active = np.fromfile(masks, "u1", nf)
+                            while event and int(event["outer_frame"]) == outer_id:
+                                slot = int(event["particle_id"])
+                                if not 0 <= slot < nf or not _close(float(event["time_s"]), prev_t):
+                                    raise ValueError("Particle event outside its accepted boundary")
+                                if event["event_type"] == "spawn":
+                                    # A recycled slot may be active on both sides of the boundary.
+                                    previous[slot] = [float(event[k]) for k in ("x_m", "y_m", "z_m")]
+                                    born[slot] = True
+                                event = next(events, None)
                         x = np.fromfile(xs, "<f8", n*3).reshape(n, 3)
                         v = (x - previous) / (t - prev_t)
-                        yield Frame(offset + t, x, v, np.fromfile(densities, "<f8", nf), outer=outer[j], stage=i)
+                        yield Frame(offset + t, x, v, np.fromfile(densities, "<f8", nf), active, outer[j], i, born,
+                                    next(reactions) if loads else None)
                         previous, prev_t = x, t
+                        outer_id += int(outer[j])
+                    if pool and (event or masks.read(1)):
+                        raise ValueError("Particle stream extends beyond accepted clock")
+                    if loads:
+                        next(reactions, None)  # Exhaust the indices and check for trailing rows.
                 offset += float(times[-1])
         count = 1 + sum(len(t) for t, _ in clocks)
-        return write_trajectory(run_dir / "standard_trajectory", m, a, count, frames(), ("v", "rho"),
-                                dict(x="native accepted endpoints", v="initial input, then accepted backward-Euler chord",
-                                     rho="accepted native samples; initial density unavailable (NaN)", activity="all slots active"))
+        optional = ("v", "rho", "active_fluid", "born_fluid") if pool else ("v", "rho")
+        if loads:
+            optional += ("wall_force_N",)
+        return write_trajectory(run_dir / "standard_trajectory", m, a, count, frames(), optional,
+                                dict(x="native accepted endpoints", v="accepted backward-Euler chord from boundary spawn or preceding pose",
+                                     rho="accepted native samples; initial density unavailable (NaN)",
+                                     activity="native endpoint mask and birth events" if pool else "all slots active",
+                                     wall_force_N="sum of IPC barrier and wall exchange reactions grouped by face body, initial NaN"))
 
     def run_audit(self, bundle, work, run_dir):
         m = read_json(bundle / "case.json")
         results, passed = [], True
+        method = "native independent accepted-segment replay"
         for stage in m["stages"]:
             job = work / stage["name"]
             cmd = self.command(job, "geometry_audit", ["--audit-material-geometry", job / "input", job], allow_failure=True)
-            row = json.loads((job / "geometry_audit.log").read_bytes())
+            raw = (job / "geometry_audit.log").read_bytes()
+            try:
+                row = json.loads(raw)
+            except ValueError:
+                err = (job / "geometry_audit.err").read_text(encoding="utf-8", errors="replace")
+                return dict(method=method, passed=False, stages=[*results, dict(stage=stage["name"], error=err.strip() or "Invalid replay report")])
             count, _ = _clock(job, stage)
             passed &= (cmd["exit_code"] == 0 and row["completed_frames"] == stage_steps(stage) and
                        row["accepted_segments"] == len(count) and _close(row["end_s"], stage["duration_s"]) and
                        not any(row[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures")))
+            if m["counts"]["liquid_slots"]:
+                try:
+                    budget = _mass_audit(bundle, m, job, len(count), row)
+                except (KeyError, ValueError, OSError) as exc:
+                    return dict(method=method, passed=False, stages=[*results, dict(stage=stage["name"], **row, mass_error=str(exc))])
+                row.update(budget)
+                passed &= row["mass_budget_passed"]
+                if dynamic(m):
+                    passed &= row["spawn_clearance_failures"] == 0
             results.append(dict(stage=stage["name"], **row))
         has_tet = m["counts"]["collision_tetrahedra"] > 0
-        return dict(method="native independent accepted-segment replay", passed=bool(passed), stages=results,
+        report = dict(method=method, passed=bool(passed), stages=results,
                     fluid_solid_ccd_hits=sum(r["fluid_solid_hits"] for r in results) if m["counts"]["liquid_slots"] and m["counts"]["surface_triangles"] else None,
                     solid_solid_ccd_hits=sum(r["solid_solid_hits"] for r in results) if m["counts"]["surface_triangles"] else None,
                     tet_inversion_failures=sum(r["tet_segment_failures"] for r in results) if has_tet else None,
                     min_endpoint_det_F=min(r["min_endpoint_det_F"] for r in results) if has_tet else None,
                     min_segment_det_F=min(r["min_segment_det_F"] for r in results) if has_tet else None)
+        if dynamic(m):
+            for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles",
+                        "initial_kg", "spawned_kg", "despawned_kg", "final_kg", "mass_balance_error_kg", "mass_budget_passed"):
+                report[key] = results[0][key]
+        elif m["counts"]["liquid_slots"]:
+            report.update(initial_kg=results[0]["initial_kg"], final_kg=results[-1]["final_kg"],
+                          mass_balance_error_kg=max(r["mass_balance_error_kg"] for r in results),
+                          mass_budget_passed=all(r["mass_budget_passed"] for r in results))
+        return report
 
     def last_accepted_time(self, bundle, work, run_dir):
         offset = 0.

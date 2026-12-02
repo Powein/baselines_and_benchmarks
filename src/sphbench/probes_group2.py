@@ -1,0 +1,126 @@
+import numpy as np
+from scipy.spatial import cKDTree
+
+from .probes import components
+
+
+def crown(p, f, opt):
+    x, mass = p.fluid(f)
+    r = np.hypot(x[:, 0], x[:, 2])
+    y = x[:, 1] - opt["level_y_m"]
+    count, labels = components(x, p.dx)
+    body = p.tr.data["body_id"][:p.tr.nf][f.active_fluid]
+    pool = np.bincount(labels[body == 0], minlength=count).argmax()
+    rim = (labels == pool) & (r >= opt["drop_radius_m"]) & (y > .5*p.dx)
+    height = y[rim].max()+.5*p.dx if rim.any() else 0.
+    radius = r[rim].max()+.5*p.dx if rim.any() else 0.
+    escaped = (r > opt["cup_radius_m"] if "cup_radius_m" in opt else
+               np.max(np.abs(x[:, [0,2]]), axis=1) > opt["tank_half_m"])
+    kinetic = .5*np.dot(mass, (f.v[:p.tr.nf][f.active_fluid]**2).sum(axis=1)) if f.v is not None else None
+    initial = p.state.setdefault("initial_ke", kinetic)
+    p.peak("peak_crown_height_m", height)
+    p.peak("peak_crown_radius_m", radius)
+    return dict(crown_height_m=height, crown_radius_m=radius, escaped_particle_fraction=escaped.mean(),
+                liquid_kinetic_energy_J=kinetic, net_kinetic_loss_J=initial-kinetic if kinetic is not None else None)
+
+
+def sphere(p, f, opt):
+    x, mass = p.fluid(f)
+    if "tri" not in p.state:
+        p.state["tri"] = p.faces(opt["body"])
+        p.state["body_id"] = next(g["id"] for g in p.case["groups"] if g["name"] == opt["body"])
+    tri = f.x[p.state["tri"]]
+    bary = (np.eye(3)*.5 + 1/6)
+    sites = np.einsum("ij,fjk->fik", bary, tri).reshape(-1,3)
+    area = np.repeat(np.linalg.norm(np.cross(tri[:,1]-tri[:,0], tri[:,2]-tri[:,0]), axis=1)/6, 3)
+    rel = sites-opt["center_m"]
+    angle = np.degrees(np.arccos(np.clip(rel[:,1]/np.linalg.norm(rel, axis=1),-1,1)))
+    wet = cKDTree(x).query(sites)[0] <= .95*p.dx
+    def fraction(lo, hi):
+        band = (angle >= lo) & (angle < hi)
+        return np.average(wet[band], weights=area[band]) if band.any() else 0.
+    sep = None
+    for lo in range(0,180,10):
+        if fraction(lo, lo+10) < .05:
+            break
+        sep = lo+10
+    # Physical radial shell around the registered sphere; mark the finite-mesh coverage separately.
+    gap = np.abs(np.linalg.norm(x-opt["center_m"], axis=1)-opt["radius_m"])
+    load = f.wall_force_N[p.state["body_id"], 1] if f.wall_force_N is not None else np.nan
+    p.peak("max_separation_angle_deg", sep)
+    return dict(upper_wet_fraction=fraction(0,60), equator_wet_fraction=fraction(60,120),
+                lower_wet_fraction=fraction(120,181), separation_angle_deg=sep, attached_mass_kg=mass[gap <= .95*p.dx].sum(),
+                sphere_load_y_N=load if np.isfinite(load) else None)
+
+
+def _angular_coverage(u, v, bins=24):
+    sector = np.floor((np.arctan2(v,u)+np.pi)*bins/(2*np.pi)).astype(int) % bins
+    return len(np.unique(sector))/bins
+
+
+def sheet(p, f, opt):
+    points, _ = p.fluid(f)
+    downstream = points[:,1] < opt["collision_y_m"]-.5*p.dx
+    x = points[downstream]
+    row = dict(sheet_width_m=None, min_sheet_thickness_m=None, sheet_rms_thickness_m=None,
+               sheet_outline_angular_fraction=None, largest_component_fraction=None)
+    if not len(x):
+        return row
+    _, labels = components(x, p.dx)
+    counts = np.bincount(labels)
+    row["largest_component_fraction"] = counts.max()/len(x)
+    # Only a component fed by both nozzles qualifies as a merged sheet.
+    groups = p.tr.data["body_id"][:p.tr.nf][f.active_fluid][downstream]
+    mixed = np.intersect1d(labels[groups == 0], labels[groups == 1])
+    if not len(mixed):
+        return row
+    x = x[labels == mixed[np.argmax(counts[mixed])]]
+    _, tile = np.unique(np.floor(x[:,1:]/(2*p.dx)).astype(int), axis=0, return_inverse=True)
+    tile = tile.ravel()
+    lo, hi = np.full(tile.max()+1,np.inf), np.full(tile.max()+1,-np.inf)
+    np.minimum.at(lo,tile,x[:,0])
+    np.maximum.at(hi,tile,x[:,0])
+    width = np.ptp(x[:,2])+p.dx
+    centered = x-x.mean(axis=0)
+    row.update(sheet_width_m=width, min_sheet_thickness_m=(hi-lo).min()+p.dx,
+               sheet_rms_thickness_m=np.sqrt(np.mean(centered[:,0]**2)),
+               sheet_outline_angular_fraction=_angular_coverage(centered[:,1], centered[:,2]))
+    p.peak("max_sheet_width_m", width)
+    return row
+
+
+def bell(p, f, opt):
+    x, _ = p.fluid(f)
+    r = np.hypot(x[:,0],x[:,2])
+    y = x[:,1]-opt["rim_y_m"]
+    # Include liquid curling back inside the rim only after it has passed below the post.
+    sheet = (y <= p.dx) & ((r >= opt["target_radius_m"]) | (y < -opt.get("post_height_m", .004)))
+    row = dict(bell_radius_m=None, lower_ring_radius_m=None, lower_ring_y_m=None, closure_fraction=None,
+               ring_azimuthal_fraction=None, ring_radial_rms_m=None)
+    if not sheet.any():
+        return row
+    _, labels = components(x, p.dx)
+    impact = (r < opt["target_radius_m"]) & (abs(y) <= 1.5*p.dx)
+    sheet &= np.isin(labels, labels[impact])
+    if not sheet.any():
+        return row
+    x, r, y = x[sheet], r[sheet], y[sheet]
+    widest = r.max()
+    row["bell_radius_m"] = widest
+    p.peak("max_bell_radius_m", widest)
+    # Compare like sections. A single off-axis satellite cannot define a closed ring.
+    depth = np.floor(-y/p.dx).astype(int)
+    rings = []
+    for band in np.unique(depth):
+        pick = depth == band
+        coverage = _angular_coverage(x[pick,0], x[pick,2])
+        if coverage >= .75:
+            rings.append((band, np.median(r[pick]), coverage))
+    if len(rings) >= 2 and rings[-1][0] >= 1:
+        band, lower, coverage = rings[-1]
+        widest_ring = max(ring[1] for ring in rings)
+        pick = depth == band
+        row.update(lower_ring_radius_m=lower, lower_ring_y_m=y[pick].mean()+opt["rim_y_m"],
+                   closure_fraction=1-lower/widest_ring, ring_azimuthal_fraction=coverage,
+                   ring_radial_rms_m=np.sqrt(np.mean((r[pick]-lower)**2)))
+    return row

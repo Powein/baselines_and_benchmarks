@@ -7,7 +7,7 @@ from sphbench.adapters import adapters
 from sphbench.adapters.native import _clock
 from sphbench.cases import construct, description
 from sphbench.cli import main
-from sphbench.io import Paths, read_json, sha256
+from sphbench.io import Paths, read_json, save_json, sha256
 from sphbench.ir import write_bundle
 from sphbench.trajectory import Trajectory
 
@@ -33,7 +33,7 @@ def test_cpu_full_chain(tmp_path):
     paths = Paths()
     if not adapters(paths)["sphipc_cpu"].exe.is_file():
         pytest.skip("SPHBENCH_SPHIPC_CPU executable unavailable")
-    assert main(["run", "smoke_drop", "--runs-root", str(tmp_path), "--with-tets"]) == 0
+    assert main(["run", "smoke_drop", "--solver", "sphipc_cpu", "--runs-root", str(tmp_path), "--with-tets"]) == 0
     summary_path, = tmp_path.rglob("summary.json")
     run = summary_path.parent
     summary, audit = read_json(summary_path), read_json(run / "audit.json")
@@ -64,6 +64,11 @@ def test_cpu_full_chain(tmp_path):
     vtu = meshio.read(run / "review_seq" / last["vtu"])
     assert (vtu.cell_data["det_F"][0] > 0).all()
     assert last["t_s"] == tr.t[-1]
+    assert audit["mass_budget_passed"] and all(s["max_particle_change_kg"] == 0 for s in audit["stages"])
+    report_path = work/"slide/fluid_mass.json"
+    budget = read_json(report_path)
+    save_json(report_path, dict(budget, final_kg=budget["final_kg"]*.5))
+    assert not adapters(paths)["sphipc_cpu"].run_audit(run/"case_bundle",work,run)["passed"]
 
 
 def test_preflight_blocks_initial_penetration(tmp_path):
@@ -74,7 +79,7 @@ def test_preflight_blocks_initial_penetration(tmp_path):
     spec = description(paths, "smoke_drop")
     spec["fluid"][0]["center"][1] -= .002
     bundle = write_bundle(tmp_path / "bad", *construct(paths, spec, "wet", "base"))
-    assert main(["run", str(bundle), "--runs-root", str(tmp_path / "runs")]) == 1
+    assert main(["run", str(bundle), "--solver", "sphipc_cpu", "--runs-root", str(tmp_path / "runs")]) == 1
     meta, = tmp_path.rglob("run_meta.json")
     assert read_json(meta)["failure_phase"] == "preflight"
     preflight, = tmp_path.rglob("preflight.json")
@@ -93,7 +98,7 @@ def test_failed_second_stage_retains_first_stage_and_reports_partial_window(tmp_
             raise TimeoutError("Simulated interruption after first checkpoint")
         return command(self, job, name, *args, **kwargs)
     monkeypatch.setattr(type(native), "command", interrupted)
-    assert main(["run", "smoke_drop", "--runs-root", str(tmp_path)]) == 1
+    assert main(["run", "smoke_drop", "--solver", "sphipc_cpu", "--runs-root", str(tmp_path)]) == 1
     summary_path, = tmp_path.rglob("summary.json")
     summary = read_json(summary_path)
     assert summary["status"] == "partial" and summary["completed_ratio"] == pytest.approx(.4)

@@ -1,0 +1,13 @@
+outer_frame,last_segment,time_start_s,attempt_end_s,splits,reason
+2,1,0.00032000000000000003,0.00064000000000000005,0,"Newton iteration cap: velocity_step=5.09846e-04, gradient_norm=7.05983e-14, last_alpha=1.00000e+00"
+4,4,0.00096000000000000013,0.0012800000000000001,0,"Newton iteration cap: velocity_step=9.77214e-04, gradient_norm=8.34429e-14, last_alpha=1.00000e+00"
+5,6,0.0012800000000000001,0.0016000000000000001,0,"Newton iteration cap: velocity_step=1.39037e-05, gradient_norm=7.97483e-16, last_alpha=1.00000e+00"
+6,8,0.0016000000000000001,0.00192,0,"Newton iteration cap: velocity_step=6.35566e-06, gradient_norm=4.98327e-16, last_alpha=1.00000e+00"
+7,10,0.00192,0.0022400000000000002,0,"Newton iteration cap: velocity_step=2.99905e-04, gradient_norm=2.01314e-14, last_alpha=1.00000e+00"
+8,12,0.0022400000000000002,0.0025600000000000002,0,"Newton iteration cap: velocity_step=2.05763e-04, gradient_norm=1.47651e-14, last_alpha=1.00000e+00"
+9,14,0.0025600000000000002,0.0028800000000000002,0,"Newton iteration cap: velocity_step=5.98273e-03, gradient_norm=4.80620e-13, last_alpha=1.00000e+00"
+10,16,0.0028800000000000002,0.0032000000000000002,0,"Newton iteration cap: velocity_step=2.29633e-03, gradient_norm=1.83975e-13, last_alpha=1.00000e+00"
+11,18,0.0032000000000000002,0.0035200000000000001,0,"Newton iteration cap: velocity_step=1.43510e-03, gradient_norm=9.67018e-14, last_alpha=1.00000e+00"
+12,20,0.0035200000000000001,0.0038400000000000001,0,"Newton iteration cap: velocity_step=1.61934e-03, gradient_norm=1.57565e-13, last_alpha=1.00000e+00"
+13,22,0.0038400000000000001,0.0041600000000000005,0,"Newton iteration cap: velocity_step=3.49999e-06, gradient_norm=3.13493e-16, last_alpha=1.00000e+00"
+23,33,0.0070400000000000003,0.0073600000000000002,0,"Newton iteration cap: velocity_step=6.19348e-06, gradient_norm=3.49457e-16, last_alpha=1.00000e+00"

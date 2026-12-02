@@ -17,7 +17,7 @@ Phase 1 的可执行命令、实际目录和字段见[运行与扩展手册](05_
 4. **缺少统一的快速可视化与 Review 序列流水线**：跑完大批消融与新算例后，难以快速用一致视角扫图判断物理行为，也缺少直接供 ParaView / Polyscope / Blender / Houdini 复查的标准化几何序列。
 
 ### 1.2 核心设计目标
-1. **独立仓库、零侵入主仓**：`sphandipc_bench/` 与 `sphandipc/` 并列，通过 CLI 外部调用主求解器与外部基线，**不破坏 `sphandipc` 现有 38 项 CTest**。
+1. **独立仓库、零侵入主仓**：`sphandipc_bench/` 与 `sphandipc/` 并列，通过 CLI 外部调用主求解器与外部基线，**不破坏 `sphandipc` 现有 41 项 CTest**。
 2. **严格受控的单变量对比**：内置输入指纹（SHA-256）与受控变量 diff 校验，确保消融组与跨求解器对比中，除声明更改的变量外，其余几何、初始粒子、涂层、驱动与时钟完全一致。
 3. **求解器无关的基准中间表示（Benchmark IR v2）**：所有算例均编译为一套 SI 制、文档化的标准算例包；`sphipc_next` 只是内置的首个 `SolverAdapter`，所有外部基线地位平等。
 4. **两级留存 + 双轨可视化**：默认完整留存原生仿真全程（硬盘充裕，保留完整科学证据链）并导出跨求解器通用标准轨迹；每次运行自动产出**快速直观示意图（多视角关键帧拼图 PNG + 预览 MP4）**，并支持一键导出图形学社区标准的 **Review 几何序列（`.ply` 粒子 + `.obj`/`.vtu` 实体网格）**。
@@ -109,10 +109,10 @@ flowchart TD
 ```
 
 ### 3.3 几何预处理与网格质量门禁
-预处理管线（推荐依赖：`trimesh` + `pymeshfix` / `manifold3d` + `gmsh` 或 `tetgen` + `scipy`）按以下流水线执行，**任何一步不通过则直接拒绝产出并打印诊断**：
-1. **读入与修复**：支持 `.ply` / `.obj` / `.stl` / `.off` / `.msh`；检查封闭水密（watertight）、非流形边、零面积退化面、法向统一朝外（Stanford Bunny 原始 `bun_zipper.ply` 底部有孔，必须先封闭补洞再体网格化）。
+当前已落地的预处理管线依赖 `trimesh` + `pymeshfix` + `pymeshlab` + `fast-simplification` + `tetgen` + `scipy`（隔离进程执行，实测参数与字段见 [05_phase1_workflow.md](05_phase1_workflow.md)），**任何一步不通过则直接拒绝产出并打印诊断**：
+1. **读入与修复**：支持 `.ply` / `.obj` / `.stl` / `.off` / `.msh`；检查封闭水密（watertight）、非流形边、零面积退化面、法向统一朝外（Stanford Bunny 原始 `bun_zipper.ply` 底部有孔，先封闭补洞再体网格化）。
 2. **SI 归一化**：旋转对齐为 `Y-up`（与 `sphandipc` 默认重力 `gravity = -9.81` 沿 `-Y` 一致），缩放到目标物理米制尺寸，按 `anchor` 平移到规范原点。
-3. **均匀重网格与 P1 四面体化**：通过 `gmsh`（默认首选，纯 pip 可装、Windows/Linux 稳定）或 `tetgen` / `fTetWild` 生成质量良好的 P1 四面体网格。
+3. **均匀重网格与 P1 四面体化**：先用 `pymeshlab`（可选等值面重采样 + 各向同性重网格）与 `pymeshfix` 清理薄壁接触，再由 `tetgen` 生成质量约束 P1 四面体网格。
 4. **网格质量硬门禁**（直接对应 `sphandipc` 接触与 FEM 数值要求）：
    - 所有四面体体积严格为正（$\det > 0$，最小体积 $> 10^{-15}\text{ m}^3$）；
    - 统计并检查最小碰撞三角面高 $h_{\min}$ 与最短边长 $e_{\min}$（决定 `solid_contact_model=material` 下的有效 `solid_dhat_m`），若 $h_{\min}$ 过小（存在银针三角形 sliver）自动触发重网格优化或报错；

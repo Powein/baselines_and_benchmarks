@@ -1,0 +1,57 @@
+{
+  "suite_id": "g1_capillary_tube",
+  "case_id": "g1_capillary_tube",
+  "resolution": "base",
+  "baseline_arm": "water_like",
+  "arms": [
+    "water_like",
+    "mercury_like",
+    "neutral_90",
+    "r_small",
+    "r_large"
+  ],
+  "varied_fields": {
+    "mercury_like": [
+      "physics.equilibrium_angles.1"
+    ],
+    "neutral_90": [
+      "physics.equilibrium_angles.1"
+    ],
+    "r_small": [
+      "counts.initial_active_liquid",
+      "counts.liquid_slots",
+      "counts.nodes",
+      "groups.0.count",
+      "groups.1.start",
+      "groups.2.start",
+      "input.body_id",
+      "input.fixed",
+      "input.mass",
+      "input.surface",
+      "input.v_initial",
+      "input.x_initial",
+      "input.x_ref",
+      "probes.capillary.radius_m"
+    ],
+    "r_large": [
+      "counts.initial_active_liquid",
+      "counts.liquid_slots",
+      "counts.nodes",
+      "groups.0.count",
+      "groups.1.start",
+      "groups.2.start",
+      "input.body_id",
+      "input.fixed",
+      "input.mass",
+      "input.surface",
+      "input.v_initial",
+      "input.x_initial",
+      "input.x_ref",
+      "probes.capillary.radius_m"
+    ]
+  },
+  "expected_invariants": [],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

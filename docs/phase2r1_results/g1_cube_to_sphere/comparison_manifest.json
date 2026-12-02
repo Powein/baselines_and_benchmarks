@@ -1,0 +1,33 @@
+{
+  "suite": "../../../runs/phase2r1_verify/base/g1_cube_to_sphere/20261202T042519Z_99b866a1",
+  "runs": [
+    {
+      "arm": "standard",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_cube_to_sphere/standard/sphipc_cuda/base/20261202T040412Z_2a4b1000",
+      "case_sha256": "7a46e276829949fa0bbb7d11d33c494647b0c74e9584f4c58c872a9b36920af2"
+    },
+    {
+      "arm": "high_gamma",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_cube_to_sphere/high_gamma/sphipc_cuda/base/20261202T093953Z_63567a8d",
+      "case_sha256": "be408af14a1917db8dc7236e10fc46fcaff72b12de573b464fcae4ee3a62d6b7"
+    },
+    {
+      "arm": "high_viscosity",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_cube_to_sphere/high_viscosity/sphipc_cuda/base/20261202T094137Z_2abe363b",
+      "case_sha256": "a2226effc7752e607cb59231039cb962adfe6b0ec152a008252ae183c294a8ec"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_cube_to_sphere/no_surface_tension/sphipc_cuda/base/20261202T040525Z_f562494e",
+      "case_sha256": "6e2a6ca08e06403b84b1cc155399aee43b6be1f7c3b6183aab415017c415fb4c"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "ca2011886c44ad106879e15cf5ae4816c83fc85692bdf640ef0cf4d5a387aa4a"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

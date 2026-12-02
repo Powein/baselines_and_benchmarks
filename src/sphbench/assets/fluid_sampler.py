@@ -74,9 +74,14 @@ def sample_in_mesh_sdf(mesh, dx, clearance=0):
     return Samples(x, len(x) * dx**3)
 
 
-def sample_bath_avoiding_solids(bounds, solid_meshes, dx, clearance):
+def sample_bath_avoiding_solids(bounds, solid_meshes, dx, clearance, *, radius=None):
     _clearance(clearance)
     x = _lattice(bounds, dx)
+    if radius is not None:
+        if radius <= 0:
+            raise ValueError("Cylindrical bath needs a positive sampling radius")
+        center = np.mean(bounds,axis=0)
+        x = x[np.hypot(x[:,0]-center[0],x[:,2]-center[2]) <= radius]
     for mesh in solid_meshes:
         x = x[signed_distance(mesh, x) < -clearance]
     return Samples(x, len(x) * dx**3)

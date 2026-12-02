@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .adapters import adapters
 from .assets.registry import Registry
-from .cases import description
+from .cases import catalog, description
 from .io import Paths, identifier, read_json, save_json
 from .ir import build, validate
 from .runner import execute, suite
@@ -34,12 +34,16 @@ def parser():
     r.add_argument("case", help="registered case ID or an existing bundle directory")
     r.add_argument("--arm")
     r.add_argument("--resolution", default="base")
-    r.add_argument("--solver", default="sphipc_cpu")
+    r.add_argument("--solver", default="sphipc_cuda")
     r.add_argument("--no-preview", action="store_true")
     matrix = sub.add_parser("suite")
     matrix.add_argument("action", choices=("run", "verify"))
     matrix.add_argument("definition", help="suite JSON path or registered suite ID")
     matrix.add_argument("--solvers", nargs="+")
+    matrix.add_argument("--arms", nargs="+", help="registered subset including the baseline arm")
+    matrix.add_argument("--resolution", choices=("base", "standard", "fine"))
+    for p in (c, r, matrix):
+        p.add_argument("--window-s", type=float, help="run the registered physical prefix ending at this outer boundary")
     for p in (r, matrix):
         p.add_argument("--runs-root", type=Path)
         p.add_argument("--export-review", action="store_true")
@@ -48,6 +52,10 @@ def parser():
     for name in ("measure", "audit", "preview", "export-review", "compare"):
         post = sub.add_parser(name)
         post.add_argument("directory", type=Path)
+        if name in ("preview", "compare"):
+            post.add_argument("--out", type=Path, help="destination directory for the figures and MP4")
+        if name == "compare":
+            post.add_argument("--runs", type=Path, nargs="+", help="completed runs matching an independently verified suite")
         if name == "export-review":
             post.add_argument("--stride", type=int, default=1)
             post.add_argument("--with-tets", action="store_true")
@@ -65,17 +73,17 @@ def dispatch(args, paths):
         return getattr(registry, action)(args.asset, args.variant)
     if args.command == "case":
         if action == "list":
-            return sorted(p.stem for p in (paths.root / "cases").glob("*.json"))
+            return sorted(catalog(paths))
         if action == "verify":
             return validate(Path(args.case))["hashes"]
-        spec = description(paths, args.case)
+        spec = description(paths, args.case, args.resolution)
         if action == "inspect":
             return spec
         arm = args.arm or spec["baseline_arm"]
         out = (args.out or paths.root / "exported_cases" / args.case / arm / args.resolution).resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=out.parent) as temp:
-            bundle = build(paths, args.case, arm, args.resolution, Path(temp) / "bundle")
+            bundle = build(paths, args.case, arm, args.resolution, Path(temp) / "bundle", args.window_s)
             native = adapters(paths)["sphipc_cpu"]
             if native.exe.is_file():
                 save_json(bundle / "preflight.json", native.prepare_input(bundle, Path(temp) / "native"))
@@ -106,14 +114,24 @@ def dispatch(args, paths):
             spec = Path(args.definition)
             if not spec.is_file():
                 spec = paths.root / "suites" / (identifier(args.definition) + ".json")
-            return suite(paths, read_json(spec), root, solvers=args.solvers, verify_only=action == "verify", **options)
+            definition = read_json(spec)
+            if args.arms:
+                if (len(set(args.arms)) != len(args.arms) or definition["baseline_arm"] not in args.arms
+                        or not set(args.arms) <= set(definition["arms"])):
+                    raise ValueError("Choose distinct registered arms including the baseline")
+                definition["arms"] = args.arms
+                if isinstance(definition["varied_fields"], dict):
+                    definition["varied_fields"] = {k:v for k,v in definition["varied_fields"].items() if k in args.arms}
+            if args.resolution:
+                definition["resolution"] = args.resolution
+            return suite(paths, definition, root, solvers=args.solvers, verify_only=action == "verify", window_s=args.window_s, **options)
         with tempfile.TemporaryDirectory(dir=root) as temp:
             bundle = Path(args.case)
             if bundle.is_dir():
-                if args.arm or args.resolution != "base":
-                    raise ValueError("An existing bundle already defines its arm and resolution")
+                if args.arm or args.resolution != "base" or args.window_s is not None:
+                    raise ValueError("An existing bundle already defines its arm, resolution and clock")
             else:
-                bundle = build(paths, args.case, args.arm, args.resolution, Path(temp) / "bundle")
+                bundle = build(paths, args.case, args.arm, args.resolution, Path(temp) / "bundle", args.window_s)
             return execute(paths, bundle.resolve(), args.solver, root / "single", preview=not args.no_preview, **options)
     run = args.directory.resolve()
     if args.command == "audit":
@@ -128,12 +146,13 @@ def dispatch(args, paths):
         return measure(run)
     if args.command == "preview":
         from .visuals import render
-        return render([run], run / "preview")
+        return render([run], args.out.resolve() if args.out else run / "preview")
     if args.command == "export-review":
         from .review import export_review
         return export_review(run, args.stride, args.with_tets)
     from .visuals import compare
-    return compare(run)
+    return compare(run, runs=[r.resolve() for r in args.runs] if args.runs else None,
+                   output=args.out.resolve() if args.out else None)
 
 
 def main(argv=None):

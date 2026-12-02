@@ -1,0 +1,33 @@
+{
+  "suite": "../../../runs/phase2r1_verify/base/g1_droplet_coalescence/20261202T042522Z_82bf7118",
+  "runs": [
+    {
+      "arm": "water_merge",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_droplet_coalescence/water_merge/sphipc_cuda/base/20261202T040532Z_f66c9c01",
+      "case_sha256": "c55247a7186941fb99b90bdb8fdb37eb27ee81b9f90e25edc0246b7ae9032791"
+    },
+    {
+      "arm": "viscous_merge",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_droplet_coalescence/viscous_merge/sphipc_cuda/base/20261202T094230Z_fc612a5f",
+      "case_sha256": "2ef7e1221f2215fd529ce4193dc0b4ccf69f1e3730f9b508807ff7629d1d7c15"
+    },
+    {
+      "arm": "asymmetric_radii",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_droplet_coalescence/asymmetric_radii/sphipc_cuda/base/20261202T094733Z_1f4cf7bc",
+      "case_sha256": "353837bf8a18df5672e1d7820fdafdab7bdcf89731c97fa5c8e2f20a835f0fd8"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_droplet_coalescence/no_surface_tension/sphipc_cuda/base/20261202T041350Z_c4d34440",
+      "case_sha256": "49db8990e3d2e85771361e102863b50fc5134a63d67ea1c047210aed8fe82649"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "ca2011886c44ad106879e15cf5ae4816c83fc85692bdf640ef0cf4d5a387aa4a"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

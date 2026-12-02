@@ -1,0 +1,38 @@
+{
+  "suite_id": "g1_sessile_drop",
+  "case_id": "g1_sessile_drop",
+  "resolution": "base",
+  "baseline_arm": "angle_60",
+  "arms": [
+    "angle_60",
+    "angle_30",
+    "angle_90",
+    "angle_120",
+    "angle_140",
+    "no_surface_tension"
+  ],
+  "varied_fields": {
+    "angle_30": [
+      "physics.equilibrium_angles.0"
+    ],
+    "angle_90": [
+      "physics.equilibrium_angles.0"
+    ],
+    "angle_120": [
+      "physics.equilibrium_angles.0"
+    ],
+    "angle_140": [
+      "physics.equilibrium_angles.0"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "suite": "../../../runs/phase2r1_verify/base/g1_capillary_tube/20261202T042504Z_cbe17176",
+  "runs": [
+    {
+      "arm": "water_like",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_capillary_tube/water_like/sphipc_cuda/base/20261202T061143Z_a8766cf2",
+      "case_sha256": "51221782fd6943bfeb21281dd98ea318700d5b305229d6aecb97b6e659b993e4"
+    },
+    {
+      "arm": "mercury_like",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/phase2r1/single/g1_capillary_tube/mercury_like/sphipc_cuda/base/20261202T063915Z_b6708dd7",
+      "case_sha256": "d006c878c37f94806195ab84895ab0e3db5af96764e98abc344c9751c8cf2f35"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "ca2011886c44ad106879e15cf5ae4816c83fc85692bdf640ef0cf4d5a387aa4a"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

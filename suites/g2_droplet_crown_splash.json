@@ -1,0 +1,30 @@
+{
+  "suite_id": "g2_droplet_crown_splash",
+  "case_id": "g2_droplet_crown_splash",
+  "resolution": "base",
+  "baseline_arm": "standard_water",
+  "arms": [
+    "standard_water",
+    "low_gamma",
+    "no_surface_tension",
+    "high_viscosity"
+  ],
+  "varied_fields": {
+    "low_gamma": [
+      "physics.surface_tension"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ],
+    "high_viscosity": [
+      "physics.nu"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}

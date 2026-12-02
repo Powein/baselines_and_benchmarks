@@ -2,38 +2,155 @@
 import csv
 from itertools import islice, product
 import math
+import os
+from pathlib import Path
+import tempfile
 
 import imageio_ffmpeg
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.collections import EllipseCollection, PolyCollection
-from matplotlib.colors import to_rgba
+from matplotlib.collections import EllipseCollection, LineCollection, PolyCollection
+from matplotlib.colors import Normalize, to_rgba
+from matplotlib.lines import Line2D
 import numpy as np
 
-from .io import csv_rows, read_json
+from .io import csv_rows, fingerprint, read_json, save_json
+from .ir import validate
+from .probes import comparison_columns
+from .probes_group1 import OWNERS
 from .trajectory import Trajectory
 
 BASIS = {
     "xy": np.eye(3),
+    "slice_xy": np.eye(3),
+    "yz": np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]]),
     "xz": np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]),
     "iso": np.array([[.707107, 0, -.707107], [-.288675, .912871, -.288675], [.645497, .408248, .645497]]),
 }
-VIEW_NAMES = {"xy": "Side · XY", "xz": "Top · XZ", "iso": "Oblique"}
+VIEW_NAMES = {"xy": "Side · XY", "xz": "Top · XZ", "iso": "Oblique", "yz": "Front · YZ",
+              "slice_xy": "Section · XY"}
+GROUP_COLORS = ("#1976af", "#e37722", "#35945e", "#9b62aa", "#c4445b")
+OWNER_COLORS = ("#848c94", "#1b77b0", "#e88427", "#7250a1", "#508e65", "#20828c", "#b09035", "#ab5581")
+
+
+def _section_segments(x, tri, z, dx):
+    """Intersect triangles with a horizontal-in-depth plane, keeping boundaries of coplanar patches."""
+    height = x[:,2]-z
+    height[np.abs(height) <= max(1e-14, dx*1e-9)] = 0.
+    d = height[tri]
+    crossing = np.flatnonzero((d.min(axis=1) < 0) & (d.max(axis=1) > 0))
+    a = tri[crossing]
+    b = np.roll(a,-1,axis=1)
+    cut = (height[a] < 0) != (height[b] < 0)
+    a, b = a[cut], b[cut]
+    weight = height[a]/(height[a]-height[b])
+    segments = (x[a]+weight[:,None]*(x[b]-x[a])).reshape(-1,2,3)
+
+    adjacent = np.roll(tri,-1,axis=1)
+    on_plane = (d == 0) & (height[adjacent] == 0)
+    if not np.any(on_plane):
+        return segments, crossing
+    faces, _ = np.nonzero(on_plane)
+    edges = np.sort(np.column_stack((tri[on_plane], adjacent[on_plane])), axis=1)
+    unique, first, inverse, count = np.unique(edges,axis=0,return_index=True,return_inverse=True,return_counts=True)
+    touches_nonplanar = np.bincount(inverse.ravel(), weights=np.any(d[faces] != 0,axis=1)) > 0
+    keep = (count == 1) | touches_nonplanar
+    return np.concatenate((segments, x[unique[keep]])), np.r_[crossing, faces[first[keep]]]
+
+# Each figure shows the measurements behind the comparison in the panels above.
+PROBE_CURVES = dict(
+    sessile=[("apparent_angle_deg","Apparent angle (deg)"), ("drop_height_m","Drop height (m)"), ("spread_radius_m","Footprint radius (m)")],
+    capillary=[("rise_m","Relative rise (m)"), ("meniscus_wall_minus_center_m","Wall minus centre (m)"), ("jurin_ratio","Rise / Jurin height")],
+    cube=[("sphericity","Hull sphericity"), ("central_virial_pressure_Pa","Central virial (Pa)"), ("shell_to_core_density_ratio","Shell / core density")],
+    coalescence=[("neck_radius_m","Neck radius (m)"), ("components","Components"), ("axis_ratio","Inertia axis ratio")],
+    coating_swap=[("upper_kg","Upper-only mass (kg)"), ("lower_kg","Lower-only mass (kg)"), ("bridge_kg","Bridge mass (kg)")],
+    crown=[("crown_height_m","Crown height (m)"), ("crown_radius_m","Crown radius (m)"), ("liquid_kinetic_energy_J","Liquid KE (J)")],
+    sphere=[("upper_wet_fraction","Upper wet fraction"), ("separation_angle_deg","Wet extent (deg)"), ("sphere_load_y_N","Vertical load (N)")],
+    sheet=[("sheet_width_m","Merged width (m)"), ("min_sheet_thickness_m","Min. thickness (m)"), ("sheet_rms_thickness_m","RMS thickness (m)")],
+    bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")])
+
+EQUILIBRIUM_CURVES = {
+    "apparent_angle_deg": ("ba_apparent_angle_deg", "Bashforth–Adams"),
+    "rise_m": ("jurin_height_m", "Jurin"),
+    "central_virial_pressure_Pa": ("laplace_pressure_Pa", "Laplace"),
+}
 
 
 class Panels:
-    def __init__(self, run):
+    def __init__(self, run, speed_max):
         self.tr = Trajectory(run / "standard_trajectory")
         info, data = self.tr.info, self.tr.data
-        self.label = f"{info['arm_id']} / {read_json(run / 'run_meta.json')['solver']}"
-        self.case = f"{info['case_id']}  ·  {info['resolution']}"
+        solver = read_json(run / "run_meta.json")["solver"].removeprefix("sphipc_").upper()
+        self.label = f"{info['arm_id'].replace('_',' ').capitalize()}  ·  {solver}"
+        self.case = f"{info['case_id'].replace('_',' ').capitalize()}  ·  {info['resolution']}"
         self.vis = info["visualization"]
-        colors = self.vis.get("body_colors", {})
+        case = read_json(run / "case_bundle/case.json")
+        self.rho0 = case["physics"]["rho0"]
+        colors = dict(tank="#7c9ab0", cup="#7c9ab0", tube="#7598ac", rim="#89a3ad")
+        fluid_groups = [g for g in info["groups"] if g["kind"] == "fluid"]
+        colors.update({g["name"]: GROUP_COLORS[i % len(GROUP_COLORS)] for i,g in enumerate(fluid_groups)})
+        colors.update(self.vis.get("body_colors", {}))
+        opacity = dict(tank=.09, cup=.09, tube=.12, rim=.1)
+        opacity.update(self.vis.get("body_opacity", {}))
         palette = np.array([to_rgba(colors.get(g["name"], "#2185a8" if g["kind"] == "fluid" else "#bc8859"))
                             for g in info["groups"]])
-        self.tri_colors = palette[data["body_id"][data["tri"][:, 0]]]
+        solid_ids = data["body_id"][data["tri"][:, 0]]
+        self.tri_colors = palette[solid_ids]
+        self.tri_colors[:,3] = np.asarray([opacity.get(g["name"], .72) for g in info["groups"]])[solid_ids]
+        self.edges = self.tri_colors.copy()
+        self.edges[:, :3] *= .65
         self.fluid_colors = palette[data["body_id"][:self.tr.nf]]
+        self.group_legend = {g["name"]: colors[g["name"]] for g in fluid_groups}
+        self.ranges = {"density": self.vis.get("density_ratio_range", [.65, 1.15]),
+                       "speed": self.vis.get("speed_range_m_s", [0, speed_max])}
+        self.colormaps = {"density": "viridis", "speed": "plasma"}
+        defaults = [dict(field="max_speed_m_s", label="Peak speed", unit=" m/s")]
+        for name in case["probes"]:
+            if name in PROBE_CURVES:
+                key, label = PROBE_CURVES[name][0]
+                defaults = [dict(field=key, label=label)]
+                break
+        self.overlay = self.vis.get("overlay", defaults)
+        self.values = {opt["field"]: [] for opt in self.overlay}
+        if self.values:
+            for row in csv_rows(run/"metrics.csv"):
+                for field, values in self.values.items():
+                    values.append(float(row[field]) if row[field] else None)
+            if any(len(values) != len(self.tr.t) for values in self.values.values()):
+                raise ValueError("Overlay metrics and trajectory frame counts differ")
+        self.owner = None
+        self.owner_legend = {}
+        if "owner" in {self.mode(v) for v in self.vis["views"]}:
+            path = run / "coating_owner.npy"
+            if not path.is_file():
+                raise ValueError(f"Measure {run} to produce per-frame ownership")
+            self.owner = np.load(path, mmap_mode="r", allow_pickle=False)
+            if self.owner.shape != (len(self.tr.t), self.tr.nf):
+                raise ValueError("Ownership array and trajectory dimensions differ")
+            present = {0,1,2,3}
+            for row in self.owner:
+                present.update(np.unique(row))
+            self.owner_legend = {name.replace("_", " + "): color for i,(name,color) in enumerate(zip(OWNERS,OWNER_COLORS))
+                                 if i in present}
+
+    def mode(self, view):
+        return self.vis.get("view_colors", {}).get(view, self.vis.get("color_by", "group"))
+
+    def colors(self, mode, frame, index):
+        if mode == "group":
+            return self.fluid_colors
+        if mode == "owner":
+            palette = np.asarray([to_rgba(c) for c in (*OWNER_COLORS, "#a9adb0")])
+            return palette[np.minimum(self.owner[index], len(OWNER_COLORS))]
+        if mode == "density":
+            values = frame.rho/self.rho0 if frame.rho is not None else None
+        else:
+            values = np.linalg.norm(frame.v[:self.tr.nf], axis=1) if frame.v is not None else None
+        if values is None:
+            values = np.full(self.tr.nf, np.nan)
+        cmap = plt.colormaps[self.colormaps[mode]].with_extremes(bad="#a9adb0")
+        return cmap(Normalize(*self.ranges[mode], clip=True)(values))
 
     def draw(self, ax, frame, view, bounds, label=True):
         ax.clear()
@@ -46,7 +163,19 @@ class Panels:
             spine.set_color("#c4cfd2")
         xyz = (frame.x @ basis.T) * 1000
         tri, nf = self.tr.data["tri"], self.tr.nf
-        ids = np.flatnonzero(frame.active_fluid)
+        active = np.flatnonzero(frame.active_fluid)
+        ids = active
+        index = min(len(self.tr.t)-1, np.searchsorted(self.tr.t, frame.t_s+1e-14, side="right")-1)
+        colors = self.colors(self.mode(view), frame, index)
+        if view == "slice_xy":
+            z = self.vis.get("slice_z_m", 0.)
+            width = self.vis.get("slice_half_width_dx", 1.)*self.tr.info["dx_m"]
+            ids = active[np.abs(frame.x[active, 2]-z) <= width]
+            if len(tri):
+                lines, faces = _section_segments(frame.x, tri, z, self.tr.info["dx_m"])
+                ax.add_collection(LineCollection(lines[:, :, :2]*1000, colors=self.edges[faces,:3],
+                                                 linewidths=1.35, zorder=3))
+            tri = tri[:0]
         # Interleave depth-sorted patches and particles so foreground faces can occlude a drop.
         face_depth = xyz[tri, 2].mean(axis=1)
         depths = np.r_[face_depth, xyz[ids, 2]]
@@ -56,24 +185,35 @@ class Panels:
             particles = ids[layer[layer >= len(tri)] - len(tri)]
             if len(triangles):
                 ax.add_collection(PolyCollection(xyz[tri[triangles], :2], facecolors=self.tri_colors[triangles],
-                                                 edgecolors="#664b38", linewidths=.3, alpha=.72, zorder=2))
+                                                 edgecolors=self.edges[triangles], linewidths=.3, zorder=2))
             if len(particles):
                 diameter = self.tr.info["dx_m"] * 1000 * .78
                 circles = EllipseCollection([diameter], [diameter], [0], units="xy",
                                             offsets=xyz[particles, :2], offset_transform=ax.transData,
-                                            facecolors=self.fluid_colors[particles], edgecolors="#124b66", linewidths=.45,
+                                            facecolors=colors[particles], edgecolors="#304857", linewidths=.20,
                                             zorder=2)
                 ax.add_collection(circles)
         if label:
-            ax.set_xlabel(f"{VIEW_NAMES[view]}  ·  mm", fontsize=8, color="#34464f", labelpad=2)
-        ax.text(.025, .96, f"{frame.t_s*1000:.3g} ms   |   {len(ids)}/{nf} active", transform=ax.transAxes,
-                va="top", fontsize=7, color="#233d49", bbox=dict(facecolor="white", alpha=.85, edgecolor="none", pad=2))
+            parts = [f"{frame.t_s*1000:.2f} ms", f"{len(active):,} active"]
+            parts2 = [f"{len(ids):,} in slice"] if view == "slice_xy" else []
+            for opt in self.overlay:
+                val = self.values[opt["field"]][index]
+                unit = str(opt.get("unit") or "").strip()
+                suffix = {"deg":"°", "%":"%", "":""}.get(unit, f" {unit}")
+                value = "—" if val is None else f"{val*opt.get('scale',1):.3g}{suffix}"
+                parts2.append(f"{opt.get('label',opt['field'])} {value}")
+            ax.set_xlabel("   ·   ".join(parts) + ("\n" + "   ·   ".join(parts2) if parts2 else ""),
+                          fontsize=8, color="#34464f", labelpad=3)
 
 
 def curves(runs, out):
     fig, axes = plt.subplots(3, 1, figsize=(7.6, 5.6), sharex=True, layout="constrained")
     fields = [("max_speed_m_s", "Peak speed (m/s)"), ("min_collision_det_F", "Min. collision det F"),
               ("active_mass_kg", "Active liquid mass (kg)")]
+    for name in read_json(runs[0] / "case_bundle/case.json")["probes"]:
+        if name in PROBE_CURVES:
+            fields = PROBE_CURVES[name]
+            break
     for run in runs:
         count = read_json(run / "standard_trajectory/index.json")["frames"]
         block_size = max(1, math.ceil(count / 1000))
@@ -81,7 +221,7 @@ def curves(runs, out):
         stream = csv_rows(run / "metrics.csv")
         while block := list(islice(stream, block_size)):
             for key, _ in fields:
-                samples = [(float(r["t_s"])*1000, float(r[key])) for r in block if r[key]]
+                samples = [(float(r["t_s"])*1000, float(r[key])) for r in block if r.get(key)]
                 if samples:
                     low = min(samples, key=lambda p: p[1])
                     high = max(samples, key=lambda p: p[1])
@@ -89,52 +229,137 @@ def curves(runs, out):
         info = read_json(run / "summary.json")
         for ax, (key, ylabel) in zip(axes, fields):
             t, values = zip(*points[key]) if points[key] else ([], [])
-            ax.plot(t, values, label=f"{info['arm']} / {info['solver']}", linewidth=1.5)
+            line, = ax.plot(t, values, label=f"{info['arm']} / {info['solver']}", linewidth=1.5)
+            if key in EQUILIBRIUM_CURVES:
+                reference, name = EQUILIBRIUM_CURVES[key]
+                value = info.get("final_" + reference)
+                if value is not None:
+                    ax.axhline(value, color=line.get_color(), linestyle="--", linewidth=1, alpha=.8)
+                    ax.set_title(f"Dashed lines show {name} equilibrium", loc="right", fontsize=8, color="#566874")
             ax.set_ylabel(ylabel, fontsize=9)
             ax.grid(alpha=.2)
             ax.ticklabel_format(axis="y", useOffset=False)
-    axes[0].legend(fontsize=8)
+    axes[0].legend(fontsize=8, ncols=2 if len(runs) > 3 else 1)
+    for ax in axes:
+        ax.relim()
+        ax.margins(y=.07)
+        if all(not len(line.get_xdata()) for line in ax.lines):
+            ax.text(.5,.5,"No resolved samples in this window", transform=ax.transAxes, ha="center", color="#566874")
     axes[-1].set_xlabel("Physical time (ms)")
     fig.savefig(out, dpi=125)
     plt.close(fig)
 
 
+def _legend(fig, tracks):
+    handles, labels, scales = [], [], {}
+    for panel, view in tracks:
+        mode = panel.mode(view)
+        if mode in panel.ranges:
+            scales[mode] = panel
+        else:
+            entries = panel.group_legend if mode == "group" else panel.owner_legend
+            for name, color in entries.items():
+                if name not in labels:
+                    handles.append(Line2D([], [], marker="o", linestyle="", color=color, markersize=6))
+                    labels.append(name)
+    w, h = fig.get_size_inches()
+    if handles:
+        fig.legend(handles, labels, loc="lower center", ncol=min(len(handles), max(4, int(w))),
+                   bbox_to_anchor=(.5,.03/h), frameon=False, fontsize=8, columnspacing=1.)
+    if scales:
+        width = min(.32, 2.7/w)
+        for i, (mode, panel) in enumerate(scales.items()):
+            x = (i+.5)/len(scales)
+            y = (.57 if handles else .32)/h
+            axis = fig.add_axes([x-width/2, y, width, .08/h])
+            mapping = plt.cm.ScalarMappable(Normalize(*panel.ranges[mode]), cmap=panel.colormaps[mode])
+            bar = fig.colorbar(mapping, cax=axis, orientation="horizontal", extend="both")
+            axis.tick_params(labelsize=7, pad=1, length=2)
+            bar.set_label(("Density  ρ/ρ₀" if mode == "density" else "Speed  (m/s)")+"    ·    grey = unavailable",
+                          fontsize=8, labelpad=1)
+            axis.xaxis.set_label_position("top")
+
+
+def _playback_times(panels, end):
+    vis = panels[0].vis
+    clocks = [p.tr.t[p.tr.outer] for p in panels]
+    clocks = [t[t <= end+1e-14] for t in clocks]
+    limit = round(vis.get("preview_fps", 24)*vis.get("playback_s", 5.))
+    frames = min(max(2, limit), int(vis.get("max_preview_frames", max(2,limit))), *(len(t) for t in clocks))
+    if frames < 1:
+        raise ValueError("Preview requires a real outer frame")
+    times = clocks[0]
+    if (np.isclose(times[-1], end, rtol=0, atol=1e-14)
+            and all(len(t) == len(times) and np.allclose(t,times,rtol=0,atol=1e-14) for t in clocks[1:])):
+        return np.minimum(end, times[np.rint(np.linspace(0,len(times)-1,frames)).astype(int)])
+    return np.linspace(0., end, frames)
+
+
+def _camera_bounds(panels, end):
+    bounds = np.array(panels[0].vis["bounds_m"], dtype=float)
+    if panels[0].vis.get("fit_active", True):
+        for p in panels:
+            margin = p.tr.info["dx_m"]
+            for i in range(np.searchsorted(p.tr.t,end+1e-14,side="right")):
+                x = p.tr.data["x"][i,:p.tr.nf]
+                if "active_fluid" in p.tr.data:
+                    x = x[p.tr.data["active_fluid"][i].astype(bool)]
+                if len(x):
+                    bounds[0] = np.minimum(bounds[0], x.min(axis=0)-margin)
+                    bounds[1] = np.maximum(bounds[1], x.max(axis=0)+margin)
+    return bounds
+
+
 def render(runs, output, comparison=False):
-    output.mkdir(exist_ok=True)
-    panels = [Panels(run) for run in runs]
+    output.mkdir(parents=True, exist_ok=True)
+    speed_max = max([1e-9]+[read_json(run/"summary.json").get("max_speed_m_s") or 0. for run in runs])
+    panels = [Panels(run, speed_max) for run in runs]
     first = panels[0]
-    bounds, views = first.vis["bounds_m"], first.vis["views"]
+    views = first.vis["views"]
     if not views or any(v not in BASIS for v in views):
-        raise ValueError("Supported orthographic views: xy, xz, iso")
+        raise ValueError(f"Invalid views; choose from {', '.join(BASIS)}")
     end = min(float(p.tr.t[-1]) for p in panels)
-    keytimes = sorted({0., end, *(float(t) for t in first.vis["keyframe_times_s"] if 0 < t < end)})
+    bounds = _camera_bounds(panels,end)
+    times = _playback_times(panels, end)
+    keytimes = sorted({0., end, *(float(t) for t in first.vis.get("keyframe_times_s", []) if 0 < t < end-1e-14)})
+    if len(keytimes) < min(5, len(times)):
+        keytimes = times[np.rint(np.linspace(0,len(times)-1,min(6,len(times)))).astype(int)]
     rows = [(p, views[0]) for p in panels] if comparison else [(first, v) for v in views]
-    fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(2.55*len(keytimes), 2.25*len(rows)+.5),
-                             layout="constrained")
-    fig.suptitle(f"{first.case}    |    " + ("Synchronized comparison" if comparison else first.label), fontsize=12)
+    h = 2.65*len(rows)+1.35
+    fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(2.65*len(keytimes), h))
+    fig.subplots_adjust(left=.035, right=.99, top=1-.60/h, bottom=1.15/h, hspace=.77, wspace=.16)
+    scale = f"Δx {1000*first.tr.info['dx_m']:.3g} mm"
+    fig.suptitle(f"{first.case}    |    {scale}    |    " + ("Synchronized comparison" if comparison else first.label),
+                 fontsize=13, y=1-.10/h)
     for row, (p, view) in zip(axes, rows):
         for ax, t in zip(row, keytimes):
             p.draw(ax, p.tr.at_time(t), view, bounds)
-        row[0].set_ylabel(p.label if comparison else VIEW_NAMES[view], fontsize=8)
+        row[0].set_title(p.label if comparison else VIEW_NAMES[view], loc="left", fontsize=9)
+        row[0].set_ylabel(f"{VIEW_NAMES[view]} · mm", fontsize=8)
+    _legend(fig, rows)
     fig.savefig(output / ("comparison_keyframes.png" if comparison else "keyframes_sheet.png"), dpi=125)
     plt.close(fig)
 
     tracks = [(p, views[0]) for p in panels] if comparison else rows
-    fig, axes = plt.subplots(1, len(tracks), squeeze=False, figsize=(3.2*len(tracks), 3.2), dpi=100)
-    fig.subplots_adjust(left=.055, right=.985, top=.84, bottom=.16, wspace=.24)
-    fig.suptitle(first.case, fontsize=11)
-    frames = min(int(first.vis.get("max_preview_frames", 180)), max(len(p.tr.outer) for p in panels))
-    if frames < 1:
-        raise ValueError("Preview requires at least one frame")
+    columns = min(3, len(tracks))
+    nrows = math.ceil(len(tracks)/columns)
+    h = 3.20*nrows+1.10
+    fig, axes = plt.subplots(nrows, columns, squeeze=False, figsize=(max(5.4,4.28*columns), h), dpi=100)
+    fig.subplots_adjust(left=.055, right=.985, top=1-.65/h, bottom=1.00/h, hspace=.58, wspace=.18)
+    for ax in list(axes.flat)[len(tracks):]:
+        ax.set_visible(False)
+    fig.suptitle(f"{first.case}    |    {scale}", fontsize=13, y=1-.11/h)
+    _legend(fig, tracks)
+    fps = first.vis.get("preview_fps", 24)
     video = output / ("comparison_side_by_side.mp4" if comparison else "preview.mp4")
-    encoder = imageio_ffmpeg.write_frames(str(video), fig.canvas.get_width_height(), fps=first.vis["preview_fps"],
+    encoder = imageio_ffmpeg.write_frames(str(video), fig.canvas.get_width_height(), fps=fps,
                                           codec="libx264", pix_fmt_out="yuv420p", macro_block_size=2, ffmpeg_log_level="error")
     try:
         encoder.send(None)
-        for t in np.linspace(0, end, frames):
-            for ax, (p, view) in zip(axes[0], tracks):
+        for t in times:
+            for ax, (p, view) in zip(axes.flat, tracks):
                 p.draw(ax, p.tr.at_time(t), view, bounds)
-                ax.set_title(p.label, fontsize=8)
+                ax.set_title(f"{p.label}    |    {VIEW_NAMES[view]} · mm", fontsize=9)
             fig.canvas.draw()
             encoder.send(np.ascontiguousarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3]))
     finally:
@@ -143,29 +368,87 @@ def render(runs, output, comparison=False):
     if not video.is_file() or video.stat().st_size == 0:
         raise RuntimeError(f"FFmpeg did not produce {video}")
     curves(runs, output / ("comparison_curves.png" if comparison else "curves.png"))
+    save_json(output/"playback.json", dict(video=video.name, fps=fps, time_s=times.tolist(), bounds_m=bounds.tolist(),
+              keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], view=v, color=p.mode(v)) for p,v in tracks]))
     return output
 
 
-def compare(suite):
+def _source_path(path, output):
+    try:
+        return Path(os.path.relpath(path,output)).as_posix()
+    except ValueError:  # Separate drives have no relative path on Windows.
+        return path.resolve().as_posix()
+
+
+def compare(suite, *, runs=None, output=None):
     manifest = read_json(suite / "suite_manifest.json")
-    runs = [suite / record["path"] for record in manifest["runs"]]
-    expected = len(manifest["definition"]["arms"]) * len(manifest["solvers"])
-    if (not runs or len(runs) != expected or manifest["status"] not in ("running", "completed") or
-            any(record.get("status", "completed") != "completed" for record in manifest["runs"])):
-        raise ValueError("Comparison requires all requested arms and solvers to complete")
-    output = suite / "compare"
-    output.mkdir(exist_ok=True)
+    definition = manifest["definition"]
+    if runs is None:
+        runs = [suite / record["path"] for record in manifest["runs"]]
+        expected = len(definition["arms"]) * len(manifest["solvers"])
+        if (len(runs) != expected or manifest["status"] not in ("running", "completed") or
+                any(r.get("status", "completed") != "completed" for r in manifest["runs"])):
+            raise ValueError("Comparison requires all requested arms and solvers to complete")
+    elif manifest["status"] != "verified" or not all(manifest.get("preflight", {}).get(a) for a in definition["arms"]):
+        raise ValueError("Collecting runs requires a suite with successful native preflight and verified controls")
+    output = output or suite / "compare"
+    output.mkdir(parents=True, exist_ok=True)
     summaries = [read_json(r / "summary.json") for r in runs]
-    if any(s["status"] != "completed" for s in summaries):
-        raise ValueError("A comparison run is incomplete")
-    keys = [k for k in summaries[0] if k != "unavailable"]
+    versions, provenance, pairs = {}, [], set()
+    for run, summary in zip(runs, summaries):
+        arm, solver = summary["arm"], summary["solver"]
+        if (summary["status"] != "completed" or arm not in definition["arms"] or solver not in manifest["solvers"]
+                or (arm,solver) in pairs):
+            raise ValueError("A comparison run is incomplete, duplicated or outside the suite")
+        actual = fingerprint(validate(run/"case_bundle"))
+        meta = read_json(run/"run_meta.json")
+        reference = validate(suite/"bundles"/arm)
+        if (meta["status"] != "completed" or meta["solver"] != solver or summary["case"] != definition["case_id"]
+                or summary["resolution"] != definition["resolution"] or actual != meta["case_sha256"]
+                or actual != fingerprint(reference)):
+            raise ValueError(f"Run differs from verified input for {arm}")
+        target = sum(s["duration_s"] for s in reference["stages"])
+        recorded = np.load(run/"standard_trajectory/t_s.npy", mmap_mode="r", allow_pickle=False)
+        if not len(recorded) or not np.allclose([recorded[-1],summary["final_time_s"]], target, rtol=1e-12, atol=1e-14):
+            raise ValueError(f"Recorded trajectory does not cover the verified physical window for {arm}")
+        version = meta["solver_version"].get("executable_sha256")
+        if versions.setdefault(solver,version) != version:
+            raise ValueError("Solver executable differs across comparison arms")
+        pairs.add((arm,solver))
+        provenance.append(dict(arm=arm, solver=solver, path=_source_path(run,output), case_sha256=actual))
+    arms = {a for a,_ in pairs}
+    if definition["baseline_arm"] not in arms or len(pairs) != len(arms)*len(versions):
+        raise ValueError("Comparison needs the baseline and matched arms for each selected solver")
+    comparison_columns(read_json(runs[0]/"case_bundle/case.json"), summaries)
+    with tempfile.TemporaryDirectory(dir=output) as temp:
+        staged = Path(temp)
+        _comparison_tables(staged, definition, summaries)
+        render(runs, staged, comparison=True)
+        save_json(staged/"comparison_manifest.json", dict(suite=_source_path(suite,output), runs=provenance,
+                  solver_sha256=versions, video="comparison_side_by_side.mp4"))
+        for item in sorted(staged.iterdir(), key=lambda p: p.name == "comparison_manifest.json"):
+            item.replace(output/item.name)
+    return output
+
+
+def _comparison_tables(output, definition, summaries):
+    keys = list(dict.fromkeys(k for s in summaries for k in s if k != "unavailable"))
     with (output / "comparison_table.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(keys)
         for s in summaries:
             writer.writerow(["N/A" if s.get(k) is None else s[k] for k in keys])
     with (output / "comparison_table.md").open("w", encoding="utf-8") as f:
-        f.write("| " + " | ".join(keys) + " |\n| " + " | ".join(["---"]*len(keys)) + " |\n")
-        for s in summaries:
-            f.write("| " + " | ".join("N/A" if s.get(k) is None else str(s[k]) for k in keys) + " |\n")
-    return render(runs, output, comparison=True)
+        f.write(f"# {definition['case_id']} · {definition['resolution']}\n\n")
+        f.write("[Side-by-side video](comparison_side_by_side.mp4) · [Keyframes](comparison_keyframes.png) · "
+                "[Curves](comparison_curves.png) · [Full-precision CSV](comparison_table.csv)\n")
+        for start in range(0, len(summaries), 5):
+            group = summaries[start:start+5]
+            headers = [f"{s['arm']} · {s['solver']}" for s in group]
+            f.write("\n| Metric | " + " | ".join(headers) + " |\n|" + "---|"*(1+len(group)) + "\n")
+            for key in keys:
+                if key in ("case","arm","solver","resolution"):
+                    continue
+                values = [s.get(key) for s in group]
+                cells = ["N/A" if v is None else format(v,".6g") if isinstance(v,float) else str(v) for v in values]
+                f.write(f"| `{key}` | " + " | ".join(cells) + " |\n")

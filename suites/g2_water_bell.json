@@ -1,0 +1,34 @@
+{
+  "suite_id": "g2_water_bell",
+  "case_id": "g2_water_bell",
+  "resolution": "base",
+  "baseline_arm": "standard_bell",
+  "arms": [
+    "standard_bell",
+    "low_gamma",
+    "high_gamma_closed",
+    "no_surface_tension",
+    "speed_sweep"
+  ],
+  "varied_fields": {
+    "low_gamma": [
+      "physics.surface_tension"
+    ],
+    "high_gamma_closed": [
+      "physics.surface_tension"
+    ],
+    "no_surface_tension": [
+      "physics.surface_tension"
+    ],
+    "speed_sweep": [
+      "emitters.0.velocity.1"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "sphipc_cuda"
+  ]
+}
