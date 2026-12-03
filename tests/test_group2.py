@@ -45,6 +45,30 @@ def test_emitter_clocks_and_impact_clearances(level):
             assert emitter["p1"]**2/(2*widest*dx) > 1.1
 
 
+def test_closing_curtain_remains_separate_from_the_inlet_interface(monkeypatch):
+    monkeypatch.syspath_prepend(str(Paths().root/"scripts"))
+    from measure_jeske_alignment import bell_frame
+
+    dx = .0015
+    angles = 2*np.pi*(np.arange(96)+.3)/96
+    sections = []
+    for depth in np.arange(0., .105, dx):
+        radius = np.interp(depth, [0., .015, .05, .105], [.012, .012, .003, .003])
+        sections.append(np.column_stack((radius*np.cos(angles), np.full(96, -depth), radius*np.sin(angles))))
+    bridge = np.zeros((9, 3))
+    bridge[:, 0] = np.arange(9)*dx
+    points = np.concatenate([bridge, *sections])
+    case = dict(probes={"opposed_bell": {"jet_radius_m": .006}},
+                emitters=[{"origin": [0., y, 0.]} for y in (-.01, .01)],
+                outflows=[{"min": [-.06, -.12, -.06], "max": [.06, .02, .06]}])
+    result = bell_frame(points, np.arange(len(points)) % 2, dx, case, {}, nozzle_floor_y=-.014)
+    assert result["inlet_core_y_m"] == pytest.approx(0.)
+    assert result["impact_core_y_m"] < -.05
+    assert result["sheet_depth_p95_m"] > .09 and result["sheet_min_azimuth"] == 1.
+    assert result["section90_n"] > 0 and result["section90_axis_n"] == 0
+    assert result["section90_radial_median_m"] == pytest.approx(.003)
+
+
 def test_crown_excludes_impacting_drop_after_components_merge():
     dx = .001
     points = dx*np.array([[2,0,0], [2.5,1,0], [2.7,2.4,0]])

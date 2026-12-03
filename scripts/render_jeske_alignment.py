@@ -95,11 +95,12 @@ def measured_curves(runs, path, data, *, long_window=False):
     if long_window and sphere:
         fields += [("side_spray_n", 1, "Particles lateral to sphere"), ("connected_long_tail", 1, "Connected long tail (0 or 1)")]
     elif long_window:
+        fields[0] = ("inlet_core_y_m", 1000, "Jet interface between inlets (mm)")
         fields[2] = ("distal_gap_fraction", 100, "Uncovered distal annulus (%)")
         fields += [("lower_ring_depth_m", 1000, "Depth of downstream ring (mm)"),
                    ("return_fraction", 100, "Downstream contraction (%)"),
-                   ("curtain_depth_p95_m", 1000, "Core to 5th percentile Y (mm)"),
-                   ("flank_min_azimuth", 100, "Least-covered flank band (%)")]
+                   ("sheet_depth_p95_m", 1000, "Core to 5th percentile sheet Y (mm)"),
+                   ("sheet_min_azimuth", 100, "Least-covered flank band (%)")]
     nrows = len(fields)//2
     fig, axes = plt.subplots(nrows, 2, figsize=(9.3, 2.65*nrows+.7), layout="constrained")
     for run in runs:

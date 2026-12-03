@@ -59,6 +59,13 @@ def sphere_interior(run, case):
                 connected_tail_endpoints=sum(connected_tail), tested_tail_endpoints=len(connected_tail))
 
 
+def bell_cross_section(points, radial, main, y, dx):
+    ring = radial[main & (np.abs(points[:, 1]-y) <= 2*dx)]
+    return dict(y_m=y, half_band_m=2*dx, count=len(ring), axis_count_within_dx=int(np.sum(ring <= dx)),
+                radial_p05_m=float(np.percentile(ring, 5)) if len(ring) else None,
+                radial_median_m=float(np.median(ring)) if len(ring) else None)
+
+
 def downstream_bell_section(run, case):
     tr = Trajectory(run/"standard_trajectory")
     dx = tr.info["dx_m"]
@@ -77,11 +84,7 @@ def downstream_bell_section(run, case):
         if not impact.any():
             continue
         main = np.bincount(labels[impact]).argmax()
-        ring = radial[(labels == main) & (abs(points[:, 1]+.09) <= 2*dx)]
-        stations.append(dict(time_s=frame.t_s, y_m=-.09, half_band_m=2*dx, count=len(ring),
-                             axis_count_within_dx=int(np.sum(ring <= dx)),
-                             radial_p05_m=float(np.percentile(ring, 5)) if len(ring) else None,
-                             radial_median_m=float(np.median(ring)) if len(ring) else None))
+        stations.append(dict(time_s=frame.t_s, **bell_cross_section(points, radial, labels == main, -.09, dx)))
     return stations
 
 

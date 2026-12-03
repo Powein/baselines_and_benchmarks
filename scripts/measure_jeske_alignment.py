@@ -13,7 +13,7 @@ from sphbench.io import Paths, csv_rows, fingerprint, read_json, save_json, sha2
 from sphbench.ir import build, validate
 from sphbench.probes import components
 from sphbench.trajectory import Trajectory
-from summarize_jeske23 import connected_sphere_tail, relative, sphere_interior
+from summarize_jeske23 import bell_cross_section, connected_sphere_tail, relative, sphere_interior
 
 
 def write_table(path, rows):
@@ -117,18 +117,35 @@ def projected_gap(tree, lo, hi, dx):
     return float((tree.query(band)[0] > 1.1*dx).mean())
 
 
-def bell_frame(x, source, dx, case, metric):
+def source_pair_heights(x, source, region, dx):
+    top, lower = x[region & (source == 0)], x[region & (source == 1)]
+    if not len(top) or not len(lower):
+        return []
+    distance, match = cKDTree(lower).query(top)
+    near = distance <= 1.65*dx
+    return (top[near, 1]+lower[match[near], 1])/2
+
+
+def curtain_coverage(curtain, core_y, dx):
+    if core_y is None or not len(curtain):
+        return None, None
+    depth = core_y-float(np.percentile(curtain[:, 1], 5))
+    if depth < 6*dx:
+        return depth, None
+    bands = (curtain[np.abs(curtain[:, 1]-(core_y-depth*f)) <= dx] for f in np.linspace(.25, .75, 5))
+    return depth, min(sector_count(band, 48) for band in bands)/48
+
+
+def bell_frame(x, source, dx, case, metric, *, nozzle_floor_y=None):
     a = case["probes"]["opposed_bell"]["jet_radius_m"]
     r = np.hypot(x[:, 0], x[:, 2])
-    # Locate the source interface inside the jet core, including displaced impacts.
     jet = r <= .8*a
-    top = x[jet & (source == 0)]
-    lower = x[jet & (source == 1)]
-    interface = []
-    if len(top) and len(lower):
-        distance, match = cKDTree(lower).query(top)
-        near = distance <= 1.65*dx
-        interface = (top[near, 1]+lower[match[near], 1])/2
+    interface = source_pair_heights(x, source, jet, dx)
+    # After closure, both sources also meet on-axis far below the physical inlets.
+    lips = [e["origin"][1] for e in case["emitters"]]
+    inlet = jet & (x[:, 1] >= min(lips)-dx) & (x[:, 1] <= max(lips)+dx)
+    inlet_pairs = source_pair_heights(x, source, inlet, dx)
+    inlet_y = median(inlet_pairs)
     count, label = components(x, dx)
     sizes = np.bincount(label, minlength=count)
     shared = np.intersect1d(label[source == 0], label[source == 1])
@@ -151,24 +168,26 @@ def bell_frame(x, source, dx, case, metric):
     r95 = float(np.percentile(r[free & main], 95)) if (free & main).any() else None
     rim = x[free & main & (r >= .85*r95) & (r <= r95), 1] if r95 else []
     core_y = median(interface)
-    curtain = x[free & main]
-    depth = core_y-float(np.percentile(curtain[:, 1], 5)) if core_y is not None and len(curtain) else None
-    flank = None
-    if depth is not None and depth >= 6*dx:
-        # A hole on the descending side may be hidden by liquid above it in XZ.
-        flank = min(sector_count(curtain[np.abs(curtain[:, 1]-(core_y-depth*f)) <= dx], 48)
-                    for f in np.linspace(.25, .75, 5))/48
+    depth, flank = curtain_coverage(x[free & main], core_y, dx)
+    # Below the solid nozzle back even a fully collapsed sheet is free liquid.
+    exposed = free if nozzle_floor_y is None else free | (x[:, 1] < nozzle_floor_y-dx)
+    sheet_depth, sheet_flank = curtain_coverage(x[exposed & main], inlet_y, dx)
     box = case["outflows"][0]
     lateral = x[:, [0, 2]]
     lo, hi = np.asarray(box["min"]), np.asarray(box["max"])
     near_side = ((lateral <= lo[[0, 2]]+2*dx) | (lateral >= hi[[0, 2]]-2*dx)).any(axis=1)
+    section = bell_cross_section(x, r, main, -.09, dx) if lo[1] < -.09 < hi[1] else {}
     return dict(impact_core_y_m=core_y, core_pairs=len(interface),
+                inlet_core_y_m=inlet_y, inlet_core_pairs=len(inlet_pairs),
                 mixed_n=int(main.sum()), free_n=int(free.sum()),
                 detached_free_n=int((free & ~main).sum()), radial_paths=int((counts > 0).all(axis=0).sum()),
                 projected_gap_fraction=projected_gap(tree, 1.5*a, 3*a, dx), cell_thickness_m=median(thickness),
                 outer_gap_fraction=projected_gap(tree, 3*a, 4*a, dx), connected_free_r95_m=r95,
                 distal_gap_fraction=projected_gap(tree, .7*r95, .9*r95, dx) if r95 else None,
                 curtain_depth_p95_m=depth, flank_min_azimuth=flank,
+                sheet_depth_p95_m=sheet_depth, sheet_min_azimuth=sheet_flank,
+                section90_n=section.get("count"), section90_axis_n=section.get("axis_count_within_dx"),
+                section90_radial_p05_m=section.get("radial_p05_m"), section90_radial_median_m=section.get("radial_median_m"),
                 outer_minus_inner_y_m=median(outer)-median(inner) if len(outer) and len(inner) else None,
                 rim_minus_inner_y_m=median(rim)-median(inner) if len(rim) and len(inner) else None,
                 annulus_radius_m=numeric(metric, "annulus_radius_m"),
@@ -385,6 +404,7 @@ def measure(run, out):
     sphere = "sphere" in case["probes"]
     frames = []
     tubes = nozzle_meshes(tr, case)
+    nozzle_floor_y = min(tube[0][1] for tube in tubes)
     for index, m in zip(tr.outer, metrics, strict=True):
         f = tr.frame(index)
         if abs(f.t_s-float(m["t_s"])) > 1e-12:
@@ -395,7 +415,7 @@ def measure(run, out):
             values = shell_frame(x, v, tr.info["dx_m"], case, m)
         else:
             source = tr.data["body_id"][:tr.nf][f.active_fluid]
-            values = bell_frame(x, source, tr.info["dx_m"], case, m)
+            values = bell_frame(x, source, tr.info["dx_m"], case, m, nozzle_floor_y=nozzle_floor_y)
         density = f.rho[f.active_fluid]
         density = density[np.isfinite(density)]/case["physics"]["rho0"]
         tube_hits, tube_depth = nozzle_interiors(x, tubes, 1e-6*tr.info["dx_m"])
@@ -442,6 +462,7 @@ def window(info, frames):
         fields = ("impact_core_y_m", "radial_paths", "projected_gap_fraction", "outer_gap_fraction", "distal_gap_fraction",
                   "cell_thickness_m", "outer_minus_inner_y_m", "rim_minus_inner_y_m", "connected_free_r95_m",
                   "curtain_depth_p95_m", "flank_min_azimuth",
+                  "inlet_core_y_m", "sheet_depth_p95_m", "sheet_min_azimuth",
                   "annulus_radius_m", "return_fraction", "detached_free_n", "deepest_main_y_m",
                   "lower_ring_radius_m", "lower_ring_depth_m", "near_side_outflow_n", "near_bottom_outflow_n")
         result.update(first_mixed_s=next((r["t_s"] for r in frames if r["mixed_n"]), None),
@@ -453,6 +474,9 @@ def window(info, frames):
                       detached_fraction_med=median([r["detached_free_n"]/r["free_n"] for r in tail if r["free_n"]]),
                       flank_samples=sum(r["flank_min_azimuth"] is not None for r in tail),
                       flank_complete=sum(r["flank_min_azimuth"] == 1 for r in tail),
+                      sheet_samples=sum(r["sheet_min_azimuth"] is not None for r in tail),
+                      sheet_complete=sum(r["sheet_min_azimuth"] == 1 for r in tail),
+                      first_axis_at_90mm_s=next((r["t_s"] for r in frames if r["section90_axis_n"]), None),
                       return_samples=sum(r["return_fraction"] is not None for r in tail),
                       return_10pct_frames=sum((r["return_fraction"] or 0) >= .10 for r in tail))
     for key in fields + ("density_ratio_p99",):
