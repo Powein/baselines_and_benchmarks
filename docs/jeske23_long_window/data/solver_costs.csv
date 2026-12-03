@@ -1,0 +1,11 @@
+case,arm,solver,resolution,window_ms,run_id,wall_s,native_steps,observed_births,warnings_errors,stderr_bytes,iterations_mean,iterations_max,iterations_at_limit,iterationsV_mean,iterationsV_max,iterationsV_at_limit,surfaceTensionIterations_mean,surfaceTensionIterations_max,surfaceTensionIterations_at_limit,accepted_newton_total,accepted_newton_median,accepted_newton_max,joint_linearizations_all_attempts,rejections,max_true_linear_residual,accepted_segments,fluid_solid_hits,solid_solid_hits,tet_segment_failures,spawn_clearance_failures,spawned_particles,despawned_particles,mass_balance_error_kg
+jeske_water_bell,long_high,jeske23,base,240,20261203T114354Z_99d19314,11.640999999828637,1600,20769,0,0,4.066875,9,0,1.06375,3,0,0.188125,2,0,,,,,,,,,,,,,,
+jeske_water_bell,long_high,sphipc_cuda,base,240,20261203T114354Z_cc6fb270,1619.1100000003353,,,,,,,,,,,,,,8363,40.0,76,8523,2,9.999655379758538e-05,202,0,0,0,0,20485,4694,1.9463597400459776e-14
+jeske_water_bell,long_low,jeske23,base,240,20261203T114416Z_262647b8,7.891000000294298,1600,20769,0,0,2.71875,7,0,1.1175,3,0,0.003125,1,0,,,,,,,,,,,,,,
+jeske_water_bell,long_low,sphipc_cuda,base,240,20261203T121102Z_b6e9bddb,1374.2969999997877,,,,,,,,,,,,,,7473,35.0,75,7953,6,9.999978828638368e-05,206,0,0,0,0,20178,6954,1.8991752614994084e-14
+jeske_water_bell,long_v005,jeske23,base,240,20261203T114432Z_64e7272c,8.467999999877065,1600,20769,0,0,2.95625,7,0,1.10625,3,0,0.01,1,0,,,,,,,,,,,,,,
+jeske_covered_sphere,long_high,jeske23,base,900,20261203T114451Z_d8ba3a38,7.733999999705702,4500,3885,0,0,5.661111111111111,7,0,1.0,1,0,0.9131111111111111,3,0,,,,,,,,,,,,,,
+jeske_covered_sphere,long_high,sphipc_cuda,base,900,20261203T123405Z_75e98e5c,898.2340000001714,,,,,,,,,,,,,,8882,19.0,41,8882,0,9.99987281661261e-05,450,0,0,0,0,3885,1632,8.396061623727746e-16
+jeske_covered_sphere,long_low,jeske23,base,900,20261203T114509Z_145c33a1,4.407000000122935,4500,3885,0,0,4.844222222222222,8,0,1.0,1,0,0.0,0,0,,,,,,,,,,,,,,
+jeske_covered_sphere,long_low,sphipc_cuda,base,900,20261203T124909Z_fcc40898,1465.2030000002123,,,,,,,,,,,,,,17038,37.0,77,17438,5,9.999955139020977e-05,455,0,0,0,0,3885,2850,3.8510861166685117e-16
+jeske_covered_sphere,long_zero_strong,jeske23,base,900,20261203T114521Z_62b1e844,5.82799999974668,4500,3885,0,0,6.341777777777778,8,0,1.0,1,0,0.0,0,0,,,,,,,,,,,,,,

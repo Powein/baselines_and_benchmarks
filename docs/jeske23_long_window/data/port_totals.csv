@@ -1,0 +1,11 @@
+case,arm,solver,resolution,window_ms,run_id,port,due,actual,short_layers,empty_layers,first_short_s,first_empty_s
+jeske_water_bell,long_high,jeske23,base,240,20261203T114354Z_99d19314,1,8556,8556,0,0,,
+jeske_water_bell,long_high,jeske23,base,240,20261203T114354Z_99d19314,2,12213,12213,0,0,,
+jeske_water_bell,long_high,sphipc_cuda,base,240,20261203T114354Z_cc6fb270,1,8487,8389,26,0,0.011999999999999999,
+jeske_water_bell,long_high,sphipc_cuda,base,240,20261203T114354Z_cc6fb270,2,12144,12096,24,0,0.047999999999999994,
+jeske_water_bell,long_low,jeske23,base,240,20261203T114416Z_262647b8,1,8556,8556,0,0,,
+jeske_water_bell,long_low,jeske23,base,240,20261203T114416Z_262647b8,2,12213,12213,0,0,,
+jeske_water_bell,long_low,sphipc_cuda,base,240,20261203T121102Z_b6e9bddb,1,8487,8422,7,0,0.031199999999999995,
+jeske_water_bell,long_low,sphipc_cuda,base,240,20261203T121102Z_b6e9bddb,2,12144,11756,116,0,0.0192,
+jeske_water_bell,long_v005,jeske23,base,240,20261203T114432Z_64e7272c,1,8556,8556,0,0,,
+jeske_water_bell,long_v005,jeske23,base,240,20261203T114432Z_64e7272c,2,12213,12213,0,0,,

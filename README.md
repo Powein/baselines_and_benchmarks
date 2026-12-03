@@ -8,6 +8,8 @@ Group 2 的液冠、绕球射流、双射流与水钟按膜厚和发射周期重
 
 包球的双向物性实验与水钟的逐口发射复核给出了低黏相图、CUDA 满窗结果和同步回放。[双向物性对齐报告](docs/13_jeske23_bilateral_alignment.md)
 
+包球延长至 900 ms，水钟在统一配平入口与深域中延长至 240 ms。两场均提供高低黏跨求解器及同求解器跨物性的成对回放。[长窗实验报告](docs/14_jeske23_long_window_study.md) · [八组视频与图板](docs/jeske23_long_window/README.md)
+
 Group 1 的 18 臂 CUDA 基线和收口复测见 [Phase 3 报告](docs/10_phase3_group1_results.md)。材料选择和历史对照见 [Phase 2R-1 报告](docs/07_phase2r1_results.md)、[表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）及 [CPU 门控](docs/phase3_convergence_report.md)。
 
 阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）

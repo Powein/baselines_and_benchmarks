@@ -1,0 +1,20 @@
+{
+  "runs": [
+    {
+      "arm": "long_high",
+      "solver": "sphipc_cuda",
+      "case_sha256": "679335a3b75f89b94f428236aef3aeb151701e4eae502c4f4cea1c0d513ab371",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_high/sphipc_cuda/base/20261203T123405Z_75e98e5c"
+    },
+    {
+      "arm": "long_low",
+      "solver": "sphipc_cuda",
+      "case_sha256": "0a5641399d7d5642f86e213abe1d800ef70d43a94363cb6eda52a20ded161583",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_low/sphipc_cuda/base/20261203T124909Z_fcc40898"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "video": "comparison_side_by_side.mp4"
+}
