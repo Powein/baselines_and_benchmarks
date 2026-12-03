@@ -95,7 +95,8 @@ def _clock(job, stage, *, closed_prefix=False):
             raise ValueError(f"Inconsistent accepted clock in {job}")
         times.append(end)
         previous = end
-    if next(trace, None) is not None:
+    # A timeout can flush the next geometry endpoint before its step and wall records.
+    if not closed_prefix and next(trace, None) is not None:
         raise ValueError("Extra accepted segment")
     outer = np.zeros(len(times), bool)
     last = 0

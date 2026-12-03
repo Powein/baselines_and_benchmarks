@@ -19,6 +19,18 @@ def test_inconsistent_accepted_interval(tmp_path):
         _clock(tmp_path, {"name": "bad", "duration_s": .1, "dt_s": .1})
 
 
+def test_partial_preview_uses_closed_frames_when_geometry_flushes_first(tmp_path):
+    stage = {"name": "advance", "duration_s": .3, "dt_s": .1}
+    (tmp_path / "steps.csv").write_text("accepted,time_start_s,time_end_s,actual_dt_s\n1,0,.1,.1\n1,.1,.14,.04\n")
+    (tmp_path / "accepted_trace.csv").write_text("time_s\n.1\n.14\n.2\n")
+    (tmp_path / "outer_frames.csv").write_text("frame,time_s,segment\n1,.1,1\n")
+    times, outer = _clock(tmp_path, stage, closed_prefix=True)
+    np.testing.assert_allclose(times, [.1])
+    np.testing.assert_array_equal(outer, [True])
+    with pytest.raises(ValueError, match="Extra accepted segment"):
+        _clock(tmp_path, stage)
+
+
 def test_bisected_clock_preserves_accepted_and_outer_samples(tmp_path):
     (tmp_path / "steps.csv").write_text(
         "accepted,time_start_s,time_end_s,actual_dt_s\n1,0,.04,.04\n1,.04,.1,.06\n1,.1,.2,.1\n")
