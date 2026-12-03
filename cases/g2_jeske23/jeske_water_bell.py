@@ -31,10 +31,16 @@ def build_case(resolution):
                                              ("trim_g18_nu050", .75*shift, .18, 5e-5, .40)):
         arms[arm] = {**split(delta), "physics.surface_tension": gamma, "physics.nu": nu,
                      "emitters.0.clearance": clearance*dx, "emitters.1.clearance": clearance*dx}
-    long = extended_window(spec, .24, speeds=(speed-shift, speed+shift),
-                           bounds=[[-.060, -.120, -.060], [.060, .019, .060]])
+    bounds = [[-.060, -.120, -.060], [.060, .019, .060]]
+    long = extended_window(spec, .24, speeds=(speed-shift, speed+shift), bounds=bounds)
     long.update({"emitters.0.clearance": .40*dx, "emitters.1.clearance": .40*dx})
     arms["long_high"] = {**long, "physics.surface_tension": .22, "physics.nu": 1e-4}
     arms["long_low"] = {**long, viscosity: 0.}
     arms["long_v005"] = {**long, viscosity: .005}
+    arms["long_fixed_gamma"] = {**arms["long_high"], "physics.nu": 1e-6}
+    tension = "external_baselines.splishsplash.jeske23.surfaceTension"
+    for coefficient in (15000, 20000):
+        arms[f"long_t{coefficient}"] = {**long, tension: float(coefficient)}
+    equal = extended_window(spec, .24, speeds=(speed, speed), bounds=bounds)
+    arms["long_equal"] = {**long, **equal}
     return spec

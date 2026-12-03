@@ -34,4 +34,7 @@ def build_case(resolution):
     arms["long_high"] = {**long, **arms["wet_nu080"]}
     arms["long_low"] = {**long, **arms["b750_v000"]}
     arms["long_zero_strong"] = {**long, **arms["b1500_v000"]}
+    for viscosity in (.005, .01):
+        arms[f"long_v{round(viscosity*1000):03d}"] = {
+            **long, model + "surfaceTensionBoundary": 750., model + "surfaceTensionViscosity": viscosity}
     return s
