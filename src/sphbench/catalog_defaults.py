@@ -34,6 +34,12 @@ def wall(name, shape, **fields):
     return dict(name=name, kind="wall", shape=shape, **fields)
 
 
+def disk_capacity(dx, radius, duration, speed):
+    grid = range(-math.floor(radius/dx), math.floor(radius/dx)+1)
+    layer = sum((i*dx)**2 + (j*dx)**2 <= radius**2*(1+1e-14) for i in grid for j in grid)
+    return layer * (math.ceil(duration*speed/dx)+1)
+
+
 def nozzle(spec, name, dx, origin, normal, speed, radius, max_speed=None):
     n = np.asarray(normal, float)
     length_n = np.linalg.norm(n)
@@ -44,9 +50,7 @@ def nozzle(spec, name, dx, origin, normal, speed, radius, max_speed=None):
     tangent = seed - np.dot(seed,n)*n
     tangent /= np.linalg.norm(tangent)
     duration = spec["stages"][0]["duration_s"]
-    grid = range(-math.floor(radius/dx), math.floor(radius/dx)+1)
-    layer = sum((i*dx)**2 + (j*dx)**2 <= radius**2*(1+1e-14) for i in grid for j in grid)
-    capacity = layer * (math.ceil(duration*(max_speed or speed)/dx)+1)
+    capacity = disk_capacity(dx, radius, duration, max_speed or speed)
     pool = name+"_water"
     spec["fluid"].append(dict(name=pool, shape="reserve", slots=capacity, parking_m=origin))
     spec["emitters"].append(dict(shape="disk", origin=origin, normal=n.tolist(), tangent=tangent.tolist(),

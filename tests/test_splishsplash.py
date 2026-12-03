@@ -161,6 +161,28 @@ def test_bell_head_balance_and_emitter_capacity(plugins, tmp_path, arm, match_fl
     np.testing.assert_allclose([e["velocity"]*scale["length_m"]/scale["time_s"] for e in scene["Emitters"]], [u, v])
 
 
+@pytest.mark.parametrize(("name", "duration"), [("jeske_covered_sphere", .9), ("jeske_water_bell", .24)])
+def test_long_window_materials_share_the_entire_inlet_and_clock(tmp_path, name, duration):
+    cases = [validate(build(Paths(), name, arm, "base", tmp_path/arm)) for arm in ("long_high", "long_low")]
+    high, low = cases
+    for field in ("hashes", "emitters", "outflows", "visualization", "stages"):
+        assert high[field] == low[field]
+    assert high["stages"][0]["duration_s"] == high["outflows"][0]["t_end"] == duration
+    assert high["visualization"]["keyframe_times_s"][-1] == duration
+    assert high["visualization"]["bounds_m"] == [high["outflows"][0][k] for k in ("min", "max")]
+    for e in high["emitters"]:
+        dx, radius = e["spacing"], e["p1"]
+        sites = np.arange(-int(radius/dx), int(radius/dx)+1)*dx
+        disk = np.count_nonzero(np.hypot(sites[:, None], sites) <= radius)
+        assert e["t_end"] == duration
+        assert e["slot_count"] >= disk*np.ceil(duration*np.linalg.norm(e["velocity"])/dx)
+    if name == "jeske_water_bell":
+        assert high["outflows"][0]["min"] == [-.06, -.12, -.06]
+        assert all(e["clearance"] == pytest.approx(.4*e["spacing"]) for e in high["emitters"])
+    assert high["physics"]["nu"] > low["physics"]["nu"] == 1e-6
+    assert low["external_baselines"]["splishsplash"]["jeske23"]["surfaceTensionViscosity"] == 0
+
+
 def test_disk_lattice_preserves_in_plane_rotation(plugins):
     from scipy.spatial.transform import Rotation
     from sphbench_splash.adapter import disk_emitter

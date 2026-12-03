@@ -1,0 +1,336 @@
+{
+  "jeske_water_bell": {
+    "arms": {
+      "long_high": {
+        "case_sha256": "740931e884af78607707801e63432886e400c47cda05b2042a411c1b7eb61792",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_low": {
+        "case_sha256": "b9c5a774cf6ae32f80daef6005d44cc39546e87387b4a2a1215fb54a6850f7a2",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_v005": {
+        "case_sha256": "3f2e516c34af35b3e7959b7df993ce1d697627ad3ffe194678c25151941f5c10",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      }
+    },
+    "controls": {
+      "baseline_arm": "long_high",
+      "varied_fields": {
+        "long_low": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.surface_tension"
+        ],
+        "long_v005": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.surface_tension"
+        ]
+      },
+      "differences": {
+        "long_high": [],
+        "long_low": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.nu",
+          "physics.surface_tension"
+        ],
+        "long_v005": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.nu",
+          "physics.surface_tension"
+        ]
+      },
+      "fingerprints": {
+        "long_high": "9dfbfaa229ebab6d18775221a1c620398b7b0417c7677dfd2ce0ae72c0bcad99",
+        "long_low": "faf0e5c88f8d1035f9e708a2d27b8d31aa7934db5604319cab6a5f43e5671e2e",
+        "long_v005": "b6a36d6173b64ea83a48602a282ae6846d69d45d98c70a152f19a7bcb1d49f6b"
+      }
+    }
+  },
+  "jeske_covered_sphere": {
+    "arms": {
+      "long_high": {
+        "case_sha256": "679335a3b75f89b94f428236aef3aeb151701e4eae502c4f4cea1c0d513ab371",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+          "initial_liquid_sha256": "30ec90d3051a1bebe92606c5d1733d0d7f1e490bf8abc241e9bf53d8cfd81fc9"
+        },
+        "pools": [
+          3922
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.2,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.036,
+            -0.085,
+            -0.036
+          ],
+          "max": [
+            0.036,
+            0.047,
+            0.036
+          ],
+          "t_start": 0.0,
+          "t_end": 0.9
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.002,
+            "duration_s": 0.9
+          }
+        ]
+      },
+      "long_low": {
+        "case_sha256": "0a5641399d7d5642f86e213abe1d800ef70d43a94363cb6eda52a20ded161583",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+          "initial_liquid_sha256": "30ec90d3051a1bebe92606c5d1733d0d7f1e490bf8abc241e9bf53d8cfd81fc9"
+        },
+        "pools": [
+          3922
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.2,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.036,
+            -0.085,
+            -0.036
+          ],
+          "max": [
+            0.036,
+            0.047,
+            0.036
+          ],
+          "t_start": 0.0,
+          "t_end": 0.9
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.002,
+            "duration_s": 0.9
+          }
+        ]
+      },
+      "long_zero_strong": {
+        "case_sha256": "986f3603ae98eb6533922e6a18047719c6f398c002905d0b63963b84d663d698",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+          "initial_liquid_sha256": "30ec90d3051a1bebe92606c5d1733d0d7f1e490bf8abc241e9bf53d8cfd81fc9"
+        },
+        "pools": [
+          3922
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.2,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.036,
+            -0.085,
+            -0.036
+          ],
+          "max": [
+            0.036,
+            0.047,
+            0.036
+          ],
+          "t_start": 0.0,
+          "t_end": 0.9
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.002,
+            "duration_s": 0.9
+          }
+        ]
+      }
+    },
+    "controls": {
+      "baseline_arm": "long_high",
+      "varied_fields": {
+        "long_low": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary"
+        ],
+        "long_zero_strong": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1"
+        ]
+      },
+      "differences": {
+        "long_high": [],
+        "long_low": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "physics.nu"
+        ],
+        "long_zero_strong": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "physics.nu"
+        ]
+      },
+      "fingerprints": {
+        "long_high": "aaf1cc9512131ac21c4554a7d51cafc0058d98566c0b2aa58791f3339c9a660f",
+        "long_low": "08c9049644dbb21502b2cf98b3fe4a2c9298e9ed84f3cd2256e8193e4b10785d",
+        "long_zero_strong": "abb7480ab5b254545fe4eb64dda4dd81c5737b8226e99306b0d42ecfb1e279ad"
+      }
+    }
+  }
+}

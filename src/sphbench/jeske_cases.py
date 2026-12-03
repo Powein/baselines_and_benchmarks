@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .catalog_defaults import drain, nozzle, scene
+from .catalog_defaults import disk_capacity, drain, nozzle, scene
 from .io import read_json
 
 
@@ -43,6 +43,23 @@ def paper_scene(builder, paper_name, resolution, length, widths, clocks, duratio
     drain(spec, *bounds)
     spec["visualization"].update(views=views, comparison_views=views, fit_active=False, playback_s=3.)
     return spec
+
+
+def extended_window(spec, duration, *, speeds=None, bounds=None):
+    """Keep the stage, emitter pools, outflow and physical-time camera in step."""
+    fields = {"stages.0.duration_s": duration, "outflows.0.t_end": duration,
+              "visualization.keyframe_times_s": [duration*f/5 for f in range(6)],
+              "visualization.playback_s": 6.}
+    for i, emitter in enumerate(spec["emitters"]):
+        speed = speeds[i] if speeds is not None else np.linalg.norm(emitter["velocity"])
+        fields[f"emitters.{i}.t_end"] = duration
+        fields[f"fluid.{i}.slots"] = disk_capacity(emitter["spacing"], emitter["p1"], duration, speed)
+        if speeds is not None:
+            fields[f"emitters.{i}.velocity"] = (np.asarray(emitter["normal"])*speed).tolist()
+    if bounds is not None:
+        fields.update({"outflows.0.min": bounds[0], "outflows.0.max": bounds[1],
+                       "visualization.bounds_m": bounds})
+    return fields
 
 
 def water_bell(builder, resolution, *, duration=.12, lower_y=-.048):

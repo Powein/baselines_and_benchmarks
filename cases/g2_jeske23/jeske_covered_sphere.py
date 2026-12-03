@@ -1,5 +1,5 @@
 from sphbench.catalog_defaults import wall
-from sphbench.jeske_cases import paper_scene
+from sphbench.jeske_cases import extended_window, paper_scene
 
 
 def build_case(resolution):
@@ -30,4 +30,8 @@ def build_case(resolution):
                                subdivisions=2 if resolution == "base" else 3, coating_id=1))
     s["visualization"]["overlay"] = [dict(field="central_tail_band_fraction", label="Tail", scale=100, unit="%")]
     s["physics"]["equilibrium_angles"] = [90., 30.]
+    long = extended_window(s, .9)
+    arms["long_high"] = {**long, **arms["wet_nu080"]}
+    arms["long_low"] = {**long, **arms["b750_v000"]}
+    arms["long_zero_strong"] = {**long, **arms["b1500_v000"]}
     return s
