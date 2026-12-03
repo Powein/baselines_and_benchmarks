@@ -1,0 +1,23 @@
+{
+  "suite": "../../../runs/jeske23_verified/jeske_water_bell/20261203T073301Z_828f2e8d",
+  "runs": [
+    {
+      "arm": "reference",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_release/single/jeske_water_bell/reference/jeske23/base/20261203T081350Z_eecc9b8f",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d"
+    },
+    {
+      "arm": "reference",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/jeske23_physics/single/jeske_water_bell/reference/sphipc_cuda/base/20261203T080633Z_dd050a5a",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}

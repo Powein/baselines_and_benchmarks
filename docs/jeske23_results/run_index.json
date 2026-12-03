@@ -1,0 +1,571 @@
+{
+  "runs": [
+    {
+      "case": "jeske_covered_sphere",
+      "arm": "wet",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.6,
+      "wall_time_s": 4.140999999828637,
+      "outer_endpoints": 301,
+      "tail_endpoints": 61,
+      "max_sampled_active": 2467,
+      "run": "../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/wet/jeske23/base/20261203T083211Z_ee1846fe",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "b3cbc78898c97623c9137175708a6082a9e9e726",
+        "dirty": true
+      },
+      "metrics_sha256": "2fef02bd4eca7073270bbfa7789b989342d7a03aa0654d7b78696c69669a292b",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 2590,
+      "native_rest_mass_kg": 5.037901401519776e-06,
+      "sphere_interior_particle_frames": 0,
+      "deepest_sphere_interior_m": 0.0,
+      "tolerance_m": 1.7142857398305621e-09,
+      "connected_tail_endpoints": 61,
+      "tested_tail_endpoints": 61
+    },
+    {
+      "case": "jeske_covered_sphere",
+      "arm": "wet",
+      "solver": "sphipc_cuda",
+      "resolution": "base",
+      "final_time_s": 0.6000000000000004,
+      "wall_time_s": 907.405999999959,
+      "outer_endpoints": 301,
+      "tail_endpoints": 61,
+      "max_sampled_active": 1068,
+      "run": "../../runs/jeske23_final/single/jeske_covered_sphere/wet/sphipc_cuda/base/20261203T084314Z_af66f984",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30",
+      "solver_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "194d7812854abf4b60572ea31cc0f6b57da9de9a",
+        "dirty": true
+      },
+      "metrics_sha256": "6d3ba9932326868bca4704cf346510d98acab91b298df73841a185636b877dd8",
+      "emission_events": 2590,
+      "boundary_exits": 1594,
+      "mass_balance_error_kg": 3.694961003830599e-16,
+      "sphere_interior_particle_frames": 0,
+      "deepest_sphere_interior_m": 0.0,
+      "tolerance_m": 1.7142857398305621e-09,
+      "connected_tail_endpoints": 59,
+      "tested_tail_endpoints": 61
+    },
+    {
+      "case": "jeske_covered_sphere",
+      "arm": "weak",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.6,
+      "wall_time_s": 3.405999999959022,
+      "outer_endpoints": 301,
+      "tail_endpoints": 61,
+      "max_sampled_active": 1479,
+      "run": "../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/weak/jeske23/base/20261203T083223Z_41fcb47f",
+      "case_sha256": "2ea969d64e56aed5bded1b0a88babab005c41235a28832238a3fba4d7cc0e9f2",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "b3cbc78898c97623c9137175708a6082a9e9e726",
+        "dirty": true
+      },
+      "metrics_sha256": "d1140f2273c886f96beb2a72104efad356622b5721389d55cf54a60281950374",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 2590,
+      "native_rest_mass_kg": 5.037901401519776e-06,
+      "sphere_interior_particle_frames": 0,
+      "deepest_sphere_interior_m": 0.0,
+      "tolerance_m": 1.7142857398305621e-09,
+      "connected_tail_endpoints": 0,
+      "tested_tail_endpoints": 61
+    },
+    {
+      "case": "jeske_covered_sphere",
+      "arm": "weak",
+      "solver": "sphipc_cuda",
+      "resolution": "base",
+      "final_time_s": 0.6000000000000004,
+      "wall_time_s": 762.3909999998286,
+      "outer_endpoints": 301,
+      "tail_endpoints": 61,
+      "max_sampled_active": 873,
+      "run": "../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/weak/sphipc_cuda/base/20261203T085827Z_142903a3",
+      "case_sha256": "2ea969d64e56aed5bded1b0a88babab005c41235a28832238a3fba4d7cc0e9f2",
+      "solver_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "194d7812854abf4b60572ea31cc0f6b57da9de9a",
+        "dirty": true
+      },
+      "metrics_sha256": "ad0a79931a59b55e888927af8af62e2980c54ba3679f9de349570e7be5a4958f",
+      "emission_events": 2590,
+      "boundary_exits": 1762,
+      "mass_balance_error_kg": 3.0791341698588326e-16,
+      "sphere_interior_particle_frames": 0,
+      "deepest_sphere_interior_m": 0.0,
+      "tolerance_m": 1.7142857398305621e-09,
+      "connected_tail_endpoints": 0,
+      "tested_tail_endpoints": 61
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.135,
+      "wall_time_s": 6.844000000040978,
+      "outer_endpoints": 201,
+      "tail_endpoints": 41,
+      "max_sampled_active": 11528,
+      "run": "../../runs/jeske23_release/single/jeske_fluid_chain/reference/jeske23/base/20261203T081321Z_8e7da78a",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "b5e09f59227d79e7e2db6017894a12daac57b3fd879299c529027cdffc440f99",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 13248,
+      "native_rest_mass_kg": 6.141250117798336e-07
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "arm": "reference",
+      "solver": "sphipc_cuda",
+      "resolution": "base",
+      "final_time_s": 0.13499999999999973,
+      "wall_time_s": 620.5929999998771,
+      "outer_endpoints": 201,
+      "tail_endpoints": 41,
+      "max_sampled_active": 10315,
+      "run": "../../runs/jeske23_final/single/jeske_fluid_chain/reference/sphipc_cuda/base/20261203T083246Z_e9e7c42b",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc",
+      "solver_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "b3cbc78898c97623c9137175708a6082a9e9e726",
+        "dirty": true
+      },
+      "metrics_sha256": "588ff9c69be14f49c0fc78e2dd95cdfb730dea252f50079710cd406df86846c0",
+      "emission_events": 12859,
+      "boundary_exits": 3181,
+      "mass_balance_error_kg": 1.186550857568136e-15
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "arm": "reference",
+      "solver": "akinci13",
+      "resolution": "base",
+      "final_time_s": 0.135,
+      "wall_time_s": 3.9530000002123415,
+      "outer_endpoints": 201,
+      "tail_endpoints": 41,
+      "max_sampled_active": 8820,
+      "run": "../../runs/jeske23_release/single/jeske_fluid_chain/reference/akinci13/base/20261203T081337Z_29917aba",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "ba89bec1b51536da3799f2614e85ab497c91c73280846962913529f094ba64a6",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 13248,
+      "native_rest_mass_kg": 6.141250117798336e-07
+    },
+    {
+      "case": "jeske_water_bell",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.12,
+      "wall_time_s": 3.469000000040978,
+      "outer_endpoints": 101,
+      "tail_endpoints": 21,
+      "max_sampled_active": 10350,
+      "run": "../../runs/jeske23_release/single/jeske_water_bell/reference/jeske23/base/20261203T081350Z_eecc9b8f",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "c88d261ec3987df6031151894876b999bd11c60fc0802f3e1a011cb7fccf91b0",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 10350,
+      "native_rest_mass_kg": 1.7279997928999362e-06
+    },
+    {
+      "case": "jeske_water_bell",
+      "arm": "reference",
+      "solver": "sphipc_cuda",
+      "resolution": "base",
+      "final_time_s": 0.1200000000000003,
+      "wall_time_s": 669.0,
+      "outer_endpoints": 101,
+      "tail_endpoints": 21,
+      "max_sampled_active": 7156,
+      "run": "../../runs/jeske23_physics/single/jeske_water_bell/reference/sphipc_cuda/base/20261203T080633Z_dd050a5a",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d",
+      "solver_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "a9db62d8ecbd33faac710ba379ae62b6fd523134",
+        "dirty": true
+      },
+      "metrics_sha256": "82714bcfe906aebfc661fbc04a05de40caf6abe02a332acd49ed949961da13b6",
+      "emission_events": 8191,
+      "boundary_exits": 2080,
+      "mass_balance_error_kg": 1.474514954580286e-16
+    },
+    {
+      "case": "jeske_sessile_calibration",
+      "arm": "ratio_0",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.04,
+      "wall_time_s": 2.1869999999180436,
+      "outer_endpoints": 126,
+      "tail_endpoints": 26,
+      "max_sampled_active": 1088,
+      "run": "../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_0/jeske23/base/20261203T081400Z_499629eb",
+      "case_sha256": "33322e5cf9eb8d1a04490c950ac9dbafbf81b6d48933e5edaa7a709d4f5add3b",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "654ee149c655f782e175cb454210f3f1b193b1e161eea9f181cca4629da74c2f",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 0,
+      "native_rest_mass_kg": 1.5625000000000003e-08
+    },
+    {
+      "case": "jeske_sessile_calibration",
+      "arm": "ratio_6",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.04,
+      "wall_time_s": 2.4220000002533197,
+      "outer_endpoints": 126,
+      "tail_endpoints": 26,
+      "max_sampled_active": 1088,
+      "run": "../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_6/jeske23/base/20261203T081419Z_92feb7dd",
+      "case_sha256": "ebb56e24559b4676d7680617005f5a68d928adfa9826b7ab6254173a5799cbec",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "d067fcecdefe5c5993a81f65112fbf2702b9f76c2857a3276997af5044199d25",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 0,
+      "native_rest_mass_kg": 1.5625000000000003e-08
+    },
+    {
+      "case": "jeske_sessile_calibration",
+      "arm": "ratio_12",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.04,
+      "wall_time_s": 2.344000000040978,
+      "outer_endpoints": 126,
+      "tail_endpoints": 26,
+      "max_sampled_active": 1088,
+      "run": "../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_12/jeske23/base/20261203T081437Z_919aa580",
+      "case_sha256": "4a4a425e8e29e3f201c2ca066660eb43a5b32ff7e394ac996a952fd51a58436a",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "0df12be0c834755c49b1494d3ffd633b68eb134ff1158431a49ff30976020b91",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 0,
+      "native_rest_mass_kg": 1.5625000000000003e-08
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "standard",
+      "final_time_s": 0.135,
+      "wall_time_s": 25.70300000021234,
+      "outer_endpoints": 151,
+      "tail_endpoints": 31,
+      "max_sampled_active": 31109,
+      "run": "../../runs/jeske23_release/single/jeske_fluid_chain/reference/jeske23/standard/20261203T081302Z_36f0bc51",
+      "case_sha256": "a51267a82d763c8e6a77d0eeca923a6f8cb337469753f63d03a94dbef040f946",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "68e155d0bec2724c58587a351bc99357277d9299e355354fd624fef87bc98046",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 37812,
+      "native_rest_mass_kg": 2.0377657085191457e-07
+    },
+    {
+      "case": "jeske_water_bell",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "standard",
+      "final_time_s": 0.12000000000000001,
+      "wall_time_s": 12.265999999828637,
+      "outer_endpoints": 151,
+      "tail_endpoints": 31,
+      "max_sampled_active": 29866,
+      "run": "../../runs/jeske23_release/single/jeske_water_bell/reference/jeske23/standard/20261203T081424Z_f9bf0a36",
+      "case_sha256": "9f896eca019b92bbf39f08eb5817c49a429c6e2b1c96c1a5a7ac4dbe75c4c93a",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "f1fc045b64673e7da725281ea8c0298b352731616be3c542bd4654456dc15bad",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 29866,
+      "native_rest_mass_kg": 5.733782691531814e-07
+    },
+    {
+      "case": "jeske_water_bell",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "fine",
+      "final_time_s": 0.12,
+      "wall_time_s": 31.17199999978766,
+      "outer_endpoints": 201,
+      "tail_endpoints": 41,
+      "max_sampled_active": 63892,
+      "run": "../../runs/jeske23_release/single/jeske_water_bell/reference/jeske23/fine/20261203T081508Z_58b3abf7",
+      "case_sha256": "13b5b6b333a98b7348d19ec40bd55b982cea2c56bc6487b28008c8674affb7fe",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "65e243111af6466e874ba5ea103d075f6d9db0146af2c85d46007263304e6980",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 63900,
+      "native_rest_mass_kg": 2.5640381255652754e-07
+    },
+    {
+      "case": "jeske_water_bell_deep",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "base",
+      "final_time_s": 0.24,
+      "wall_time_s": 10.844000000040978,
+      "outer_endpoints": 201,
+      "tail_endpoints": 41,
+      "max_sampled_active": 18636,
+      "run": "../../runs/jeske23_release/single/jeske_water_bell_deep/reference/jeske23/base/20261203T081635Z_ccf07690",
+      "case_sha256": "7581c3f270dc7cc3e2f6c1b40b662988f757d0fe00008d12376ee1bfedcce7d1",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "fdb7a340741528517b411d50aec7ee8d0e14f380",
+        "dirty": true
+      },
+      "metrics_sha256": "3b9a62c645cf1e07a7ac2ba42beb0f8ed22e22a770f48bfdf9c4aaf1dc199427",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 20700,
+      "native_rest_mass_kg": 1.7279997928999362e-06,
+      "downstream_section": [
+        {
+          "time_s": 0.19199999999999998,
+          "y_m": -0.09,
+          "half_band_m": 0.0023999999463558195,
+          "count": 909,
+          "axis_count_within_dx": 0,
+          "radial_p05_m": 0.01834905595337625,
+          "radial_median_m": 0.021519160438527734
+        },
+        {
+          "time_s": 0.21599999999999997,
+          "y_m": -0.09,
+          "half_band_m": 0.0023999999463558195,
+          "count": 347,
+          "axis_count_within_dx": 0,
+          "radial_p05_m": 0.014812448511973985,
+          "radial_median_m": 0.016845175410186833
+        },
+        {
+          "time_s": 0.24,
+          "y_m": -0.09,
+          "half_band_m": 0.0023999999463558195,
+          "count": 354,
+          "axis_count_within_dx": 0,
+          "radial_p05_m": 0.01225787575737767,
+          "radial_median_m": 0.015044810393231422
+        }
+      ]
+    },
+    {
+      "case": "jeske_water_bell_deep",
+      "arm": "reference",
+      "solver": "jeske23",
+      "resolution": "standard",
+      "final_time_s": 0.24000000000000002,
+      "wall_time_s": 42.95300000021234,
+      "outer_endpoints": 301,
+      "tail_endpoints": 61,
+      "max_sampled_active": 55091,
+      "run": "../../runs/jeske23_release/single/jeske_water_bell_deep/reference/jeske23/standard/20261203T081711Z_2ebe1d57",
+      "case_sha256": "d4d9cf5505f1f45597aed0c3ed69deb3cea9a48eba8f03aad487d43bd60a43b5",
+      "solver_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "535336d92699492d1f2cd23e6929c2bf2e086f00",
+        "dirty": true
+      },
+      "metrics_sha256": "011476d21dd9d93754974f77b578cb5897fec127bc457008ad0e5724e076d7a9",
+      "worker_sha256": "1ff4063466bda2f88aa1226db5fecb369215387b4901ff38e8e73c24402af0af",
+      "emission_events": 59458,
+      "native_rest_mass_kg": 5.733782691531814e-07,
+      "downstream_section": [
+        {
+          "time_s": 0.192,
+          "y_m": -0.09,
+          "half_band_m": 0.0016615384244001827,
+          "count": 3023,
+          "axis_count_within_dx": 0,
+          "radial_p05_m": 0.01025841302779091,
+          "radial_median_m": 0.013400671609963236
+        },
+        {
+          "time_s": 0.216,
+          "y_m": -0.09,
+          "half_band_m": 0.0016615384244001827,
+          "count": 747,
+          "axis_count_within_dx": 0,
+          "radial_p05_m": 0.003555064125011521,
+          "radial_median_m": 0.005622756041211698
+        },
+        {
+          "time_s": 0.24000000000000002,
+          "y_m": -0.09,
+          "half_band_m": 0.0016615384244001827,
+          "count": 602,
+          "axis_count_within_dx": 2,
+          "radial_p05_m": 0.001393333689294204,
+          "radial_median_m": 0.00407482435648252
+        }
+      ]
+    }
+  ],
+  "decoded_comparisons": [
+    {
+      "video": "covered_sphere/comparison_side_by_side.mp4",
+      "sha256": "eaaf936d5567562af0579876ce5bf52348f0f07833a660c71e956c98a1964bf9",
+      "frames": 72,
+      "fps": 24.0,
+      "pixel_size": [
+        1712,
+        750
+      ],
+      "start_s": 0.0,
+      "end_s": 0.6,
+      "bounds_m": [
+        [
+          -0.036,
+          -0.085,
+          -0.036
+        ],
+        [
+          0.036,
+          0.047,
+          0.036
+        ]
+      ]
+    },
+    {
+      "video": "fluid_chain/comparison_side_by_side.mp4",
+      "sha256": "c395a545d6c4ffc35808a51f8027384b100589a7576b1d59ca4fb373f929dbd4",
+      "frames": 72,
+      "fps": 24.0,
+      "pixel_size": [
+        1284,
+        1070
+      ],
+      "start_s": 0.0,
+      "end_s": 0.13499999999999973,
+      "bounds_m": [
+        [
+          -0.026,
+          -0.096,
+          -0.026
+        ],
+        [
+          0.026,
+          0.006,
+          0.026
+        ]
+      ]
+    },
+    {
+      "video": "water_bell/comparison_side_by_side.mp4",
+      "sha256": "d53895bc8a87e6e269bfd542fe58a3093e1ea6e08f44498f5c366a42803b940c",
+      "frames": 72,
+      "fps": 24.0,
+      "pixel_size": [
+        856,
+        750
+      ],
+      "start_s": 0.0,
+      "end_s": 0.12,
+      "bounds_m": [
+        [
+          -0.042,
+          -0.048,
+          -0.042
+        ],
+        [
+          0.042,
+          0.019,
+          0.042
+        ]
+      ]
+    },
+    {
+      "video": "sessile_calibration/comparison_side_by_side.mp4",
+      "sha256": "3c9e6e8faa9b22fffbae0a7db2c39d27909306ae87371265d46e02d71351893f",
+      "frames": 120,
+      "fps": 24.0,
+      "pixel_size": [
+        1284,
+        430
+      ],
+      "start_s": 0.0,
+      "end_s": 0.04,
+      "bounds_m": [
+        [
+          -0.006632173858582974,
+          -0.0004,
+          -0.006640429101884365
+        ],
+        [
+          0.006625101860612631,
+          0.0045,
+          0.00662491699308157
+        ]
+      ]
+    }
+  ]
+}

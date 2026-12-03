@@ -61,7 +61,11 @@ def downstream_bell_section(run, case):
     a = case["probes"]["opposed_bell"]["jet_radius_m"]
     stations = []
     for fraction in (.8, .9, 1.):
-        frame = tr.at_time(tr.t[-1]*fraction)
+        target = tr.t[-1]*fraction
+        index = tr.outer[np.argmin(np.abs(tr.t[tr.outer]-target))]
+        if abs(tr.t[index]-target) > 1e-12:
+            raise ValueError(f"Missing downstream measurement endpoint at {target:g} s")
+        frame = tr.frame(index)
         points = frame.x[:tr.nf][frame.active_fluid]
         radial = np.hypot(points[:, 0], points[:, 2])
         _, labels = components(points, dx)
@@ -90,7 +94,16 @@ def summarize(run, output):
     info.update(outer_endpoints=len(rows), tail_endpoints=int(tail.sum()),
                 max_sampled_active=max(int(r["active_liquid"]) for r in rows), run=relative(run, output),
                 case_sha256=m["case_sha256"], solver_sha256=m["solver_version"]["executable_sha256"],
-                metrics_sha256=sha256(run/"metrics.csv"))
+                benchmark_version=m["benchmark_version"], metrics_sha256=sha256(run/"metrics.csv"))
+    counts = run/"native_raw/native_counts.json"
+    if counts.is_file():
+        info["worker_sha256"] = m["solver_version"]["worker_sha256"]
+        info["emission_events"] = read_json(counts)["observed_births"]
+        info["native_rest_mass_kg"] = read_json(run/"native_raw/effective.json")["particle_mass_kg"]
+    elif "spawned_particles" in s:
+        info["emission_events"] = s["spawned_particles"]
+        info["boundary_exits"] = s["despawned_particles"]
+        info["mass_balance_error_kg"] = s["mass_balance_error_kg"]
     if s["case"] == "jeske_covered_sphere":
         info.update(sphere_interior(run, case))
     if s["case"] == "jeske_water_bell_deep":
@@ -121,7 +134,10 @@ def verify_movie(folder, output):
     finally:
         frames.close()
     clock = playback["time_s"]
-    if count != len(clock) or meta["fps"] != playback["fps"] or not np.all(np.diff(clock) > 0):
+    comparison = read_json(folder/"comparison_manifest.json")
+    endpoints = [read_json(folder/r["path"]/"summary.json")["final_time_s"] for r in comparison["runs"]]
+    if (count != len(clock) or meta["fps"] != playback["fps"] or not np.all(np.diff(clock) > 0)
+            or clock[0] != 0. or not np.allclose(endpoints, clock[-1], rtol=1.e-12, atol=1.e-14)):
         raise ValueError(f"Decoded movie differs from physical clock: {video}")
     return dict(video=relative(video, output), sha256=sha256(video), frames=count, fps=meta["fps"],
                 pixel_size=meta["size"], start_s=clock[0], end_s=clock[-1], bounds_m=playback["bounds_m"])

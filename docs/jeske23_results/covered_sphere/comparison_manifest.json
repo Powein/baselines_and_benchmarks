@@ -1,0 +1,35 @@
+{
+  "suite": "../../../runs/jeske23_verified/jeske_covered_sphere/20261203T083211Z_a37e10ad",
+  "runs": [
+    {
+      "arm": "wet",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/wet/jeske23/base/20261203T083211Z_ee1846fe",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30"
+    },
+    {
+      "arm": "wet",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/jeske23_final/single/jeske_covered_sphere/wet/sphipc_cuda/base/20261203T084314Z_af66f984",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30"
+    },
+    {
+      "arm": "weak",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/weak/jeske23/base/20261203T083223Z_41fcb47f",
+      "case_sha256": "2ea969d64e56aed5bded1b0a88babab005c41235a28832238a3fba4d7cc0e9f2"
+    },
+    {
+      "arm": "weak",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/weak/sphipc_cuda/base/20261203T085827Z_142903a3",
+      "case_sha256": "2ea969d64e56aed5bded1b0a88babab005c41235a28832238a3fba4d7cc0e9f2"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}

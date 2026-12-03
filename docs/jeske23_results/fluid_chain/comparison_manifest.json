@@ -1,0 +1,30 @@
+{
+  "suite": "../../../runs/jeske23_verified/jeske_fluid_chain/20261203T080847Z_082fd51f",
+  "runs": [
+    {
+      "arm": "reference",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_release/single/jeske_fluid_chain/reference/jeske23/base/20261203T081321Z_8e7da78a",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc"
+    },
+    {
+      "arm": "reference",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/jeske23_final/single/jeske_fluid_chain/reference/sphipc_cuda/base/20261203T083246Z_e9e7c42b",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc"
+    },
+    {
+      "arm": "reference",
+      "solver": "akinci13",
+      "path": "../../../runs/jeske23_release/single/jeske_fluid_chain/reference/akinci13/base/20261203T081337Z_29917aba",
+      "case_sha256": "59281b20c798b35f69ad3ce541b67c5422461a819b0d4a6c56c21f001bd346fc"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+    "akinci13": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}

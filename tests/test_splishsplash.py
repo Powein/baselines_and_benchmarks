@@ -45,7 +45,8 @@ def test_memory_and_timeout_include_the_solver_child(plugins, monkeypatch, tmp_p
     launcher = tmp_path/"launch.py"
     child = tmp_path/"child.py"
     child.write_text("import os, time\nfrom pathlib import Path\n"
-                     "buf = bytearray(48 * 1024**2)\nPath('child.pid').write_text(str(os.getpid()))\ntime.sleep(30)\n")
+                     "buf = bytearray(48 * 1024**2)\nbuf[::4096] = b'x' * (len(buf)//4096)\n"
+                     "Path('child.pid').write_text(str(os.getpid()))\ntime.sleep(30)\n")
     launcher.write_text("import subprocess, sys\nsubprocess.run([sys.executable, 'child.py'])\n")
     monkeypatch.setattr(module, "WORKER", launcher)
     adapter = plugins["jeske23"]

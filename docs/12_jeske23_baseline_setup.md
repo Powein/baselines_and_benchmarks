@@ -1,5 +1,81 @@
 # Jeske 2023 外部基线与同窗验证
 
+## 实测结果
+
+三个射流算例从空域连续发射，并与一套静滴标定共同形成 12 条完整对比轨迹、4 支同步视频。另有 5 条 Jeske 分辨率或深域补跑。下面的末段统计只取完整物理窗的最后 20%，在各方法共有的均匀外层时钟上计算，CUDA 的二分子步在段级审计中保留。源轨迹、输入指纹、视频解码记录和各指标的有效帧数可逐项复查。[运行索引](jeske23_results/run_index.json) · [末段统计 CSV](jeske23_results/windows.csv)
+
+### 包球与球底尾流
+
+共同观察窗为 600 ms。为区分球底聚液和真正的下流，沿球面从 15° 至 165° 分成五带，每带 16 个方位扇区，统计距理想球面不超过 2Δx 的粒子。球底以下 0–0.6R 的轴向小带，每带至少两个粒子且距中心线不超过 0.45R，才计入尾流占用。再以 1.65Δx 的三维邻域检查上半球壳与球底以下超过 0.6R 的液体是否连通。
+
+| 方法与工况 | 五带中覆盖最少一带的方位覆盖中位数 | 轴向各带均有尾流的帧数 | 上半球壳连至长尾的帧数 |
+|---|---:|---:|---:|
+| Jeske，边界系数 1500 | 100% | 61/61 | 61/61 |
+| Jeske，边界系数 0 | 0% | 0/61 | 0/61 |
+| CUDA，θ=30° | 43.75% | 61/61 | 59/61 |
+| CUDA，θ=130° | 37.50% | 1/61 | 0/61 |
+
+在 480–600 ms，Jeske 原文强黏附形成完整包覆和连续下流。CUDA 亲水臂同样形成球底汇流，沿球面的液流更集中，五带周向覆盖有明显缺口。两种方法的强臂在 600 ms 内分别发射 2,590 粒，域内采样峰值却分别为 2,467 与 1,068 粒。原有的赤道壁面湿面积采用更窄的 0.95Δx 距离阈值，强臂尾窗中位数分别约为 1.7% 与 22.1%。体积图和 IPC 对粒子中心到壁面的间隙处理不同，应将近壁面积和壳层连通分别解读。
+
+两种方法弱臂的末段上半球至长尾连通数均为零。CUDA 弱臂在 49/61 帧有部分轴向小带含水，只有一帧同时填满所有小带，足以区分间歇过轴液体与连续下流。四条轨迹的全部外层端点中，深于实际球面三角网格 10⁻⁶Δx 的球内液体中心计数均为 0。外部端点检查不能证明两帧之间的连续无穿透。
+
+![包球亲水和弱黏附，同一时刻的中心剖面](jeske23_results/covered_sphere/comparison_keyframes.png)
+
+[包球视频（中心剖面与斜视）](jeske23_results/covered_sphere/comparison_side_by_side.mp4) · [包球指标表](jeske23_results/covered_sphere/comparison_table.md)
+
+### 流体链
+
+两支斜向射流在 YZ 平面展开第一片宽叶。沿下落方向每 3Δx 分带，限于同时包含两个入口粒子的最大连通液体。每带至少取 12 个粒子比较 X/Z 坐标第 10–90 百分位的宽度，两个相邻带均达到 1.5 倍纵横比才确认叶片取向。在第一片之后，宽轴转至 X 方向才计作下一片正交叶。
+
+在 135 ms 的共同窗内，三个方法在全部 41 个末段采样点均保有首叶。Jeske、CUDA、Akinci 的首叶所在连通体展宽中位数分别为 18.65、23.71、25.69 mm，末段均未检出持续的下一片。Akinci 在约 52–55 ms 有两个短暂正交读数。单独提高 Jeske 到 standard，形成了连续可辨的第二片，在末段 31/31 个采样点检出，距名义对撞面约 51–58 mm。该加密结果只作分辨率敏感性证据。
+
+![流体链同窗对比，沿 YZ 投影](jeske23_results/fluid_chain/comparison_keyframes.png)
+
+[三种方法的多视角视频](jeske23_results/fluid_chain/comparison_side_by_side.mp4) · [流体链指标表](jeske23_results/fluid_chain/comparison_table.md) · [Jeske standard 的 YZ、XY 与斜视图板](jeske23_results/fluid_chain_standard.png)
+
+### 对撞射流水钟
+
+上游水钟由上下两股同轴射流正碰产生，场中没有挡板。环半径取与中心碰撞区连通、沿周向至少覆盖 75% 扇区的液膜。剔除半径 1.2 倍喷口半径以内的供液柱后，逐层取半径中位数；收缩率为 1 减去最下游合格环与最宽环的半径比。缺少较低合格环的帧记为缺测。
+
+| 工况 | 末段最宽环半径中位数 | 末段有内收读数 | 末段收缩率中位数 |
+|---|---:|---:|---:|
+| 120 ms，base，Jeske | 24.32 mm | 0/21 | N/A |
+| 120 ms，base，CUDA | 27.69 mm | 0/21 | N/A |
+| 120 ms，standard，Jeske | 20.29 mm | 2/31 | 约 0.04%（仅有效两帧） |
+| 120 ms，fine，Jeske | 约 15.8 mm | 41/41 | 约 4.4% |
+| 240 ms，深域 standard，Jeske | 约 15.6 mm | 61/61 | 约 19% |
+
+两边在 24 ms 都已出现外扩液膜。72–120 ms 的中心剖面显示 Jeske 仍有连续下垂的两侧膜缘，CUDA 的远端出现间断液团。CUDA 的较大环半径描述横向展开距离，单看该数值无法判断膜的连续性。
+
+![上下射流与外扩液膜的共同中心剖面](jeske23_results/water_bell/comparison_keyframes.png)
+
+深域补跑将出口下移到 −140 mm，保持入口、材料和粒距。standard 在 192–240 ms 的下游环持续向内。在远离供液口的固定截面 Y=−90 mm（带宽 ±2Δx），192、216、240 ms 的连通液体半径中位数依次为 13.40、5.62、4.07 mm。末帧有 2/602 个粒子中心进入距轴一个粒距以内，可见局部接近合拢。仅凭这些粒子无法判定整片液膜已经封闭。分辨率和观察距离均会改变这一判断。[同窗视频](jeske23_results/water_bell/comparison_side_by_side.mp4) · [双方法指标表](jeske23_results/water_bell/comparison_table.md) · [standard 图板](jeske23_results/water_bell_standard.png) · [深域中心剖面与斜视图板](jeske23_results/water_bell_deep_standard.png)
+
+### 静滴黏附锚点
+
+从 `g1_sessile_drop` 复用半径 2 mm 的半球、1,088 个粒子、Δx=0.25 mm 和 40 ms 物理窗。第一次直接使用无厚度平面时，末段三组均没有可辨足迹。为给体积图定义内外侧，改用同一顶面的 2 mm 厚封闭底板，从高一个粒距的相同初态静止释放。足迹取距板 1.6Δx 内的粒子，按 `2 atan2(滴高, 足迹半径)` 计算球冠表观角。三个比值共用同一几何、时钟、测量定义与 Jeske 流体系数 125。
+
+| 边界系数 / 流体系数 | 最后 8 ms 的表观角中位数 | 同窗范围 | 40 ms 端点 |
+|---|---:|---:|---:|
+| 0 / 125 = 0 | 115.8° | 115.4–116.2° | 116.2° |
+| 750 / 125 = 6 | 30.7° | 27.0–35.8° | 27.0° |
+| 1500 / 125 = 12 | 10.9° | 10.1–11.6° | 10.1° |
+
+每组尾窗 26 个有效采样点。比值 6 在该尺度的表观角接近 30°，尾窗仍有约 9° 变化。包球强臂沿用论文的比值 12，CUDA 输入为 30°；弱臂则是比值 0 对 130°。这提供了润湿强弱的量化锚点。把经验系数转换为可跨粒距或跨算例使用的平衡接触角，还需要独立的平衡和分辨率验证。[三臂同步图板](jeske23_results/sessile_calibration/comparison_keyframes.png) · [表观角曲线](jeske23_results/sessile_calibration/comparison_curves.png) · [静滴指标表](jeske23_results/sessile_calibration/comparison_table.md)
+
+### 求解成本与审计
+
+每格为原生进程墙钟秒数 / 外层端点的域内液体粒子峰值。外部模型使用 Xeon Platinum 8462Y+ 上的 4 个 OpenMP 线程，CUDA 使用 RTX 4090。计时包含原生读写，不包含统一测量和渲染。一些 CPU 算例和后处理并行执行，表中时间用来核对本机预算。
+
+| base 工况 | Jeske CPU | sphipc_cuda | Akinci CPU |
+|---|---:|---:|---:|
+| 包球，强润湿，600 ms | 4.14 s / 2,467 | 907 s / 1,068 | — |
+| 包球，弱润湿，600 ms | 3.41 s / 1,479 | 762 s / 873 | — |
+| 流体链，135 ms | 6.84 s / 11,528 | 621 s / 10,315 | 3.95 s / 8,820 |
+| 水钟，120 ms | 3.47 s / 10,350 | 669 s / 7,156 | — |
+
+四条 CUDA 轨迹均通过独立接受段复演和原生事件质量账本检查，接受段内液体对固壁的穿越计数均为 0。外部求解器保存原生帧、粒子出生代次和端点状态，连续 CCD、软体翻转及 GPU 显存均记为 N/A。三个射流算例使用共同的固定视野，分别提供中心剖面或正交投影。8 ms 包球烟测另行走通完整套件、导出和视频生成。在本机分别卸载、安装可选插件后运行全套 pytest，两种环境均通过 68 项测试。
+
 ## 论文复现场景
 
 Jeske、Westhofen、Löschner、Fernández-Fernández 与 Bender 的论文发表于 ACM TOG，后在 SIGGRAPH 2024 展示。这里采用官方 Replicability 页指定的三个 JSON。下表的长度、时间、速度均为上游场景数值。三个场景初态液体均为空，沿 +Y 向上，求解器均为三维 DFSPH（`simulationMethod=4`），固定边界使用 Bender 2019 体积图（`boundaryHandlingMethod=2`）。[论文与 DOI](https://doi.org/10.1145/3631936) · [复现场景目录](https://splishsplash.readthedocs.io/en/latest/replicability.html) · [逐文件哈希与许可证](../cases/external_refs/jeske23/PROVENANCE.md)
@@ -52,15 +128,23 @@ Jeske、Westhofen、Löschner、Fernández-Fernández 与 Bender 的论文发表
 | 无界面 FP32 wheel，固定子步最大为上游 0.001。每一 SI 外层端点核对原生时钟，读实际质量、位置、速度与密度。新生当步的陈旧密度标为缺测。 | CUDA FP64 原生接受段，牛顿求解可二分，外层时钟由算例规定。独立段级审计和事件质量账本由本机程序提供。 |
 | `native_raw/scene.json`、共用壁面 OBJ、`driver.json`、`effective.json`、原始粒子帧和上下游日志均随 run 保存。强弱参数为定性工况，静滴读数另列。 | `native_raw/advance/physics.ini`、`emitters.txt`、`outflows.txt` 记录生效 SI 输入。相同 `case_bundle` 归档到各个 run 并核验材料、液体与固体哈希。 |
 
+适配器由独立发行包 `sphbench-splishsplash` 注册两个入口。可用性检查在指定解释器内加载真实 C++ 模块，记录模块与 worker 的 SHA-256。准备输入时要求算例显式给出所选模型的系数。当前原生发射只接受可以复现同一居中格点盘和单层通量的圆口；外流支持整个物理窗有效的单个 AABB 复用域。重排和跨入口复用通过原生 id 加每次发射的新生标识区分，两个入口在标准输出中仍分别对应原始粒子池。
+
 球心移至原点。喷口平面 Y=40.428 mm，球半径 18.183 mm，喷口半径 6 mm，速度 0.2 m/s。链口在 X=±11.25 mm、Y=0，半径 3.825 mm，各 0.6 m/s，考虑重力的名义交汇面 Y=−14.70 mm，盒底 Y=−96 mm。水钟出口 Y=±10.143 mm，半径 5.4 mm，各 0.75 m/s，盒底 Y=−48 mm。球的排水下界为 −85 mm。每支喷口使用有背盖的 40 边形筒，形状取自上游内径和长度。外部 worker 在边界初始化前移除上游附加的喷口壳，保留 IR 显式壁面与上游入口速度驱动。
 
 | 算例 | base / standard / fine 粒距（mm） | 各档不可变液体槽数 | 外层 Δt（ms） | 对比窗 |
 |---|---|---|---|---|
-| 包球 | 1.714 / 0.800 / 0.632 | 2,627 / 26,727 / 55,963 | 4 / 1.5 / 1 | 600 ms |
-| 流体链 | 0.850 / 0.588 / 0.450 | 13,386 / 38,086 / 81,450 | 1.35 / 0.9 / 0.675 | 135 ms |
+| 包球 | 1.714 / 0.800 / 0.632 | 2,627 / 26,727 / 55,963 | 2 / 1.5 / 1 | 600 ms |
+| 流体链 | 0.850 / 0.588 / 0.450 | 13,386 / 38,086 / 81,450 | 0.675 / 0.9 / 0.675 | 135 ms |
 | 水钟 | 1.200 / 0.831 / 0.635 | 10,626 / 30,140 / 64,350 | 1.2 / 0.8 / 0.6 | 120 ms |
 
 上游粒距乘 L 后依次为 2.000、0.450、0.675 mm。包球 base 采用 7 粒宽的盘，原文为 6 粒宽。一次 11 粒宽、三级细分球的 CUDA 试跑耗时约 13 分钟到达 156 ms；同设置的 Jeske 至 440 ms 仍在球底聚液。7 粒宽、二级细分球的 Jeske 探索窗延至 1.2 s，约 480 ms 后出现连续尾流，故把共同窗定为 600 ms。链和水钟的 base 均为 9 粒宽，standard 为 13 粒宽。槽数是容量，实际域内峰值由轨迹统计。
+
+包球 7 粒宽的弱黏附 CUDA 试算以 4 ms 外步长推进到 414 ms，耗时约 15 分钟。不少 4 ms 尝试达到迭代上限，接受的较短步均为 2 ms。因此正式两臂直接使用 2 ms；共同的 600 ms 物理窗、粒距、几何与材料保持一致。5 粒宽的 Jeske 探索虽然在球底轴线上有液体，末窗仅 15/61 帧能从上半球连通至长尾，故选取 7 粒宽用于定量结论。
+
+流体链首次以 1.35 ms 外步长运行 CUDA，20 分钟时最后接受时刻为 108/135 ms，拒绝日志多次记录达到 80 次 Newton 迭代上限，二分到 0.675 ms 后可以接受。正式 base 将该值直接用作双方外步长。CUDA 用 621 秒完成 200 步，二分拒绝 0 次。较大步长的部分结果保存在本地 `runs/jeske23_physics`。两边的离散口面积与名义进水速度相同，实际入流量受门口占用与出生规则影响。以水钟为例，Jeske 原生发射 10,350 粒，CUDA 的账本记录 8,191 次出生和 2,080 次流出。两边实测单粒质量均约 1.728×10⁻⁶ kg，有效通量和在场粒子数也应结合形态一起看。
+
+三个止损记录的 `run_meta.json` 保留最后接受时刻，旁边的 `native_raw/advance/steps.csv` 和 `rejections.csv` 可追溯每个尝试。这三次均以 partial 归档。[11 粒宽包球](../runs/jeske23_physics/single/jeske_covered_sphere/wet/sphipc_cuda/base/20261203T073254Z_fc160b91/run_meta.json) · [1.35 ms 流体链](../runs/jeske23_physics/single/jeske_fluid_chain/reference/sphipc_cuda/base/20261203T074630Z_380f0d92/run_meta.json) · [4 ms 弱黏附包球](../runs/jeske23_physics/single/jeske_covered_sphere/weak/sphipc_cuda/base/20261203T081747Z_a8896105/run_meta.json)
 
 ## 安装与复现
 
@@ -78,10 +162,15 @@ $bench = '.\.venv\Scripts\bench.exe'
 & $bench solvers check jeske23
 & $bench solvers check akinci13
 & $bench suite run jeske_covered_sphere --arms wet --solvers jeske23 --window-s .008 --timeout-s 120
-& $bench suite run jeske_covered_sphere --timeout-s 1500
-& $bench suite run jeske_fluid_chain --solvers jeske23 sphipc_cuda akinci13 --timeout-s 1500
-& $bench suite run jeske_water_bell --timeout-s 1500
-& $bench suite run jeske_sessile_calibration --timeout-s 300
+$sphere = & $bench suite run jeske_covered_sphere --timeout-s 1800
+$chain = & $bench suite run jeske_fluid_chain --solvers jeske23 sphipc_cuda akinci13 --timeout-s 1800
+$bell = & $bench suite run jeske_water_bell --timeout-s 1200
+$drop = & $bench suite run jeske_sessile_calibration --timeout-s 300
+$chainStd = & $bench run jeske_fluid_chain --resolution standard --solver jeske23 --timeout-s 350
+$bellStd = & $bench run jeske_water_bell --resolution standard --solver jeske23 --timeout-s 350
+$bellFine = & $bench run jeske_water_bell --resolution fine --solver jeske23 --timeout-s 350
+$deepBase = & $bench run jeske_water_bell_deep --resolution base --solver jeske23 --timeout-s 350
+$deepStd = & $bench run jeske_water_bell_deep --resolution standard --solver jeske23 --timeout-s 350
 ```
 
 也可在忽略入库的 `local_paths.json` 写入 `{"splishsplash_python":"../baselines/splash-env/Scripts/python.exe"}`，环境变量优先。参考源码可用 `git clone --branch 3.0.0 --depth 1 https://github.com/InteractiveComputerGraphics/SPlisHSPlasH.git ../baselines/SPlisHSPlasH` 获取。三份原始 JSON 随基准仓安装，常规运行无需源码检出。
@@ -94,4 +183,20 @@ $verified = & $bench suite verify jeske_fluid_chain --solvers jeske23 sphipc_cud
 & $bench measure $jeske
 & $bench preview $jeske
 & $bench compare $verified --runs $jeske $cuda $akinci
+```
+
+以下命令使用上述完整套件输出重建本报告的材料。索引脚本对每个 MP4 解码至末帧，核对帧数、帧率和时钟，并从完整轨迹重新计算尾窗统计。Git 保存图板、表格、播放时钟和哈希。MP4、逐帧轨迹及原始日志按仓库惯例保存于本机。
+
+```powershell
+$evidence = 'docs/jeske23_results'
+& $bench compare $sphere --out "$evidence/covered_sphere"
+& $bench compare $chain --out "$evidence/fluid_chain"
+& $bench compare $bell --out "$evidence/water_bell"
+& $bench compare $drop --out "$evidence/sessile_calibration"
+Copy-Item "$chainStd/preview/keyframes_sheet.png" "$evidence/fluid_chain_standard.png"
+Copy-Item "$bellStd/preview/keyframes_sheet.png" "$evidence/water_bell_standard.png"
+Copy-Item "$deepStd/preview/keyframes_sheet.png" "$evidence/water_bell_deep_standard.png"
+$comparisons = 'covered_sphere','fluid_chain','water_bell','sessile_calibration' | ForEach-Object { "$evidence/$_" }
+.\.venv\Scripts\python.exe scripts/summarize_jeske23.py --comparisons $comparisons --extra-runs $chainStd $bellStd $bellFine $deepBase $deepStd --out $evidence
+.\.venv\Scripts\python.exe -m pytest -q
 ```

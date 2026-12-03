@@ -1,0 +1,28 @@
+{
+  "suite": "../../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34",
+  "runs": [
+    {
+      "arm": "ratio_0",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_0/jeske23/base/20261203T081400Z_499629eb",
+      "case_sha256": "33322e5cf9eb8d1a04490c950ac9dbafbf81b6d48933e5edaa7a709d4f5add3b"
+    },
+    {
+      "arm": "ratio_6",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_6/jeske23/base/20261203T081419Z_92feb7dd",
+      "case_sha256": "ebb56e24559b4676d7680617005f5a68d928adfa9826b7ab6254173a5799cbec"
+    },
+    {
+      "arm": "ratio_12",
+      "solver": "jeske23",
+      "path": "../../../runs/jeske23_release/jeske_sessile_calibration/20261203T081359Z_8869bc34/jeske_sessile_calibration/ratio_12/jeske23/base/20261203T081437Z_919aa580",
+      "case_sha256": "4a4a425e8e29e3f201c2ca066660eb43a5b32ff7e394ac996a952fd51a58436a"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}
