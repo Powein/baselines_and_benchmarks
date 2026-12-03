@@ -1,0 +1,13 @@
+{
+  "suite_id": "jeske_sessile_calibration",
+  "case_id": "jeske_sessile_calibration",
+  "resolution": "base",
+  "baseline_arm": "ratio_0",
+  "arms": ["ratio_0", "ratio_6", "ratio_12"],
+  "varied_fields": {
+    "ratio_6": ["external_baselines.splishsplash.jeske23.surfaceTensionBoundary"],
+    "ratio_12": ["external_baselines.splishsplash.jeske23.surfaceTensionBoundary"]
+  },
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["jeske23"]
+}

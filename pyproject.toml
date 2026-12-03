@@ -11,7 +11,7 @@ dependencies = ["numpy>=1.26", "scipy>=1.11", "trimesh>=4.5", "rtree>=1.2", "mat
 
 [project.optional-dependencies]
 assets = ["pymeshfix>=0.18.1", "tetgen>=0.8.1", "fast-simplification>=0.1.10", "pymeshlab>=2025.7"]
-test = ["pytest>=8"]
+test = ["pytest>=8", "tomli>=2; python_version < '3.11'"]
 
 [project.scripts]
 bench = "sphbench.cli:main"
@@ -24,6 +24,8 @@ where = ["src"]
 "share/sphbench/cases" = ["cases/*.json"]
 "share/sphbench/cases/g1_adhesion_cohesion" = ["cases/g1_adhesion_cohesion/*.py"]
 "share/sphbench/cases/g2_mesoscale_fluid" = ["cases/g2_mesoscale_fluid/*.py"]
+"share/sphbench/cases/g2_jeske23" = ["cases/g2_jeske23/*.py"]
+"share/sphbench/cases/external_refs/jeske23" = ["cases/external_refs/jeske23/*.json", "cases/external_refs/jeske23/*.md"]
 "share/sphbench/suites" = ["suites/*.json"]
 
 [tool.pytest.ini_options]

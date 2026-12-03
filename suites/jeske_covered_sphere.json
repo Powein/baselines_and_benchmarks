@@ -1,0 +1,25 @@
+{
+  "suite_id": "jeske_covered_sphere",
+  "case_id": "jeske_covered_sphere",
+  "resolution": "base",
+  "baseline_arm": "wet",
+  "arms": [
+    "wet",
+    "weak"
+  ],
+  "varied_fields": {
+    "weak": [
+      "physics.equilibrium_angles.1",
+      "external_baselines.splishsplash.jeske23.surfaceTensionBoundary",
+      "external_baselines.splishsplash.akinci13.surfaceTensionBoundary"
+    ]
+  },
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "jeske23",
+    "sphipc_cuda"
+  ]
+}

@@ -1,0 +1,114 @@
+from importlib.metadata import EntryPoint
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from sphbench import adapters as registry
+from sphbench.cases import catalog
+from sphbench.io import Paths, read_json, save_json, sha256
+from sphbench.ir import build, load_arrays, validate
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
+
+@pytest.fixture
+def plugins(monkeypatch):
+    # Exercise the optional distribution's actual entry point declarations, also on core-only installs.
+    package = Path(__file__).resolve().parents[1]/"plugins"/"splishsplash"
+    monkeypatch.syspath_prepend(str(package))
+    with (package/"pyproject.toml").open("rb") as f:
+        entries = tomllib.load(f)["project"]["entry-points"]["sphbench.adapters"]
+    monkeypatch.setattr(registry, "entry_points", lambda group: [EntryPoint(k, v, group) for k, v in entries.items()])
+    return registry.adapters(Paths())
+
+
+def test_optional_entry_points_and_missing_runtime(plugins, monkeypatch, tmp_path):
+    for name, method_id in (("jeske23", 4), ("akinci13", 2)):
+        adapter = plugins[name]
+        assert adapter.method_id == method_id and adapter.solver_id == name
+        assert adapter.capabilities()["emitter_outflow"] and not adapter.capabilities()["native_audit"]
+        monkeypatch.setattr(adapter, "python", tmp_path/"missing-python")
+        with pytest.raises(RuntimeError, match="SPHBENCH_SPLISHSPLASH_PYTHON"):
+            adapter.check_available()
+    assert "sphipc_cuda" in plugins
+
+
+def test_pinned_references_and_immutable_preparation(plugins, tmp_path):
+    paths = Paths()
+    assert not any("JWL" in name for name in catalog(paths))
+    assert {sha256(p) for p in (paths.root/"cases/external_refs/jeske23").glob("*.json")} == {
+        "ffc78de5e02d6287f52cd0752a40f8097a0022e50ca8bbc9772d5182cc348710",
+        "23f91d17b706bc4600fba8e47ef51aa7121f62ecd025103e804536389a0bec72",
+        "927a5b7f8e90b145c9974576a449bd0517bf670c73c7209f402c641f50b518c7"}
+    bundle = build(paths, "jeske_covered_sphere", "weak", "base", tmp_path/"case")
+    before = validate(bundle)
+    for name in ("jeske23", "akinci13"):
+        work = tmp_path/name
+        adapter = plugins[name]
+        adapter.prepare_input(bundle, work)
+        scene = read_json(work/"scene.json")
+        material = scene["Materials"][0]
+        assert material["surfaceTensionMethod"] == adapter.method_id
+        assert material[adapter.method_name]["surfaceTensionBoundary"] == 0
+        assert len(scene["Emitters"]) == 1
+        assert {b["geometryFile"] for b in scene["RigidBodies"]} == {"port1.obj", "sphere.obj"}
+        assert all((work/b["geometryFile"]).is_file() for b in scene["RigidBodies"])
+    assert validate(bundle) == before
+
+
+@pytest.mark.parametrize("broken", [None, "clock", "duplicate", "missing", "source"])
+def test_native_particle_sort_recycle_clock_and_activity(plugins, tmp_path, broken):
+    from sphbench_splash.frames import standard_frames
+
+    w = tmp_path
+    (w/"frames").mkdir()
+    np.save(w/"initial_slots.npy", np.array([], dtype=int))
+    save_json(w/"driver.json", dict(length_m=.04, time_s=.2, outer_dt_s=.01, outer_steps=3,
+                                    ir_pools=[[0, 2], [2, 2]]))
+    case = dict(counts={"liquid_slots": 4}, outflows=[dict(min=[-1]*3, max=[1]*3)])
+    arrays = dict(x_initial=np.zeros((5, 3)))
+    arrays["x_initial"][4] = [.1, .2, .3]
+    rows = [([], [], [], []), ([0, 1], [0, 1], [0, 0], [1, 2]),
+            ([1, 0], [1, 0], [0, 0], [3, 99]), ([0, 1], [2, 1], [1, 0], [4, 5])]
+    for i, (ids, serials, sources, pos) in enumerate(rows):
+        if i == 3 and broken == "missing":
+            break
+        if i == 3 and broken == "duplicate":
+            ids[1] = ids[0]
+        if i == 3 and broken == "source":
+            sources[1] = 1
+        x = np.zeros((len(ids), 3), dtype=np.float32)
+        x[:, 0] = pos
+        moment = np.float32(.05*i + (.01 if i == 3 and broken == "clock" else 0.))
+        np.savez(w/"frames"/f"frame_{i:06d}.npz", native_time=moment, native_id=np.array(ids, int),
+                 serial=np.array(serials, int), source=np.array(sources, int), x=x, v=x.copy(),
+                 rho=np.full(len(ids), 998.), density_valid=np.full(len(ids), i != 3, dtype=bool))
+    if broken:
+        with pytest.raises(ValueError):
+            list(standard_frames(case, arrays, w))
+        return
+    _, first, second, last = standard_frames(case, arrays, w)
+    np.testing.assert_array_equal(first.active_fluid, [1, 1, 0, 0])
+    np.testing.assert_array_equal(second.active_fluid, [0, 1, 0, 0])
+    np.testing.assert_array_equal(last.active_fluid, [0, 1, 1, 0])
+    np.testing.assert_array_equal(last.born_fluid, [0, 0, 1, 0])
+    np.testing.assert_allclose(last.x[[1, 2], 0], [.2, .16])
+    np.testing.assert_allclose(last.v[[1, 2], 0], [1., .8])
+    np.testing.assert_allclose(last.x[4], [.1, .2, .3])
+    assert last.t_s == .03 and np.isnan(last.rho).all()
+
+
+def test_paper_bell_has_two_opposed_jets_and_chain_a_right_angle(tmp_path):
+    for name, angle in (("jeske_water_bell", 180.), ("jeske_fluid_chain", 90.)):
+        bundle = build(Paths(), name, "reference", "base", tmp_path/name)
+        case = validate(bundle)
+        a, b = case["emitters"]
+        assert np.dot(a["normal"], b["normal"]) == pytest.approx(np.cos(np.deg2rad(angle)), abs=1e-7)
+        assert [g["name"] for g in case["groups"] if g["kind"] == "wall"] == ["port1", "port2"]
+        arrays = load_arrays(bundle, case)
+        assert not arrays["active_initial"].any()

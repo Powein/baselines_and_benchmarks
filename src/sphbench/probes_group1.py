@@ -6,6 +6,7 @@ from scipy.spatial import ConvexHull, QhullError
 
 from .probes import components
 from .drop_physics import central_stress, sessile_equilibrium
+from .io import read_json
 
 
 def sessile(p, f, opt):
@@ -13,15 +14,16 @@ def sessile(p, f, opt):
     y = x[:, 1] - opt["floor_y_m"]
     h = y.max() + p.dx/2
     center = np.average(x, axis=0, weights=mass)
-    contact = x[y <= .95*p.dx]
+    contact = x[y <= opt.get("contact_height_dx", .95)*p.dx]
     radius = np.linalg.norm((contact-center)[:, [0,2]], axis=1).max()+p.dx/2 if len(contact) else None
     theta = np.degrees(2*np.arctan2(h, radius)) if radius else None
     phy = p.case["physics"]
-    target = phy["equilibrium_angles"][0]
     if "equilibrium" not in p.state:
-        p.state["equilibrium"] = sessile_equilibrium(mass.sum()/phy["rho0"], phy["rho0"], phy["gravity"],
-                                                      phy["surface_tension"], target)
-    expected_h, expected_r, expected_angle = p.state["equilibrium"]
+        target = phy["equilibrium_angles"][0] if read_json(p.run/"capabilities.json").get("prescribed_contact_angle", True) else None
+        values = sessile_equilibrium(mass.sum()/phy["rho0"], phy["rho0"], phy["gravity"],
+                                     phy["surface_tension"], target) if target is not None else (None, None, None)
+        p.state["equilibrium"] = (target, *values)
+    target, expected_h, expected_r, expected_angle = p.state["equilibrium"]
     p.peak("max_spread_radius_m", radius)
     return dict(drop_height_m=h, spread_radius_m=radius, apparent_angle_deg=theta, centroid_y_m=center[1],
                 y_min_over_dx=y.min()/p.dx, young_angle_deg=target, ba_height_m=expected_h,

@@ -1,0 +1,18 @@
+{
+  "suite_id": "jeske_water_bell",
+  "case_id": "jeske_water_bell",
+  "resolution": "base",
+  "baseline_arm": "reference",
+  "arms": [
+    "reference"
+  ],
+  "varied_fields": {},
+  "expected_invariants": [
+    "solids_sha256",
+    "initial_liquid_sha256"
+  ],
+  "solvers": [
+    "jeske23",
+    "sphipc_cuda"
+  ]
+}

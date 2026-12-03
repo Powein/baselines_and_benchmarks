@@ -1,0 +1,1 @@
+"""Optional SPlisHSPlasH benchmark adapters."""

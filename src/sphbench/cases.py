@@ -14,7 +14,8 @@ from .io import identifier, read_json
 def catalog(paths):
     entries = {}
     for p in sorted((paths.root / "cases").rglob("*")):
-        if p.suffix not in (".json", ".py") or p.name.startswith("_"):
+        if (p.suffix not in (".json", ".py") or p.name.startswith("_")
+                or p.relative_to(paths.root / "cases").parts[0] == "external_refs"):
             continue
         if identifier(p.stem) in entries:
             raise ValueError(f"Duplicate case ID {p.stem}")
@@ -180,6 +181,8 @@ def construct(paths, source, arm, resolution):
             e.update(slot_first=g["start"], slot_count=g["count"])
     meta = {key: spec[key] for key in ("case_id", "description", "physics", "stages", "preflight", "emitters",
                                       "outflows", "probes", "visualization")}
+    if "external_baselines" in spec:
+        meta["external_baselines"] = spec["external_baselines"]
     meta.update(ir_version="2.0", units="SI", arm_id=identifier(arm), resolution=identifier(resolution), groups=groups,
                 counts=dict(nodes=start, liquid_slots=nf, initial_active_liquid=int(arrays.get("active_initial", np.ones(nf)).sum()),
                             collision_tetrahedra=len(arrays["tets"]), fem_tetrahedra=len(arrays.get("tet10", arrays["tets"])),

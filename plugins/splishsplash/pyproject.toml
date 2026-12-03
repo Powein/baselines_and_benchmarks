@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphbench-splishsplash"
+version = "0.1.0"
+description = "Subprocess adapters for SPlisHSPlasH and sphbench"
+requires-python = ">=3.10"
+dependencies = ["sphandipc-bench>=0.1"]
+
+[project.entry-points."sphbench.adapters"]
+jeske23 = "sphbench_splash.adapter:Jeske"
+akinci13 = "sphbench_splash.adapter:Akinci"

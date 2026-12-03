@@ -86,6 +86,89 @@ def _angular_coverage(u, v, bins=24):
     return len(np.unique(sector))/bins
 
 
+def sphere_tail(p, f, opt):
+    points, _ = p.fluid(f)
+    radius = opt["radius_m"]
+    central = np.hypot(points[:, 0], points[:, 2]) <= .45*radius
+    # Require centreline liquid in every axial band from the pole to 0.6 R below it.
+    depth = -points[central, 1] - radius
+    bands = max(2, int(np.ceil(.6*radius/(2*p.dx))))
+    counts, _ = np.histogram(depth, bins=bands, range=(0., .6*radius))
+    radii = np.linalg.norm(points, axis=1)
+    near = (np.abs(radii-radius) <= 2*p.dx) & (radii > 0)
+    skin = points[near]
+    polar = np.degrees(np.arccos(np.clip(skin[:, 1]/radii[near], -1, 1)))
+    fractions = []
+    for angle in (15, 45, 75, 105, 135):
+        ring = skin[(polar >= angle) & (polar < angle+30)]
+        fractions.append(_angular_coverage(ring[:, 0], ring[:, 2], bins=16))
+    return dict(central_tail_band_fraction=float(np.mean(counts >= 2)),
+                min_shell_azimuth_fraction=min(fractions), lower_shell_azimuth_fraction=fractions[-1])
+
+
+def chain_sections(p, f, opt):
+    points, _ = p.fluid(f)
+    depth = opt["collision_y_m"] - points[:, 1]
+    row = dict(first_z_leaf=0, orthogonal_x_leaf=0, orthogonal_depth_m=None)
+    if not np.any(depth > 0):
+        return row
+    points, depth = points[depth > 0], depth[depth > 0]
+    _, labels = components(points, p.dx)
+    groups = p.tr.data["body_id"][:p.tr.nf][f.active_fluid]
+    groups = groups[f.x[:p.tr.nf, 1][f.active_fluid] < opt["collision_y_m"]]
+    mixed = np.intersect1d(labels[groups == 0], labels[groups == 1])
+    if not len(mixed):
+        return row
+    keep = labels == mixed[np.argmax(np.bincount(labels)[mixed])]
+    points, depth = points[keep], depth[keep]
+    bands = np.floor(depth/(3*p.dx)).astype(int)
+    last = 0
+    for band in range(1 + bands.max()):
+        section = points[bands == band]
+        axis = 0
+        if len(section) >= 12:
+            wx, wz = np.ptp(np.percentile(section[:, [0, 2]], [10, 90], axis=0), axis=0) + p.dx
+            axis = 1 if wz >= 1.5*wx else (-1 if wx >= 1.5*wz else 0)
+        if axis == last == 1:
+            row["first_z_leaf"] = 1
+        if row["first_z_leaf"] and axis == last == -1:
+            row.update(orthogonal_x_leaf=1, orthogonal_depth_m=band*3*p.dx)
+            break
+        last = axis
+    return row
+
+
+def opposed_bell(p, f, opt):
+    points, _ = p.fluid(f)
+    r = np.hypot(points[:, 0], points[:, 2])
+    a = opt["jet_radius_m"]
+    depth = opt["impact_y_m"] - points[:, 1]
+    row = dict(annulus_radius_m=None, lower_annulus_radius_m=None, annulus_return_fraction=None,
+               lower_annulus_depth_m=None)
+    if not len(r):
+        return row
+    _, labels = components(points, p.dx)
+    impact = (r < 1.2*a) & (np.abs(depth) < a)
+    if not impact.any():
+        return row
+    connected = labels == np.bincount(labels[impact]).argmax()
+    # Keep the free annulus outside both supply jets; reject jets and isolated spray.
+    bins = np.floor(depth / p.dx).astype(int)
+    rings = []
+    for band in np.unique(bins[connected]):
+        keep = connected & (bins == band) & (r > 1.2*a)
+        if _angular_coverage(points[keep, 0], points[keep, 2]) >= .75:
+            rings.append((band, float(np.median(r[keep]))))
+    if rings:
+        widest, radius = max(rings, key=lambda ring: ring[1])
+        row["annulus_radius_m"] = radius
+        lower, lower_radius = rings[-1]
+        if lower > max(widest, 0):
+            row.update(lower_annulus_radius_m=lower_radius, annulus_return_fraction=1-lower_radius/radius,
+                       lower_annulus_depth_m=(lower+.5)*p.dx)
+    return row
+
+
 def sheet(p, f, opt):
     points, _ = p.fluid(f)
     downstream = points[:,1] < opt["collision_y_m"]-.5*p.dx

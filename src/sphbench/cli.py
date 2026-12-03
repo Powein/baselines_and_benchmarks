@@ -138,7 +138,7 @@ def dispatch(args, paths):
         adapter = adapters(paths)[read_json(run / "run_meta.json")["solver"]]
         report = adapter.run_audit(run / "case_bundle", run / "native_raw", run)
         save_json(run / "audit.json", report)
-        if not report["passed"]:
+        if report["passed"] is False:
             raise ValueError(f"Failed independent audit: {run / 'audit.json'}")
         return report
     if args.command == "measure":

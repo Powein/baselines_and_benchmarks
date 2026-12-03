@@ -68,7 +68,9 @@ PROBE_CURVES = dict(
     crown=[("crown_height_m","Crown height (m)"), ("crown_radius_m","Crown radius (m)"), ("liquid_kinetic_energy_J","Liquid KE (J)")],
     sphere=[("equator_wet_fraction","Equatorial wet fraction"), ("lower_wet_fraction","Lower wet fraction"), ("separation_angle_deg","Wet extent (deg)")],
     sheet=[("sheet_width_m","Merged width (m)"), ("sheet_rms_thickness_m","Normal RMS (m)"), ("merged_downstream_fraction","Mixed fraction downstream")],
-    bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")])
+    bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")],
+    opposed_bell=[("annulus_radius_m","Widest ring (m)"), ("lower_annulus_radius_m","Lower ring (m)"),
+                  ("annulus_return_fraction","Radial contraction")])
 
 EQUILIBRIUM_CURVES = {
     "apparent_angle_deg": ("ba_apparent_angle_deg", "Bashforth–Adams"),
@@ -82,6 +84,7 @@ class Panels:
         self.tr = Trajectory(run / "standard_trajectory")
         info, data = self.tr.info, self.tr.data
         meta = read_json(run / "run_meta.json")
+        self.solver = meta["solver"]
         solver = meta["solver"].removeprefix("sphipc_").upper()
         self.label = f"{info['arm_id'].replace('_',' ').capitalize()}  ·  {solver}"
         self.case = f"{info['case_id'].replace('_',' ').capitalize()}  ·  {info['resolution']}"
@@ -375,7 +378,8 @@ def render(runs, output, comparison=False):
         raise RuntimeError(f"FFmpeg did not produce {video}")
     curves(runs, output / ("comparison_curves.png" if comparison else "curves.png"))
     playback = dict(video=video.name, fps=fps, time_s=times.tolist(), bounds_m=bounds.tolist(),
-                    keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], view=v, color=p.mode(v)) for p,v in tracks])
+                    keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], solver=p.solver, view=v,
+                                                           color=p.mode(v)) for p,v in tracks])
     if first.partial_target_s is not None:
         playback.update(status="partial", target_time_s=first.partial_target_s)
     save_json(output/"playback.json", playback)

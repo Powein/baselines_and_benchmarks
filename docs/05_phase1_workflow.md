@@ -12,6 +12,7 @@
 | `SPHBENCH_SOLVER_ROOT` | `<root>/../sphandipc` |
 | `SPHBENCH_SPHIPC_CPU` | 主仓 `build/sphipc_benchmark_cpu[.exe]` |
 | `SPHBENCH_SPHIPC_CUDA` | 主仓 `build/sphipc_next[.exe]`，显式传 `--backend cuda` |
+| `SPHBENCH_SPLISHSPLASH_PYTHON` | 选装基线插件使用的解释器，默认当前 Python。可指向仓外独立环境。[安装、实跑和参数映射](12_jeske23_baseline_setup.md) |
 
 也可在项目根创建本机的 `local_paths.json`。键名取上述变量去掉 `SPHBENCH_` 后的小写形式。环境变量优先，配置里的相对路径以项目根为基准。示例适用于使用大盘挂载点的 Linux 主机。
 

@@ -1,1 +1,2 @@
 * text=auto eol=lf
+cases/external_refs/jeske23/*.json -text -whitespace
