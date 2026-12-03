@@ -1,4 +1,5 @@
 """Run with the external interpreter. Only NumPy and the pinned wheel are imported."""
+import csv
 import json
 from importlib.metadata import version
 from pathlib import Path
@@ -85,6 +86,12 @@ def simulate():
     h = job["outer_dt_s"]/job["time_s"]/substeps
     folder = Path("frames")
     folder.mkdir()
+    # Read the wheel's completed-iteration counters after every native substep.
+    pressure = sim.getTimeStep()
+    counters = [(obj, i) for obj, names in ((pressure, ("iterations", "iterationsV")),
+                                            (force, ("surfaceTensionIterations",)))
+                for name in names for i in range(obj.numParameters()) if obj.getName(i) == name]
+    iteration_rows = []
 
     def record(outer):
         n = fluid.numActiveParticles()
@@ -102,6 +109,7 @@ def simulate():
         nonlocal step, following
         step += 1
         now = tm.getTime()
+        iteration_rows.append([step, now*job["time_s"], *(obj.getValueUInt(i) for obj, i in counters)])
         if abs(now - step*h) > 4*np.finfo(dtype).eps*max(abs(now), h):
             raise ValueError(f"Unexpected native time at step {step}: {now}")
         n = fluid.numActiveParticles()
@@ -137,6 +145,10 @@ def simulate():
     base.runSimulation()  # performs deferred boundary- and neighborhood-search initialization
     if step != steps*substeps:
         raise ValueError(f"Incomplete external clock: {step} / {steps*substeps}")
+    with Path("iterations.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["native_step", "time_s", *(obj.getName(i) for obj, i in counters)])
+        writer.writerows(iteration_rows)
     save("native_counts.json", dict(native_steps=step, observed_births=following-len(initial),
          allocated_by_emitters=fluid.getEmitterSystem().numEmittedParticles(),
          reuse_candidates_consumed=fluid.getEmitterSystem().numReusedParticles()))

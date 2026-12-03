@@ -8,6 +8,19 @@ def build_case(resolution):
     arms = {"wet": {}, "weak": {"physics.equilibrium_angles.1": 130.,
                                 "external_baselines.splishsplash.jeske23.surfaceTensionBoundary": 0.,
                                 "external_baselines.splishsplash.akinci13.surfaceTensionBoundary": 0.}}
+    model = "external_baselines.splishsplash.jeske23."
+    for boundary in (1500, 750):
+        for viscosity in (.20, .05, .01, .001, 0.):
+            # Keep the original FP32 reference coefficients where applicable.
+            arm = f"b{boundary}_v{round(viscosity*1000):03d}"
+            arms[arm] = {}
+            if boundary == 750:
+                arms[arm][model + "surfaceTensionBoundary"] = 750.
+            if viscosity != .20:
+                arms[arm][model + "surfaceTensionViscosity"] = viscosity
+    for arm, nu, friction in (("wet_nu080", 8e-5, 0.), ("wet_nu200", 2e-4, 0.),
+                              ("wet_nu500_f20", 5e-4, .2)):
+        arms[arm] = {"physics.equilibrium_angles.1": 10., "physics.nu": nu, "physics.friction": friction}
     probes = {"sphere": {"body": "sphere", "center_m": [0, 0, 0], "radius_m": radius},
               "sphere_tail": {"radius_m": radius}}
     s = paper_scene(__file__, "CoveredSphere", resolution, length, [7, 15, 19], [.002, .0015, .001],

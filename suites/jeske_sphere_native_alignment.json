@@ -1,0 +1,10 @@
+{
+  "suite_id": "jeske_sphere_native_alignment",
+  "case_id": "jeske_covered_sphere",
+  "resolution": "base",
+  "baseline_arm": "wet",
+  "arms": ["wet", "wet_nu080", "wet_nu200", "wet_nu500_f20"],
+  "varied_fields": ["physics.equilibrium_angles.1", "physics.nu", "physics.friction"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

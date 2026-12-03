@@ -135,6 +135,32 @@ def test_paper_bell_has_two_opposed_jets_and_chain_a_right_angle(tmp_path):
         assert not arrays["active_initial"].any()
 
 
+@pytest.mark.parametrize("resolution", ["base", "standard"])
+@pytest.mark.parametrize(("arm", "match_flux"), [("balanced", False), ("momentum_g18_nu050", True)])
+def test_bell_head_balance_and_emitter_capacity(plugins, tmp_path, arm, match_flux, resolution):
+    bundle = build(Paths(), "jeske_water_bell", arm, resolution, tmp_path/"case")
+    case = validate(bundle)
+    top, bottom = case["emitters"]
+    u, v = -top["velocity"][1], bottom["velocity"][1]
+    head = abs(case["physics"]["gravity"])*(top["origin"][1]-bottom["origin"][1])
+    mids = np.sqrt([u*u+head, v*v-head])
+    if match_flux:
+        mids *= [u, v]
+    assert mids[0] == pytest.approx(mids[1])
+    assert u+v == pytest.approx(1.5)
+    for emitter, speed in zip((top, bottom), (u, v)):
+        dx = emitter["spacing"]
+        radius = emitter["p1"]
+        grid = np.arange(-int(radius/dx), int(radius/dx)+1)*dx
+        layer = np.sum(np.hypot(grid[:, None], grid) <= radius)
+        assert emitter["slot_count"] >= layer*np.ceil(emitter["t_end"]*speed/dx)
+    target = tmp_path/"splash"
+    plugins["jeske23"].prepare_input(bundle, target)
+    scene = read_json(target/"scene.json")
+    scale = case["external_baselines"]["splishsplash"]
+    np.testing.assert_allclose([e["velocity"]*scale["length_m"]/scale["time_s"] for e in scene["Emitters"]], [u, v])
+
+
 def test_disk_lattice_preserves_in_plane_rotation(plugins):
     from scipy.spatial.transform import Rotation
     from sphbench_splash.adapter import disk_emitter

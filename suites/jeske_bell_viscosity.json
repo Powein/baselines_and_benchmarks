@@ -1,0 +1,10 @@
+{
+  "suite_id": "jeske_bell_viscosity",
+  "case_id": "jeske_water_bell",
+  "resolution": "base",
+  "baseline_arm": "reference",
+  "arms": ["reference", "v005", "v000"],
+  "varied_fields": ["external_baselines.splishsplash.jeske23.surfaceTensionViscosity"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["jeske23"]
+}

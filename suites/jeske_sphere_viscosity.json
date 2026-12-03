@@ -1,0 +1,12 @@
+{
+  "suite_id": "jeske_sphere_viscosity",
+  "case_id": "jeske_covered_sphere",
+  "resolution": "base",
+  "baseline_arm": "b1500_v200",
+  "arms": ["b1500_v200", "b1500_v050", "b1500_v010", "b1500_v001", "b1500_v000",
+           "b750_v200", "b750_v050", "b750_v010", "b750_v001", "b750_v000"],
+  "varied_fields": ["external_baselines.splishsplash.jeske23.surfaceTensionBoundary",
+                    "external_baselines.splishsplash.jeske23.surfaceTensionViscosity"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["jeske23"]
+}
