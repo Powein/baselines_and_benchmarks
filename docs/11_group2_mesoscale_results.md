@@ -9,7 +9,7 @@
 | 液冠 | 开杯半径 10.5 mm，深 1.8 mm，滴径 4.8 mm，初始底部距池面 0.85 mm，3.2 m/s | 682.7 | 0.001701 | 15,360 | 池深 4.29Δx（实际四层），滴径 11.43Δx，h/D = 0.375 |
 | 绕球 | 三级细分固定球，半径 5 mm，射流半径 2.2 mm，1 m/s，发射面距球顶 5 mm | 61.1 | 0.001777 | 4,400 | 赤道连续膜厚 0.484 mm，1.21Δx |
 | 双射流 | 两管半径 1.5 mm，各轴到交汇点 6 mm，夹角 56°，1.125 m/s | 52.7 | 0.002152 | 3,375 | 单管直径 8.33Δx，两股水分别保留来源标签 |
-| 水钟 | 射流半径 2 mm，1 m/s，靶帽半径 3.5 mm、下倾 58°，杆半径 1 mm；发射面距锥顶 5 mm | 55.6 | 0.001863 | 4,000 | 标准水最大钟径处厚度估计 0.394 mm（1.17Δx），高张力 0.497 mm（1.48Δx） |
+| 水钟 | 射流半径 2 mm，1 m/s，靶帽半径 3.5 mm、下倾 58°，杆半径 1 mm，发射面距锥顶 5 mm | 55.6 | 0.001863 | 4,000 | 标准水最大钟径处厚度估计 0.394 mm（1.17Δx），高张力 0.497 mm（1.48Δx） |
 
 | 算例 | 三档 Δx（mm），base / standard / fine | 三档外层 Δt（ms） | 三档外层步数 | 完整物理窗（ms） |
 |---|---|---|---|---:|
@@ -20,18 +20,41 @@
 
 绕球和双射流每个外层步跨一个发射层周期 Δx/U。水钟各臂共用按最快速度 1.25 m/s 选取的时钟，常速臂每四个发射层跨五步。流出盒在轮缘平面以下留 24 mm，两条水平轴各覆盖 ±16 mm，上界位于轮缘以上 15 mm。12 个“套件 × 档位”共 51 份输入通过受控字段核对及原生初态体检。[逐臂核验表](group2_mesoscale/verification.csv)
 
-**液冠。** Cossali 数 K = We_D Oh_D⁻⁰·⁴，标准水为 8,748。低张力 0.024 N/m 时，We_D = 2,048、Oh_D = 0.002946、K = 21,068。高黏度 4×10⁻⁵ m²/s 时，We_D = 682.7、Oh_D = 0.06804、K = 2,000。这里用 K 选择冲击强度，冠高和卫星滴另外从轨迹测量。对所有 γ = 0 的消融臂，We、Oh 及 K 没有有限读数。[Cossali、Coghe 与 Marengo 的湿壁撞滴实验](https://doi.org/10.1007/s003480050073)
+**液冠。** Cossali 数 $K=\mathrm{We}_D\,\mathrm{Oh}_D^{-0.4}$，标准水为 8,748。低张力 0.024 N/m 时，We_D = 2,048、Oh_D = 0.002946、K = 21,068。高黏度 4×10⁻⁵ m²/s 时，We_D = 682.7、Oh_D = 0.06804、K = 2,000。这里用 K 选择冲击强度，冠高和卫星滴另外从轨迹测量。对所有 γ = 0 的消融臂，We、Oh 及 K 没有有限读数。[Cossali、Coghe 与 Marengo 的湿壁撞滴实验](https://doi.org/10.1007/s003480050073)
 
 **绕球与双射流。** 在赤道处按流量 πa²U = 2πRh_eq U 估算膜厚，假定液膜已全周覆盖且流速等于 U。三档 h_eq/Δx 分别为 1.21、1.73、2.42。双射流的 56° 是两轴全夹角，高张力臂 γ = 0.144 N/m 对应 We_D = 26.4、Oh_D = 0.001521，黏性臂 ν = 4×10⁻⁵ m²/s 对应 We_D = 52.7、Oh_D = 0.08607。Bush–Hasha 实验中的闭合液叶有成对回拢的粗液缘，判断模拟形态还需看正视和侧视影像。[Bush 与 Hasha 的碰撞层流射流实验](https://doi.org/10.1017/S002211200400967X)
 
 **水钟。** 取 Taylor–Clanet 的等压、忽略重力衰速的悬链线近似，设离靶速度等于 U、出口与靶面相切。特征长度 L = D We_D/16，发射角相对竖直方向为 32°，计入有限靶沿半径 rᵢ 后 R_max = L − (L − rᵢ) cos 32°。连续流量给出 h(R_max) = a²/(2R_max)。标准水与高张力臂的 R_max 估计分别为 5.079、4.023 mm，standard 档对应 1.64、2.07 层。低张力 0.036 N/m 臂为 We_D = 111.1、Oh_D = 0.002635、h ≈ 0.278 mm（base 0.83 层），提速臂为 We_D = 86.8、Oh_D = 0.001863、h ≈ 0.319 mm（0.95 层）。标准水的 gL/U² ≈ 0.136，离靶速度、重力和实际发射角都可能改变膜厚。这些数值用于布置空间分辨率。[Clanet 的水钟平衡与成形实验，式 4.41–4.42](https://doi.org/10.1017/S0022112000002895)
 
+## 读数口径
+
+每个接受端点都计算探针。液冠以粒距 1.65 倍连边，找到含初始池水最多的分量，再取其中初始标签为池水、半径至少为滴半径、高出静水面半粒距的粒子。冠高和冠半径取这些粒子中心的极值并加半粒距。卫星分量要求含有满足同一径向和高度条件的脱离池水。杯外比例按全部液体的中心半径计算。[标准水三视角六时刻图板](group2_mesoscale/g2_droplet_crown_splash/standard_water_views.png)
+
+绕球按三角形面积加权，在每个面上采三个点，以 0.95Δx 邻近液体判湿。上部、赤道、下部分别覆盖极角 0–60°、60–120°、120–180°。湿润延伸角从顶点每 10° 检查一带，连续各带至少 5% 沾湿。双射流选交汇点以下、同时含两个喷口粒子的最大连通分量，宽度沿 Z 轴测，法向 RMS 沿 X 轴测。分块极差加 Δx 定义的最小离散厚度下限为一粒距。
+
+水钟从锥帽表面相接的自由液体中选最大连通分量。每个 Δx 深的水平带划为 24 个方位扇区，至少 18 个扇区有粒子才登记环半径（径向中位数）。收缩比为 1 − 最深合格环半径 / 最宽合格环半径。另记最宽环带的体积等效厚度，即该带 Σ(m/ρ₀) / (2πrΔx)。有孔液膜或积液会影响这项平均值。是否形成持续闭钟还要结合轴切片、最低环位置和尾窗读数。
+
+运行使用 Windows 上的 RTX 4090、驱动 610.88、Release FP64 原生程序 `sphipc_next.exe --backend cuda`，求解器提交 `f0f0111`，可执行文件 SHA-256 为 `d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e`。墙钟由原生进程启动至退出计量，包含拒步重算。显存为原生跟踪分配峰值，Newton 统计取接受段。独立几何审计顺序为流固穿透 / 固固相交 / 四面体反转，本组固定壁面没有四面体。动态账本从出生与流出事件、初态及末态掩码独立复算质量。另逐端点检查沿喷管轴超出实体后盖投影的活跃粒子，并从流出事件坐标统计越过盒子上表面的粒子。
+
 ## 复现
 
-从基准仓根目录运行，`bench` 来自项目虚拟环境。完整套件自动审计、测量和生成并排影片。已有轨迹可以从独立核验的同档套件重新绘制，`--runs` 接受同窗完整臂的运行目录，包含基准臂。
+从基准仓根目录运行，`bench` 来自项目虚拟环境。完整套件自动审计、测量和生成并排影片。
 
 ```powershell
-bench suite verify g2_water_bell --resolution standard
-bench suite run g2_water_bell --resolution base --solvers sphipc_cuda --timeout-s 1200
-bench compare <verified-suite-directory> --runs <standard-water-run> <high-tension-run> --out <gallery>
+foreach ($suite in Get-ChildItem suites/g2_*.json) {
+    foreach ($tier in 'base', 'standard', 'fine') {
+        bench suite verify $suite.FullName --resolution $tier
+    }
+    bench suite run $suite.FullName --resolution base --solvers sphipc_cuda --timeout-s 1200
+}
+```
+
+在保有原始轨迹的本机，可按归档清单重绘同一组完整臂。例如水钟使用下列命令。
+
+```powershell
+$gallery = (Resolve-Path docs/group2_mesoscale/g2_water_bell).Path
+$index = Get-Content (Join-Path $gallery comparison_manifest.json) -Raw | ConvertFrom-Json
+$suite = Join-Path $gallery $index.suite
+$runs = @($index.runs | ForEach-Object { Join-Path $gallery $_.path })
+bench compare $suite --runs @runs --out $gallery
 ```
