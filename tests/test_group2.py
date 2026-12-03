@@ -35,6 +35,7 @@ def test_emitter_clocks_and_impact_clearances(level):
             assert target["subdivisions"] >= 3 and emitter["p1"]**2/(2*target["radius"]*dx) > 1.2
         else:
             angle = math.radians(target["cap_angle_deg"])
+            assert 2*dt*abs(emitter["velocity"][1]) == pytest.approx(dx)
             assert emitter["origin"][1]-target["radius"]*math.tan(angle) >= .0049
             assert spec["outflows"][0]["max"][1] > max(w["center"][1] for w in spec["solids"])
             # Finite-rim catenary with exit speed equal to inlet speed and tangent ejection.

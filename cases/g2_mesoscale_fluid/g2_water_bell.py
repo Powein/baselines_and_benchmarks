@@ -7,7 +7,7 @@ def build_case(resolution):
     radius, angle, stem, height, lip = .0035, 58., .001, .004, .0004
     apex = radius * math.tan(math.radians(angle))
     s = scene("g2_water_bell", "Round jet impinging on a downward-sloping conical cap on a narrow stem", resolution,
-              [.000336,.00024,.000192], [.0002688,.000192,.0001536], .02688,
+              [.000336,.00024,.000192], [.000168,.00012,.000096], .02688,
               [[-.016,-.024,-.016],[.016,.015,.016]],
               {"standard_bell": {}, "low_gamma": {"physics.surface_tension": .036},
                "high_gamma_closed": {"physics.surface_tension": .144}, "no_surface_tension": {"physics.surface_tension": 0.},

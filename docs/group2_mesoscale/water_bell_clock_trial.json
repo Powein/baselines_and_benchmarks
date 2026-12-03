@@ -1,0 +1,51 @@
+{
+  "run": "runs/group2_mesoscale/single/g2_water_bell/high_gamma_closed/sphipc_cuda/base/20261203T045720Z_5514e287",
+  "case_sha256": "c1479b8599a4e8de94821d45d9b5bdda1927d0b5482fea1874e1076ddf6de3de",
+  "status": "partial",
+  "dt_ms": 0.2688,
+  "target_ms": 26.88,
+  "wall_s": 1200.313000000082,
+  "accepted_prefix_replay": {
+    "accepted_segments": 93,
+    "expected_segments": null,
+    "completed_frames": 89,
+    "expected_frames": 100,
+    "end_s": 0.02392319999999997,
+    "fluid_solid_hits": 0,
+    "solid_solid_hits": 0,
+    "tet_segment_failures": 0,
+    "min_endpoint_det_F": 1,
+    "min_segment_det_F": 1,
+    "spawned_particles": 7169,
+    "despawned_particles": 0,
+    "max_active_particles": 7169,
+    "spawn_clearance_failures": 0
+  },
+  "newton_p50": 43,
+  "newton_max": 77,
+  "rejected": 4,
+  "flushed_complete_timing_rows": 91,
+  "tracked_peak_mib_lower_bound": 1058.1084880828857,
+  "accepted_line_search_share": 0.540235828738934,
+  "accepted_prefix_event_budget": {
+    "spawned_kg": 0.00026822463897599994,
+    "despawned_kg": 0,
+    "active_kg": 0.0002682246389759999,
+    "error_kg": 5.421010862427522e-20,
+    "spawned_particles": 7071,
+    "active_particles": 7071
+  },
+  "last_accepted_measurements": {
+    "bell_radius_m": 0.005423010404865272,
+    "lower_ring_radius_m": 0.004360959504483557,
+    "lower_ring_y_m": -0.005202232165362552,
+    "closure_fraction": 0.056431559789856034,
+    "ring_azimuthal_fraction": 0.7916666666666666,
+    "ring_radial_rms_m": 0.00039509846796619073,
+    "connected_sheet_fraction": 1.0,
+    "widest_ring_radius_m": 0.004621773385629895,
+    "widest_ring_volume_thickness_m": 0.0013140344138843102,
+    "particles_behind_nozzle_cap": 0
+  },
+  "pending_boundary_spawns": 98
+}
