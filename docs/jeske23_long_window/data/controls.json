@@ -138,6 +138,328 @@
             "duration_s": 0.24
           }
         ]
+      },
+      "long_equal": {
+        "case_sha256": "222e6b97ac7f8f57e9e0eaa1a577b8b2bd309e2e3ac6bec61bed6b43fd204662",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "5e5a90f2e65d3b52aa1489059b876a0aa672de5b82d8d77a147068fda5441069"
+        },
+        "pools": [
+          10488,
+          10488
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.75,
+            0.0
+          ],
+          [
+            0.0,
+            0.75,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_fixed_gamma": {
+        "case_sha256": "68ff0b0b634c1eb5a9641f113a0bb7651770f1f031522b9b1fb09e6ad56bf6b4",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_t12000": {
+        "case_sha256": "63f7707ddf80e725bfa7ae62d873c75c6d66b4b91faa6afcbc4cce7bd6050940",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_t12000_equal": {
+        "case_sha256": "e442ffefbf71449e0b0fc1f060debb63075581cfdf03656ebfe7dde5c6f734cb",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "5e5a90f2e65d3b52aa1489059b876a0aa672de5b82d8d77a147068fda5441069"
+        },
+        "pools": [
+          10488,
+          10488
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.75,
+            0.0
+          ],
+          [
+            0.0,
+            0.75,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_t12000_v005": {
+        "case_sha256": "1881bbed364acfa81869dba099551a2a9b4ddc0ce97216b9954b573a3b87155c",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_t15000": {
+        "case_sha256": "c1a8365e2c0298fc5c92b0a3bfc5b2a66486bb524d411c0f75401e69450fe553",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
+      },
+      "long_t20000": {
+        "case_sha256": "a029784f108067aceca4e84cde99916de8a835dcf626a84a8d8e8cf245df9483",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+          "initial_liquid_sha256": "212804c933029e96613392c0403b65272c66488aa7c52aa840a0a51b73d8d4dc"
+        },
+        "pools": [
+          8625,
+          12282
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.6173346641421318,
+            0.0
+          ],
+          [
+            0.0,
+            0.8826653358578682,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.06,
+            -0.12,
+            -0.06
+          ],
+          "max": [
+            0.06,
+            0.019,
+            0.06
+          ],
+          "t_start": 0.0,
+          "t_end": 0.24
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.0012,
+            "duration_s": 0.24
+          }
+        ]
       }
     },
     "controls": {
@@ -152,6 +474,30 @@
           "physics.nu",
           "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
           "physics.surface_tension"
+        ],
+        "long_fixed_gamma": [
+          "physics.nu"
+        ],
+        "long_t12000": [
+          "physics.nu",
+          "physics.surface_tension",
+          "external_baselines.splishsplash.jeske23.surfaceTension"
+        ],
+        "long_t15000": [
+          "physics.nu",
+          "physics.surface_tension",
+          "external_baselines.splishsplash.jeske23.surfaceTension"
+        ],
+        "long_t20000": [
+          "physics.nu",
+          "physics.surface_tension",
+          "external_baselines.splishsplash.jeske23.surfaceTension"
+        ],
+        "long_t12000_v005": [
+          "physics.nu",
+          "physics.surface_tension",
+          "external_baselines.splishsplash.jeske23.surfaceTension",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity"
         ]
       },
       "differences": {
@@ -165,13 +511,104 @@
           "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
           "physics.nu",
           "physics.surface_tension"
+        ],
+        "long_fixed_gamma": [
+          "physics.nu"
+        ],
+        "long_t12000": [
+          "external_baselines.splishsplash.jeske23.surfaceTension",
+          "physics.nu",
+          "physics.surface_tension"
+        ],
+        "long_t15000": [
+          "external_baselines.splishsplash.jeske23.surfaceTension",
+          "physics.nu",
+          "physics.surface_tension"
+        ],
+        "long_t20000": [
+          "external_baselines.splishsplash.jeske23.surfaceTension",
+          "physics.nu",
+          "physics.surface_tension"
+        ],
+        "long_t12000_v005": [
+          "external_baselines.splishsplash.jeske23.surfaceTension",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.nu",
+          "physics.surface_tension"
         ]
       },
       "fingerprints": {
         "long_high": "9dfbfaa229ebab6d18775221a1c620398b7b0417c7677dfd2ce0ae72c0bcad99",
         "long_low": "faf0e5c88f8d1035f9e708a2d27b8d31aa7934db5604319cab6a5f43e5671e2e",
-        "long_v005": "b6a36d6173b64ea83a48602a282ae6846d69d45d98c70a152f19a7bcb1d49f6b"
+        "long_v005": "b6a36d6173b64ea83a48602a282ae6846d69d45d98c70a152f19a7bcb1d49f6b",
+        "long_fixed_gamma": "37764de6edc0df779907a94d9962bcdc33f36648a2bfbdf25af6e3f21c859a65",
+        "long_t12000": "77a95fbc22d3b734a43176c3fd420c1036de6999b9d9bce744a8a1bc1690025c",
+        "long_t15000": "5049f86c225cd554e7685a7e84f6f8193227f06011373bfdf406d6eda8b20f88",
+        "long_t20000": "3ebcf60af78ad531703f144fce6ab15de487d33c65c4f0b76b58e0f73ad9e1fe",
+        "long_t12000_v005": "3abc855a1742a157eb8b9a6bd36f38650ad1f88f376ec4526321b31c04fd8326"
       }
+    },
+    "matrix": {
+      "high": {
+        "sphipc_cuda": "long_high",
+        "jeske23": "long_t12000"
+      },
+      "low": {
+        "sphipc_cuda": "long_fixed_gamma",
+        "jeske23": "long_t12000_v005"
+      }
+    },
+    "equal_speed_controls": {
+      "baseline_arm": "long_equal",
+      "varied_fields": [
+        "external_baselines.splishsplash.jeske23.surfaceTension"
+      ],
+      "differences": {
+        "long_equal": [],
+        "long_t12000_equal": [
+          "external_baselines.splishsplash.jeske23.surfaceTension"
+        ]
+      },
+      "fingerprints": {
+        "long_equal": "b78452e1e620604bb3f45acf8dab402bc55d9fba6277c1cff449fbfdca3a2e21",
+        "long_t12000_equal": "7a6b5f97f8b0d1b385886eaa249f15d74283c34b402e1fadaabbcf4533c44a4b"
+      }
+    },
+    "inlet_controls": [
+      "long_equal",
+      "long_high",
+      "long_t12000_equal",
+      "long_t12000",
+      "long_t15000",
+      "long_t20000"
+    ],
+    "single_variable": {
+      "sphipc_cuda": "physics.nu",
+      "jeske23": "external_baselines.splishsplash.jeske23.surfaceTensionViscosity"
+    },
+    "wheel_bulk_viscosity_probe": {
+      "scene": "WaterBell",
+      "length_m": 0.0225,
+      "time_s": 0.15,
+      "mode": "initialization only, no trajectory",
+      "results": [
+        {
+          "requested_method": 0,
+          "method": 0,
+          "force": null,
+          "requested_native_nu": null,
+          "effective_native_nu": null,
+          "si_nu": null
+        },
+        {
+          "requested_method": 1,
+          "method": 1,
+          "force": "Standard viscosity",
+          "requested_native_nu": 0.0002962962962962963,
+          "effective_native_nu": 0.0002962962898891419,
+          "si_nu": 9.99999978375854e-07
+        }
+      ]
     }
   },
   "jeske_covered_sphere": {
@@ -295,6 +732,86 @@
             "duration_s": 0.9
           }
         ]
+      },
+      "long_v005": {
+        "case_sha256": "537db2b0a8379a0372ac27d0bf5db0ebbd47ae598a82853bae4c63bf130fa531",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+          "initial_liquid_sha256": "30ec90d3051a1bebe92606c5d1733d0d7f1e490bf8abc241e9bf53d8cfd81fc9"
+        },
+        "pools": [
+          3922
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.2,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.036,
+            -0.085,
+            -0.036
+          ],
+          "max": [
+            0.036,
+            0.047,
+            0.036
+          ],
+          "t_start": 0.0,
+          "t_end": 0.9
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.002,
+            "duration_s": 0.9
+          }
+        ]
+      },
+      "long_v010": {
+        "case_sha256": "ef95396c624fdc0e8bfdf48e36c5a9898dd20ac6749bc933cec91ad8994d318c",
+        "preflight": true,
+        "hashes": {
+          "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+          "initial_liquid_sha256": "30ec90d3051a1bebe92606c5d1733d0d7f1e490bf8abc241e9bf53d8cfd81fc9"
+        },
+        "pools": [
+          3922
+        ],
+        "speeds": [
+          [
+            0.0,
+            -0.2,
+            0.0
+          ]
+        ],
+        "bounds": {
+          "kind": "outside_aabb",
+          "min": [
+            -0.036,
+            -0.085,
+            -0.036
+          ],
+          "max": [
+            0.036,
+            0.047,
+            0.036
+          ],
+          "t_start": 0.0,
+          "t_end": 0.9
+        },
+        "stages": [
+          {
+            "name": "advance",
+            "dt_s": 0.002,
+            "duration_s": 0.9
+          }
+        ]
       }
     },
     "controls": {
@@ -310,6 +827,18 @@
           "physics.nu",
           "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
           "physics.equilibrium_angles.1"
+        ],
+        "long_v005": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary"
+        ],
+        "long_v010": [
+          "physics.nu",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary"
         ]
       },
       "differences": {
@@ -324,12 +853,36 @@
           "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
           "physics.equilibrium_angles.1",
           "physics.nu"
+        ],
+        "long_v005": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "physics.nu"
+        ],
+        "long_v010": [
+          "external_baselines.splishsplash.jeske23.surfaceTensionBoundary",
+          "external_baselines.splishsplash.jeske23.surfaceTensionViscosity",
+          "physics.equilibrium_angles.1",
+          "physics.nu"
         ]
       },
       "fingerprints": {
         "long_high": "aaf1cc9512131ac21c4554a7d51cafc0058d98566c0b2aa58791f3339c9a660f",
         "long_low": "08c9049644dbb21502b2cf98b3fe4a2c9298e9ed84f3cd2256e8193e4b10785d",
-        "long_zero_strong": "abb7480ab5b254545fe4eb64dda4dd81c5737b8226e99306b0d42ecfb1e279ad"
+        "long_zero_strong": "abb7480ab5b254545fe4eb64dda4dd81c5737b8226e99306b0d42ecfb1e279ad",
+        "long_v005": "8efc7170b182b4663d226da449b6d402419e313ff1216bae490f4127ac88d243",
+        "long_v010": "f43845beb3bc5420e68ca966b83748a1e3106e4e1e82264cb295d114043d4535"
+      }
+    },
+    "matrix": {
+      "high": {
+        "sphipc_cuda": "long_high",
+        "jeske23": "long_high"
+      },
+      "low": {
+        "sphipc_cuda": "long_low",
+        "jeske23": "long_v005"
       }
     }
   }

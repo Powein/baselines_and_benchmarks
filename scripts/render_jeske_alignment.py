@@ -7,10 +7,11 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
 import numpy as np
 
-from sphbench.io import csv_rows, fingerprint, read_json, save_json
-from sphbench.ir import validate
+from sphbench.io import csv_rows, fingerprint, read_json, save_json, sha256
+from sphbench.ir import validate, verify_controls
 from sphbench.trajectory import Trajectory
 from sphbench.visuals import Panels, curves, render
 from summarize_jeske23 import relative, verify_movie
@@ -67,10 +68,12 @@ def phase_plates(runs, out):
         plt.close(fig)
 
 
-def endpoint_views(runs, out):
+def endpoint_views(runs, out, filename="endpoint_views.png", *, show_wall=False):
     vmax = max(read_json(run/"summary.json")["max_speed_m_s"] for run in runs)
     panels = [Panels(run, vmax) for run in runs]
-    fig, axes = plt.subplots(2, len(runs), figsize=(3*len(runs), 6.2), squeeze=False, layout="constrained")
+    rows = 3 if show_wall else 2
+    fig, axes = plt.subplots(rows, len(runs), figsize=(3*len(runs), 3.1*rows), squeeze=False, layout="constrained")
+    wall_counts = []
     for col, panel in enumerate(panels):
         f = panel.tr.frame(-1)
         for row, view in enumerate(("slice_xy", "iso")):
@@ -79,9 +82,29 @@ def endpoint_views(runs, out):
             if col == 0:
                 ax.set_ylabel(f"{view} (mm)")
         axes[0, col].set_title(panel.label, fontsize=9)
+        if show_wall:
+            scene = read_json(runs[col]/"native_raw/scene.json")
+            tension = read_json(runs[col]/"native_raw/effective.json")["material"]["surfaceTension"]
+            upper, lower = (e["velocity"] for e in scene["Emitters"])
+            inlet = "equal speeds" if upper == lower else "balanced"
+            axes[0, col].set_title(f"Jeske23 {tension:.0f} · {inlet}", fontsize=9)
+            x = f.x[:panel.tr.nf][f.active_fluid]
+            azimuth = np.degrees(np.arctan2(x[:, 2], x[:, 0]))
+            # Occupancy of the whole circumference below the nozzle, independent of camera occlusion.
+            dy_mm = 2e3*panel.tr.info["dx_m"]
+            heights = np.arange(-120., -20.+dy_mm/2, dy_mm)
+            counts, angles, _ = np.histogram2d(azimuth, x[:, 1]*1000,
+                                                bins=(np.linspace(-180., 180., 49), heights))
+            wall_counts.append(dict(empty_cells=int(np.count_nonzero(counts == 0)), total_cells=counts.size))
+            ax = axes[2, col]
+            ax.pcolormesh(angles, heights, counts.T > 0, cmap=ListedColormap(["white", "#236685"]), vmin=0, vmax=1)
+            ax.set(xlabel="Azimuth (deg)", xticks=[-180, -90, 0, 90, 180], ylim=(heights[0], heights[-1]))
+            if col == 0:
+                ax.set_ylabel("Wall occupancy · Y (mm)")
     fig.suptitle(f"{panels[0].case} at {panels[0].tr.t[-1]*1000:.0f} ms")
-    fig.savefig(out/"endpoint_views.png", dpi=150)
+    fig.savefig(out/filename, dpi=150)
     plt.close(fig)
+    return wall_counts
 
 
 def curve_values(samples, key, scale):
@@ -90,6 +113,17 @@ def curve_values(samples, key, scale):
     else:
         values = [float(r[key]) if r[key] else np.nan for r in samples]
     return np.asarray(values)*scale
+
+
+def material_pairs(settings):
+    matrix = settings.get("matrix")
+    return [tuple((matrix[level][solver] if matrix is not None else f"long_{level}", solver)
+                  for solver in ("sphipc_cuda", "jeske23")) for level in ("high", "low")]
+
+
+def study_controls(data):
+    path = data/"controls.json"
+    return read_json(path) if path.is_file() else {}
 
 
 def measured_curves(runs, path, data, *, long_window=False):
@@ -125,7 +159,8 @@ def measured_curves(runs, path, data, *, long_window=False):
     if long_window:
         # Each of the four pairings uses the same physical axes for this scene.
         window_ms = round(1000*first["final_time_s"])
-        reference = [r for r in rows if r["arm"] in ("long_high", "long_low") and
+        high, low = material_pairs(study_controls(data).get(first["case"], {}))
+        reference = [r for r in rows if (r["arm"], r["solver"]) in high+low and
                      (r["case"], r["resolution"], int(r["window_ms"])) ==
                      (first["case"], first["resolution"], window_ms)]
         for ax, (key, scale, _) in zip(axes.flat, fields, strict=True):
@@ -141,7 +176,7 @@ def measured_curves(runs, path, data, *, long_window=False):
     plt.close(fig)
 
 
-def publish_comparison(runs, out, data=None):
+def publish_comparison(runs, out, data=None, inlet_runs=()):
     records, binaries = check_inputs(runs, shared_inlets=data is not None)
     out.mkdir(parents=True, exist_ok=True)
     endpoint_views(runs, out)
@@ -149,17 +184,28 @@ def publish_comparison(runs, out, data=None):
     render(runs, out, comparison=True, dual_view_keyframes=data is not None, curve_writer=writer)
     for record, run in zip(records, runs, strict=True):
         record["path"] = relative(run, out)
-    save_json(out/"comparison_manifest.json", dict(runs=records, solver_sha256=binaries,
-              video="comparison_side_by_side.mp4"))
-    save_json(out/"video_check.json", verify_movie(out, out))
+    manifest = dict(runs=records, solver_sha256=binaries, video="comparison_side_by_side.mp4")
+    plates = ["endpoint_views.png", "comparison_keyframes.png", "comparison_curves.png"]
+    if inlet_runs:
+        inlet_records, _ = check_inputs(inlet_runs)
+        filename = "inlet_controls.png"
+        wall_counts = endpoint_views(inlet_runs, out, filename, show_wall=True)
+        plates.append(filename)
+        manifest["inlet_controls"] = [dict(**record, path=relative(run, out), wall_occupancy=cells)
+                                      for record, run, cells in zip(inlet_records, inlet_runs, wall_counts, strict=True)]
+    manifest["image_sha256"] = {name: sha256(out/name) for name in plates}
+    manifest["playback_json_fingerprint"] = fingerprint(read_json(out/"playback.json"))
+    save_json(out/"comparison_manifest.json", manifest)
+    save_json(out/"video_check.json", dict(**verify_movie(out, out), manifest_json_fingerprint=fingerprint(manifest)))
 
 
 def material_matrix(runs, out, data):
     cases = defaultdict(dict)
+    controls = study_controls(data)
     for run in runs:
         summary = read_json(run/"summary.json")
-        if summary["arm"] not in ("long_high", "long_low"):
-            continue  # The two supplemental Jeske runs enter the numerical tables.
+        if not summary["arm"].startswith("long_"):
+            continue
         key = (summary["arm"], summary["solver"])
         case = cases[summary["case"]]
         if key in case:
@@ -168,17 +214,27 @@ def material_matrix(runs, out, data):
     if not cases:
         raise ValueError("No long-window material pairs found")
     for name, case in cases.items():
-        high = ("long_high", "sphipc_cuda"), ("long_high", "jeske23")
-        low = ("long_low", "sphipc_cuda"), ("long_low", "jeske23")
-        if set(case) != set(high+low):
+        settings = controls.get(name, {})
+        high, low = material_pairs(settings)
+        if not set(high+low).issubset(case):
             raise ValueError(f"{name} requires two solvers at both material settings")
         records, _ = check_inputs([case[k] for k in high+low], shared_inlets=True)
-        if records[0]["case_sha256"] != records[1]["case_sha256"] or records[2]["case_sha256"] != records[3]["case_sha256"]:
-            raise ValueError(f"The two solvers did not receive identical material bundles for {name}")
+        for left, right in (records[:2], records[2:]):
+            if left["arm"] == right["arm"] and left["case_sha256"] != right["case_sha256"]:
+                raise ValueError(f"Different fingerprints for the shared arm {left['arm']}")
+        for record in records:
+            if settings and record["case_sha256"] != settings["arms"][record["arm"]]["case_sha256"]:
+                raise ValueError(f"Input differs from registered {name} {record['arm']}")
+        for index, solver in enumerate(("sphipc_cuda", "jeske23")):
+            field = settings.get("single_variable", {}).get(solver)
+            if field:
+                bundles = [case[k]/"case_bundle" for k in (high[index], low[index])]
+                verify_controls(bundles, high[index][0], [field], ("solids_sha256", "initial_liquid_sha256"))
         pairs = {"same_visc_high__ours_vs_jeske": high, "same_visc_low__ours_vs_jeske": low,
                  "same_solver_ours__high_vs_low": (high[0], low[0]), "same_solver_jeske__high_vs_low": (high[1], low[1])}
         for label, keys in pairs.items():
-            publish_comparison([case[k] for k in keys], out/name.removeprefix("jeske_")/label, data)
+            inlet_runs = [case[(arm, "jeske23")] for arm in settings.get("inlet_controls", [])] if keys == high else []
+            publish_comparison([case[k] for k in keys], out/name.removeprefix("jeske_")/label, data, inlet_runs)
 
 
 def main():

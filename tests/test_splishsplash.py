@@ -9,7 +9,7 @@ import pytest
 from sphbench import adapters as registry
 from sphbench.cases import catalog
 from sphbench.io import Paths, read_json, save_json, sha256
-from sphbench.ir import build, load_arrays, validate
+from sphbench.ir import build, load_arrays, validate, verify_controls
 
 try:
     import tomllib
@@ -181,6 +181,25 @@ def test_long_window_materials_share_the_entire_inlet_and_clock(tmp_path, name, 
         assert all(e["clearance"] == pytest.approx(.4*e["spacing"]) for e in high["emitters"])
     assert high["physics"]["nu"] > low["physics"]["nu"] == 1e-6
     assert low["external_baselines"]["splishsplash"]["jeske23"]["surfaceTensionViscosity"] == 0
+
+
+@pytest.mark.parametrize("solver", ["sphipc_cuda", "jeske23"])
+def test_radius_matched_bell_varies_one_material_coefficient(tmp_path, solver):
+    scene = "jeske_water_bell"
+    settings = read_json(Paths().root/"docs/jeske23_long_window/data/controls.json")[scene]
+    arms = [settings["matrix"][level][solver] for level in ("high", "low")]
+    bundles = [build(Paths(), scene, arm, "base", tmp_path/arm) for arm in arms]
+    field = "physics.nu" if solver == "sphipc_cuda" else "external_baselines.splishsplash.jeske23.surfaceTensionViscosity"
+    check = verify_controls(bundles, arms[0], [field], ("solids_sha256", "initial_liquid_sha256"))
+    assert check["differences"][arms[1]] == [field]
+    high, low = map(validate, bundles)
+    if solver == "sphipc_cuda":
+        assert high["physics"]["surface_tension"] == low["physics"]["surface_tension"] == .22
+        assert (high["physics"]["nu"], low["physics"]["nu"]) == (1e-4, 1e-6)
+    else:
+        hi, lo = (c["external_baselines"]["splishsplash"]["jeske23"] for c in (high, low))
+        assert hi["surfaceTension"] == lo["surfaceTension"] == 12000
+        np.testing.assert_allclose([hi["surfaceTensionViscosity"], lo["surfaceTensionViscosity"]], [.05, .005])
 
 
 def test_disk_lattice_preserves_in_plane_rotation(plugins):
