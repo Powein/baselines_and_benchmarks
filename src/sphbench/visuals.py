@@ -66,8 +66,8 @@ PROBE_CURVES = dict(
     coalescence=[("neck_radius_m","Neck radius (m)"), ("components","Components"), ("axis_ratio","Inertia axis ratio")],
     coating_swap=[("upper_kg","Upper-only mass (kg)"), ("lower_kg","Lower-only mass (kg)"), ("bridge_kg","Bridge mass (kg)")],
     crown=[("crown_height_m","Crown height (m)"), ("crown_radius_m","Crown radius (m)"), ("liquid_kinetic_energy_J","Liquid KE (J)")],
-    sphere=[("upper_wet_fraction","Upper wet fraction"), ("separation_angle_deg","Wet extent (deg)"), ("sphere_load_y_N","Vertical load (N)")],
-    sheet=[("sheet_width_m","Merged width (m)"), ("min_sheet_thickness_m","Min. thickness (m)"), ("sheet_rms_thickness_m","RMS thickness (m)")],
+    sphere=[("equator_wet_fraction","Equatorial wet fraction"), ("lower_wet_fraction","Lower wet fraction"), ("separation_angle_deg","Wet extent (deg)")],
+    sheet=[("sheet_width_m","Merged width (m)"), ("sheet_rms_thickness_m","Normal RMS (m)"), ("merged_downstream_fraction","Mixed fraction downstream")],
     bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")])
 
 EQUILIBRIUM_CURVES = {
