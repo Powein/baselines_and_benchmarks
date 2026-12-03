@@ -1,0 +1,310 @@
+{
+  "suite_input_verification_rows": 51,
+  "physical_parameters_benchmark_commit": "1f808d9",
+  "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+  "solver_executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+  "device": "NVIDIA GeForce RTX 4090",
+  "driver": "610.88",
+  "release": "FP64",
+  "per_arm_timeout_s": 1200,
+  "canonical_base": {
+    "completed": 17
+  },
+  "optional_standard": {},
+  "superseded_clock_trial": {
+    "path": "runs/group2_mesoscale/single/g2_water_bell/high_gamma_closed/sphipc_cuda/base/20261203T045720Z_5514e287",
+    "case_sha256": "c1479b8599a4e8de94821d45d9b5bdda1927d0b5482fea1874e1076ddf6de3de",
+    "record": "water_bell_clock_trial.json"
+  },
+  "runs": [
+    {
+      "case": "g2_droplet_crown_splash",
+      "arm": "standard_water",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_droplet_crown_splash/standard_water/sphipc_cuda/base/20261203T044903Z_a89722e1",
+      "case_sha256": "b44033f1ca370205fc1c8cce0983a75a67fb71455c76da7fd3fc55201576c22b",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "d6d35b8038d3695b0b45c1449eed2127fca8ba04",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_droplet_crown_splash/20261203T044907Z_a13016aa",
+      "control_fingerprint": "28e4921bdbc3cc6c7ce009de4a25100645bbbb61e5abc465c278690b7d132b32"
+    },
+    {
+      "case": "g2_droplet_crown_splash",
+      "arm": "low_gamma",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_droplet_crown_splash/low_gamma/sphipc_cuda/base/20261203T060836Z_d4bde1a8",
+      "case_sha256": "bcd0a38864afc2c60367703d3e62933198a1a1addf4602da0243eea29a688b6b",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "6c503fe703aaa351228b17300189b4a66131fd46",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_droplet_crown_splash/20261203T044907Z_a13016aa",
+      "control_fingerprint": "5bb0254e09366ff1e9dddb25d2e3ac0938618dc6abf2596463a711fc6fb8cb2b"
+    },
+    {
+      "case": "g2_droplet_crown_splash",
+      "arm": "no_surface_tension",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_droplet_crown_splash/no_surface_tension/sphipc_cuda/base/20261203T052842Z_686bad2f",
+      "case_sha256": "1aba01e5eaa044c4b9eb1135969d86d561d93fe9247b7f84f355d832a95ca940",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "92cf6d8d20ca3c7030ec05a983c40aa4a37f4c4f",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_droplet_crown_splash/20261203T044907Z_a13016aa",
+      "control_fingerprint": "58ea69ef10d038a4fe68d46dded20697ad157c45f2bf2acce10193c0ac1a7c0c"
+    },
+    {
+      "case": "g2_droplet_crown_splash",
+      "arm": "high_viscosity",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_droplet_crown_splash/high_viscosity/sphipc_cuda/base/20261203T061610Z_937cfd54",
+      "case_sha256": "47646f21c2a6e7002889c1a382ed6e298b770465aecd16fc99cea7600655f5dd",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "7594c83ae84df74c03301d177d5093d15e0c86dc",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_droplet_crown_splash/20261203T044907Z_a13016aa",
+      "control_fingerprint": "1d7738100876d80bb2ccfe159b213965bb5ef3231acf63ca2760eb441215ca3f"
+    },
+    {
+      "case": "g2_stream_over_sphere",
+      "arm": "hydrophilic_30",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_stream_over_sphere/hydrophilic_30/sphipc_cuda/base/20261203T051724Z_605e7efe",
+      "case_sha256": "a2458c5a54d402adb337335dc82e4fa75eba76ad3935a0c84cd0fd730b01e9eb",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "820698e6f0c5b64733ccbf0a47dbc203abae64ec",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_stream_over_sphere/20261203T044913Z_877f3ff4",
+      "control_fingerprint": "11f87d20fc44ba5ada4914b7a035afe5ac034755a35d926df634c9384297c958"
+    },
+    {
+      "case": "g2_stream_over_sphere",
+      "arm": "neutral_90",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_stream_over_sphere/neutral_90/sphipc_cuda/base/20261203T055904Z_596742c1",
+      "case_sha256": "29e451acc9f19ab3ef192563c8576a06d3f79108fb673e442cb030698898e32d",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "6c503fe703aaa351228b17300189b4a66131fd46",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_stream_over_sphere/20261203T044913Z_877f3ff4",
+      "control_fingerprint": "93a899ea5adb65d9f01bcee98dc1b5c70cec78ca854c443e2e2744fa21d199db"
+    },
+    {
+      "case": "g2_stream_over_sphere",
+      "arm": "hydrophobic_130",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_stream_over_sphere/hydrophobic_130/sphipc_cuda/base/20261203T054625Z_bf3ca4b5",
+      "case_sha256": "fb620be84e3e3d8f521eff11cd7449198c72affb201cc1b8751251ac3821a4c7",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "92cf6d8d20ca3c7030ec05a983c40aa4a37f4c4f",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_stream_over_sphere/20261203T044913Z_877f3ff4",
+      "control_fingerprint": "f56be57916a8b8d7e57790cdd838625a9c4ab94ec9449d96d5cf80c37580ea40"
+    },
+    {
+      "case": "g2_stream_over_sphere",
+      "arm": "no_surface_tension",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_stream_over_sphere/no_surface_tension/sphipc_cuda/base/20261203T061504Z_cf042b05",
+      "case_sha256": "1e5100bb429fff57bb9257396b88c548baa0f3457f24d9d8b8d91cbfe7e4222c",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "7594c83ae84df74c03301d177d5093d15e0c86dc",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_stream_over_sphere/20261203T044913Z_877f3ff4",
+      "control_fingerprint": "4d482d54e7ec4b9ad171c3e055ae6a6ff960161d1952c5d46d754a8fa62d5d8a"
+    },
+    {
+      "case": "g2_colliding_jets",
+      "arm": "standard_water",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_colliding_jets/standard_water/sphipc_cuda/base/20261203T045323Z_b55206c2",
+      "case_sha256": "b4aac4e88014d63660186ceabb3c3e4d66f77dcaa04c150737f8a9ab187240d5",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "d6d35b8038d3695b0b45c1449eed2127fca8ba04",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_colliding_jets/20261203T044903Z_90feba23",
+      "control_fingerprint": "68b2f834a25cfa759dd93edfcf7775c3c01d6d19a9eb39611729d775fa2dccc0"
+    },
+    {
+      "case": "g2_colliding_jets",
+      "arm": "high_gamma",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_colliding_jets/high_gamma/sphipc_cuda/base/20261203T053011Z_3dc59210",
+      "case_sha256": "0fb890fffb22790e07287cd3a23c60991c6455e0087eaa82cc67853aa26dea93",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "92cf6d8d20ca3c7030ec05a983c40aa4a37f4c4f",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_colliding_jets/20261203T044903Z_90feba23",
+      "control_fingerprint": "7f4efd212cef8d854175dbc3380967b6fb1dae28b559ba49ac856e5e339b0a1c"
+    },
+    {
+      "case": "g2_colliding_jets",
+      "arm": "no_surface_tension",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_colliding_jets/no_surface_tension/sphipc_cuda/base/20261203T055546Z_8ebbd66b",
+      "case_sha256": "d57c0b0b0154b4c50e174129c0e3f6ca0b20a740d252191d37adfec165abf54d",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "6c503fe703aaa351228b17300189b4a66131fd46",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_colliding_jets/20261203T044903Z_90feba23",
+      "control_fingerprint": "a7acd7515dcf18c46398197350e36f73bcb19e173698b48c93cffa19a1771a03"
+    },
+    {
+      "case": "g2_colliding_jets",
+      "arm": "viscous",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_colliding_jets/viscous/sphipc_cuda/base/20261203T061247Z_c0539527",
+      "case_sha256": "fffd753c00cbdcbfccac523544c612b10334f3e7a28f76ac06b9aaf9ce616f29",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "7594c83ae84df74c03301d177d5093d15e0c86dc",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_verify/g2_colliding_jets/20261203T044903Z_90feba23",
+      "control_fingerprint": "86777bae4241e7c7c3b3dd0cb3d1bbdbe095518e513630ee3e534fe5545e9f04"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "standard_bell",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_water_bell/standard_bell/sphipc_cuda/base/20261203T053520Z_9a84df6f",
+      "case_sha256": "241f60dbf19cd4948add0b36b1b9a70b3b2a7ebd1bfd8c151bf182f6b5ebc120",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "92cf6d8d20ca3c7030ec05a983c40aa4a37f4c4f",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
+      "control_fingerprint": "36687c0d5bfaf2f285a86a4b1524acbeb83b64cafd3d6c3f0c1d49ea05f8c374"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "low_gamma",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_water_bell/low_gamma/sphipc_cuda/base/20261203T061933Z_416e69d6",
+      "case_sha256": "3f0ecef43846b8aeba439a3a844afa584e4ca02eb373fa3534a8d08920fd5fcc",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "7594c83ae84df74c03301d177d5093d15e0c86dc",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
+      "control_fingerprint": "6894a9b24943f9085ebea04e41809288caa1d399c94f212d14c6eb11cad5edc4"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "high_gamma_closed",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_clock_retry/single/g2_water_bell/high_gamma_closed/sphipc_cuda/base/20261203T063852Z_d26df48c",
+      "case_sha256": "0be46c89c97f305dd0925927c1d5b30106255f0d794f9e695ab1da0f6054e00d",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "e61acfeda3af39943685ccf4091be0f73276adc1",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
+      "control_fingerprint": "71485a43fbaf3c9401558b307086fdf5f39bf09ff5daf55e7936a32a052b3765"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "no_surface_tension",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_water_bell/no_surface_tension/sphipc_cuda/base/20261203T055647Z_91b37692",
+      "case_sha256": "98217999ee043855d6c81e3a5655ef84aa894f6b0b7f7d2eba34a3218243dbe5",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "6c503fe703aaa351228b17300189b4a66131fd46",
+        "dirty": false
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
+      "control_fingerprint": "1d9dbd430e936d0acb3b3803f7adc11d482d85ff9f1336d2951ef17a6e1156a8"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "speed_sweep",
+      "tier": "base",
+      "status": "completed",
+      "path": "runs/group2_mesoscale/single/g2_water_bell/speed_sweep/sphipc_cuda/base/20261203T062835Z_fa5cf9ab",
+      "case_sha256": "09df2cf7f51198427dd33e8680330ecab03648ed2dc7febb57292a18e255bfdf",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "e61acfeda3af39943685ccf4091be0f73276adc1",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
+      "control_fingerprint": "e4c32d44e4b983f21ef7d11b08acbc9df8486f95bda7157c35ee934a989667d6"
+    }
+  ]
+}

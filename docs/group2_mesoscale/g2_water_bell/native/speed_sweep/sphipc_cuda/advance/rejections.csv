@@ -1,0 +1,2 @@
+outer_frame,last_segment,time_start_s,attempt_end_s,splits,reason
+24,23,0.003864000000000002,0.0040320000000000017,0,"Newton iteration cap: velocity_step=1.44220e-04, gradient_norm=1.89252e-16, last_alpha=1.00000e+00"
