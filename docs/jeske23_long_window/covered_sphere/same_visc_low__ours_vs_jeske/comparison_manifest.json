@@ -7,15 +7,21 @@
       "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_low/sphipc_cuda/base/20261203T124909Z_fcc40898"
     },
     {
-      "arm": "long_low",
+      "arm": "long_v005",
       "solver": "jeske23",
-      "case_sha256": "0a5641399d7d5642f86e213abe1d800ef70d43a94363cb6eda52a20ded161583",
-      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_low/jeske23/base/20261203T114509Z_145c33a1"
+      "case_sha256": "537db2b0a8379a0372ac27d0bf5db0ebbd47ae598a82853bae4c63bf130fa531",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_v005/jeske23/base/20261203T134758Z_1e068444"
     }
   ],
   "solver_sha256": {
     "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
     "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "image_sha256": {
+    "endpoint_views.png": "4337fa821cc6f2a3d5c6da661b02b4d9bbb3f19b9fd2d5cf7f2f04fbc2c88683",
+    "comparison_keyframes.png": "c5f86dafd4a98aaf9d8d7eef5a7227d1d84cdc625c4cf9f70be5fdacd8e1d81d",
+    "comparison_curves.png": "30d4ce5f72ceb49b862053f9bd6dbfbb4fd86b83108bb5c38ee01598d05c625c"
+  },
+  "playback_json_fingerprint": "8b6f4abfb2107722390c100907bc76f9e310a7fd8950fc70ac5a533251b020df"
 }

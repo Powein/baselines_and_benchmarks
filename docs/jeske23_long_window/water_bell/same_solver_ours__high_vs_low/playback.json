@@ -175,7 +175,7 @@
       "color": "group"
     },
     {
-      "arm": "long_low",
+      "arm": "long_fixed_gamma",
       "solver": "sphipc_cuda",
       "view": "slice_xy",
       "color": "group"
@@ -187,7 +187,7 @@
       "color": "group"
     },
     {
-      "arm": "long_low",
+      "arm": "long_fixed_gamma",
       "solver": "sphipc_cuda",
       "view": "iso",
       "color": "group"
@@ -200,7 +200,7 @@
       "view": "slice_xy"
     },
     {
-      "arm": "long_low",
+      "arm": "long_fixed_gamma",
       "solver": "sphipc_cuda",
       "view": "slice_xy"
     },
@@ -210,7 +210,7 @@
       "view": "iso"
     },
     {
-      "arm": "long_low",
+      "arm": "long_fixed_gamma",
       "solver": "sphipc_cuda",
       "view": "iso"
     }

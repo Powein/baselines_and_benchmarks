@@ -1,6 +1,6 @@
 {
   "video": "comparison_side_by_side.mp4",
-  "sha256": "e17d9ee2321ee625886cfce9c5e93860104a3559615ffa50349e7452707710ca",
+  "sha256": "1759b1fb16dbf9f1f338cabec6786323de2d6eff881003d1404ac4f171f83e39",
   "frames": 144,
   "fps": 24.0,
   "pixel_size": [
@@ -20,5 +20,6 @@
       0.047,
       0.036
     ]
-  ]
+  ],
+  "manifest_json_fingerprint": "17292c261a655a9e60d686dd5d08fe287e70bce2997a7c758c05cce24dbdbcf2"
 }

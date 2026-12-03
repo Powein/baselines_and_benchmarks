@@ -17,5 +17,11 @@
     "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
     "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "image_sha256": {
+    "endpoint_views.png": "70430d1de8627867f703ae54cd092ec87db8094ce50718b70257c60a9518eebb",
+    "comparison_keyframes.png": "7c6a53a199fc7f1f63d9d332aacd4cbcc26d98357a225f8b81974926a97c2f4a",
+    "comparison_curves.png": "9e8f1d3de00c40b3bcdb7ba10e7981ae0bc8d820580539a60ad92a8fb82397e8"
+  },
+  "playback_json_fingerprint": "63674cdbbed870134ba9a3e1f1878f3c07552f565b16ef4d4631a644847c0839"
 }

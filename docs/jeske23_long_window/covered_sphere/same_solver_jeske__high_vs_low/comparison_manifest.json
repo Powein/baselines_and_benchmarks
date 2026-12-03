@@ -7,14 +7,20 @@
       "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_high/jeske23/base/20261203T114451Z_d8ba3a38"
     },
     {
-      "arm": "long_low",
+      "arm": "long_v005",
       "solver": "jeske23",
-      "case_sha256": "0a5641399d7d5642f86e213abe1d800ef70d43a94363cb6eda52a20ded161583",
-      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_low/jeske23/base/20261203T114509Z_145c33a1"
+      "case_sha256": "537db2b0a8379a0372ac27d0bf5db0ebbd47ae598a82853bae4c63bf130fa531",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_v005/jeske23/base/20261203T134758Z_1e068444"
     }
   ],
   "solver_sha256": {
     "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "image_sha256": {
+    "endpoint_views.png": "4ecb57884314e7e25f2c722310c2a560b1e42c1ec2f059160bad8149b4c2e48c",
+    "comparison_keyframes.png": "3181910ab2a8ed527300745ec5ebe75d8b039c3bbe3e69d3853646cd37236c28",
+    "comparison_curves.png": "923d751bb5e8ec3124078b77fe0ee34b1aea0b284c737ff40098556cc503638f"
+  },
+  "playback_json_fingerprint": "693d09e8b6318a3614d0634fdde3bddde33c401bf36205dbb113d0d9fb823a18"
 }

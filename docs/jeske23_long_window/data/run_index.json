@@ -1542,5 +1542,1416 @@
     "tolerance_m": 1.7142857398305621e-09,
     "connected_tail_endpoints": 60,
     "tested_tail_endpoints": 91
+  },
+  {
+    "case": "jeske_covered_sphere",
+    "arm": "long_v005",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 900,
+    "run_id": "20261203T134758Z_1e068444",
+    "run": "../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_v005/jeske23/base/20261203T134758Z_1e068444",
+    "case_sha256": "537db2b0a8379a0372ac27d0bf5db0ebbd47ae598a82853bae4c63bf130fa531",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+    "metrics_sha256": "6e2829be5260e71e7637130b37622e6251e39d93a68a04f146533aca56d77c05",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 4.9219999997876585,
+    "outer_endpoints": 451,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 125.00000762939453,
+        "surfaceTensionBoundary": 750.0,
+        "surfaceTensionViscosity": 0.004999999888241291,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.009999999776482582,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.20000000000000004
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 5.037901401519776e-06,
+      "native_counts": {
+        "native_steps": 4500,
+        "observed_births": 3885,
+        "allocated_by_emitters": 1194,
+        "reuse_candidates_consumed": 2691
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 4.864222222222222,
+          "max": 7,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.0,
+          "max": 1,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.0,
+          "max": 0,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "3f3464eff2d1f9633eb3b19c178d7d8eef5f5b08fedec368d7c44bde245bfe62",
+        "scene.json": "2d40cf94a7012852abf14ccc7516821626c5db4860e77fa5066c8540ecd15fd6",
+        "driver.json": "a16b72b9f9dda9345f311659f1452966fa39ba6e4b73d043a3c7c026902a2f07",
+        "stdout.log": "f221fa08c0173b1faf61ceb7fe767ffd61af626464c56820559217107843d6a9",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "037afb8bdabaf3a51e90be4d904246c176507bf43aea33c71e307f2d9bac82b0",
+        "iterations.csv": "8a4966958c4b7877a922a5f211822851fa5663effaecf60978bec26b6b754bd8"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.04042778491973877,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.006000000089406967,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.2,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.9,
+        "spacing": 0.0017142857398305621,
+        "clearance": 0.0009428571569068092,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 3922
+      }
+    ],
+    "sphere_interior_particle_frames": 0,
+    "deepest_sphere_interior_m": 0.0,
+    "tolerance_m": 1.7142857398305621e-09,
+    "connected_tail_endpoints": 0,
+    "tested_tail_endpoints": 91
+  },
+  {
+    "case": "jeske_covered_sphere",
+    "arm": "long_v010",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 900,
+    "run_id": "20261203T134813Z_69efbefe",
+    "run": "../../../runs/jeske23_long_window/single/jeske_covered_sphere/long_v010/jeske23/base/20261203T134813Z_69efbefe",
+    "case_sha256": "ef95396c624fdc0e8bfdf48e36c5a9898dd20ac6749bc933cec91ad8994d318c",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "1ac8aaa6764e099742b8173039ee4207a190cb333d12c925e8d2966a53c94004",
+    "metrics_sha256": "110e60739efb6d1db1e79ccdb4e913cd47c53c2aeaea178d29a54844bc5eccee",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 4.75,
+    "outer_endpoints": 451,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 125.00000762939453,
+        "surfaceTensionBoundary": 750.0,
+        "surfaceTensionViscosity": 0.009999999776482582,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.009999999776482582,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.20000000000000004
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 5.037901401519776e-06,
+      "native_counts": {
+        "native_steps": 4500,
+        "observed_births": 3885,
+        "allocated_by_emitters": 1260,
+        "reuse_candidates_consumed": 2625
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 4.917333333333334,
+          "max": 7,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.0,
+          "max": 1,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.0,
+          "max": 0,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "203d140830b48f043d0f00e4a39252e48970d7e469c2d1c8f00a67f5fb61da64",
+        "scene.json": "58e91eba312dcce4d32519f714e0738be44e3067dcedb7d4f0dd1702c4472146",
+        "driver.json": "a16b72b9f9dda9345f311659f1452966fa39ba6e4b73d043a3c7c026902a2f07",
+        "stdout.log": "31b6e172263fc98091d8edd9854349965578ce0e2d9592af4e789ab6acaae678",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "5c9e45ff388ec9682ef8ec8bc77259540ccb290cd8162b65b68bbf5fb3c98295",
+        "iterations.csv": "4aa0df2be93ee43d262364b29c3144e8687fd726bd0eaf7637fd2477db34978e"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.04042778491973877,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.006000000089406967,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.2,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.9,
+        "spacing": 0.0017142857398305621,
+        "clearance": 0.0009428571569068092,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 3922
+      }
+    ],
+    "sphere_interior_particle_frames": 0,
+    "deepest_sphere_interior_m": 0.0,
+    "tolerance_m": 1.7142857398305621e-09,
+    "connected_tail_endpoints": 0,
+    "tested_tail_endpoints": 91
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_equal",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134738Z_bcc49140",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_equal/jeske23/base/20261203T134738Z_bcc49140",
+    "case_sha256": "222e6b97ac7f8f57e9e0eaa1a577b8b2bd309e2e3ac6bec61bed6b43fd204662",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "4a099e19078f197e119156d8f6ef6b99cd7b19b8c4ea09beb0c24ba8fdf7c6a1",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 11.171999999787658,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 8799.9990234375,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.05000000074505806,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.75,
+        0.75
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20700,
+        "allocated_by_emitters": 17494,
+        "reuse_candidates_consumed": 3206
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 3.99375,
+          "max": 11,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.06625,
+          "max": 4,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.12375,
+          "max": 2,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "63a13a7c55ff93e82c5dceb559e1948bf4d95bdf6ae8606f0a9ec077ddb84307",
+        "scene.json": "e629b0688c59fc178496bdf7d61d2572ea91a663f02fd0f49cd5d32ae3773de2",
+        "driver.json": "2b403d11cd1e36acb2d50cd4e866c3f4f8dacfb74debb33312d1b26ae090eb95",
+        "stdout.log": "6d27ea965fc43133d3ce3660725f23dff2428ad7e6b92adb81057d1fded0d2fa",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "46a8f6e36564b03f434c0a84543115d0ed84e855eae451a0ba61f73ee51dce3a",
+        "iterations.csv": "1e887b9b3d519204fcb15d204dd17590cf7bbe2f7537073c1c41d40729825900"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.75,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 10488
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.75,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 10488,
+        "slot_count": 10488
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_t12000",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134914Z_ec50c9db",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000/jeske23/base/20261203T134914Z_ec50c9db",
+    "case_sha256": "63f7707ddf80e725bfa7ae62d873c75c6d66b4b91faa6afcbc4cce7bd6050940",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "fcfcd4979ab6742b454142f5b04a08621a73cf9537996c0b0c2b114af96a0c78",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "a1482a10509d42ecff7f7c4e1d46a18575302574",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 12.890999999828637,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 12000.0,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.05000000074505806,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.6173346641421319,
+        0.8826653358578683
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20769,
+        "allocated_by_emitters": 19925,
+        "reuse_candidates_consumed": 844
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 5.3025,
+          "max": 9,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.09125,
+          "max": 4,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.2575,
+          "max": 2,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "3628c54444c3398845d0a337e72d7951cba4929547291c0829d07dca70cd09f2",
+        "scene.json": "56dc74ee16bcfc86efbb1129a651899170bd887b4fbe73168d5b205a24c73dd5",
+        "driver.json": "a0670bb4092eb07bc250751cf02677ed03ff2b45d5e54f45c358f60c8af82c0a",
+        "stdout.log": "01c18b6f664b5eebec4434813cef9f920ebc4799a1bbb99ed893b4eb9d730684",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "85309e2c97c1cc7e1adf8c01d7d3e480d0327d9799d99e1e61155595dba62ba0",
+        "iterations.csv": "a43419e40e43f6e17a7676508950b3a1dc5740f60db9109e9207eccff45921ee"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.6173346641421318,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 8625
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.8826653358578682,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 8625,
+        "slot_count": 12282
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_t12000_equal",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134938Z_10532dc7",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000_equal/jeske23/base/20261203T134938Z_10532dc7",
+    "case_sha256": "e442ffefbf71449e0b0fc1f060debb63075581cfdf03656ebfe7dde5c6f734cb",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "a6a305333e4fe2dffd5a130fc760289e088f024e561f718e4fe509562ac5d5ed",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "a1482a10509d42ecff7f7c4e1d46a18575302574",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 12.17200000025332,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 12000.0,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.05000000074505806,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.75,
+        0.75
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20700,
+        "allocated_by_emitters": 17994,
+        "reuse_candidates_consumed": 2706
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 5.11375,
+          "max": 9,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.08875,
+          "max": 5,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.2125,
+          "max": 2,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "3628c54444c3398845d0a337e72d7951cba4929547291c0829d07dca70cd09f2",
+        "scene.json": "470c675634af40f19971479a9a8bf488689ba91a54e9f24fa25c073f54b1235a",
+        "driver.json": "2b403d11cd1e36acb2d50cd4e866c3f4f8dacfb74debb33312d1b26ae090eb95",
+        "stdout.log": "5be0c11e647edcad8adc55185a955342bc439b44ad4e7e1fe0da2f9dfbb6e1ae",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "f31601854452dcf6420c8f7d5171769566af1bc96c0ff78ad2e7bd73956d408c",
+        "iterations.csv": "dae65541908409b06bb02977744d67cf27ef42c5f89cbba1710ca9bbc5760704"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.75,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 10488
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.75,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 10488,
+        "slot_count": 10488
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_t12000_v005",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T135002Z_12b5e672",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000_v005/jeske23/base/20261203T135002Z_12b5e672",
+    "case_sha256": "1881bbed364acfa81869dba099551a2a9b4ddc0ce97216b9954b573a3b87155c",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "e51be419746d0c4d33e4fc94d7b030371f21edaa69cf5ae162e10af1804c84c5",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "a1482a10509d42ecff7f7c4e1d46a18575302574",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 9.905999999959022,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 12000.0,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.004999999888241291,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.6173346641421319,
+        0.8826653358578683
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20769,
+        "allocated_by_emitters": 16400,
+        "reuse_candidates_consumed": 4369
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 3.543125,
+          "max": 8,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.1325,
+          "max": 4,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.05,
+          "max": 1,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "3b586544b280776865ce9224a42690392a7968545eeba77d27e2873302b030ac",
+        "scene.json": "fc374c5340eb7c629152e3f77d10f59c79bbcfc16c58c0e8ff54f6c248ed6f10",
+        "driver.json": "a0670bb4092eb07bc250751cf02677ed03ff2b45d5e54f45c358f60c8af82c0a",
+        "stdout.log": "df3ad62ce00309644744d7e7d62045987c57116fedf32810886557a770efbced",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "d83325a04529351f1ea0c46fac0dd48aba18ee42cafd3f445bfa2762c6bb7f9d",
+        "iterations.csv": "83f53e115edcdfafe130b565ca9a2c09641a16120c5f49acb09bb84bbacf769e"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.6173346641421318,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 8625
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.8826653358578682,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 8625,
+        "slot_count": 12282
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_t15000",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134649Z_4266c3e0",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_t15000/jeske23/base/20261203T134649Z_4266c3e0",
+    "case_sha256": "c1a8365e2c0298fc5c92b0a3bfc5b2a66486bb524d411c0f75401e69450fe553",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "b17bce3d33d63b3813d66c7ed05e1421ca7c1f72242e4c44c5be414a1770c451",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 13.985000000335276,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 15000.0,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.05000000074505806,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.6173346641421319,
+        0.8826653358578683
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20769,
+        "allocated_by_emitters": 20079,
+        "reuse_candidates_consumed": 690
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 6.220625,
+          "max": 9,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.109375,
+          "max": 4,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.443125,
+          "max": 2,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "0f39f2d2365f89a2cc877c677574e586fbb96ec7a78a4d5b96324c867f06b985",
+        "scene.json": "71959542e855909557a83b9e16ef44e8f692af1e5a7e82a08c256a05f3055a6b",
+        "driver.json": "a0670bb4092eb07bc250751cf02677ed03ff2b45d5e54f45c358f60c8af82c0a",
+        "stdout.log": "f06186cf35f9ce35e8652b944d3f5dbd973b599e78a2ed82754eeb1200aa55cc",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "879e4de6058f82339a44605d9efbcf549ad7480efe610f68b33d37b8386424f3",
+        "iterations.csv": "0c56188b5b351e9403505fad563005b1f3e5c5b17b4a6e53d15ed6437e6d2a4c"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.6173346641421318,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 8625
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.8826653358578682,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 8625,
+        "slot_count": 12282
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_t20000",
+    "solver": "jeske23",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134713Z_bd3f0e30",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_t20000/jeske23/base/20261203T134713Z_bd3f0e30",
+    "case_sha256": "a029784f108067aceca4e84cde99916de8a835dcf626a84a8d8e8cf245df9483",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "df8bc16d853670464089cae09aa38aca5cfdd271763ec0f59deb055feb707ee1",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "3.0.0",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Lib\\site-packages\\pysplishsplash.cp312-win_amd64.pyd",
+      "numpy": "1.26.4",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "python": "C:\\Users\\powei\\SPHandIPC\\baselines\\splash-env\\Scripts\\python.exe",
+      "backend": "CPU / OpenMP"
+    },
+    "wall_s": 14.438000000081956,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "material": {
+        "surfaceTension": 20000.0,
+        "surfaceTensionBoundary": 0.0,
+        "surfaceTensionViscosity": 0.05000000074505806,
+        "surfaceTensionViscosityBoundary": 0.0,
+        "surfaceTensionIterations": 0,
+        "surfaceTensionMaxIter": 100,
+        "surfaceTensionMaxError": 0.0010000000474974513,
+        "surfaceTensionXSPH": 0.0
+      },
+      "pressure_settings": {
+        "iterations": 0,
+        "minIterations": 2,
+        "maxIterations": 100,
+        "maxError": 0.05000000074505806,
+        "iterationsV": 0,
+        "maxIterationsV": 100,
+        "maxErrorV": 0.10000000149011612,
+        "enableDivergenceSolver": true
+      },
+      "viscosity_method": 0,
+      "nozzle_speeds_m_s": [
+        0.6173346641421319,
+        0.8826653358578683
+      ],
+      "kernel": 4,
+      "grad_kernel": 4,
+      "rest_mass_kg": 1.7279997928999362e-06,
+      "native_counts": {
+        "native_steps": 1600,
+        "observed_births": 20769,
+        "allocated_by_emitters": 20591,
+        "reuse_candidates_consumed": 178
+      },
+      "iterations": {
+        "iterations": {
+          "mean": 7.541875,
+          "max": 11,
+          "at_limit": 0
+        },
+        "iterationsV": {
+          "mean": 1.141875,
+          "max": 4,
+          "at_limit": 0
+        },
+        "surfaceTensionIterations": {
+          "mean": 0.6925,
+          "max": 2,
+          "at_limit": 0
+        }
+      },
+      "logger_warnings_errors": [],
+      "stderr_bytes": 0,
+      "native_files_sha256": {
+        "effective.json": "8933422a873487537bbdcdc6775dba60d8aa2713e283e1be85f928737b7979fb",
+        "scene.json": "bc0b9ccedebe740d4c0469599cbf72caf0f6a8f6a5bff31aedd784977672e97d",
+        "driver.json": "a0670bb4092eb07bc250751cf02677ed03ff2b45d5e54f45c358f60c8af82c0a",
+        "stdout.log": "535e3f4caa5c0c52bb0c7f48b0f0e78a215e04dce54fb926dab02119b1a1041b",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "native_counts.json": "71898efb1f7d911b844907f9eabbd025b1d5d5621ba94f43d25a551d8a1b8af3",
+        "iterations.csv": "2b648c2d8d89b3832fc424db39236905347991d363e100ae8d23171af45815b4"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.6173346641421318,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 8625
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.8826653358578682,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 8625,
+        "slot_count": 12282
+      }
+    ]
+  },
+  {
+    "case": "jeske_water_bell",
+    "arm": "long_fixed_gamma",
+    "solver": "sphipc_cuda",
+    "resolution": "base",
+    "window_ms": 240,
+    "run_id": "20261203T134649Z_1a307f22",
+    "run": "../../../runs/jeske23_long_window/single/jeske_water_bell/long_fixed_gamma/sphipc_cuda/base/20261203T134649Z_1a307f22",
+    "case_sha256": "68ff0b0b634c1eb5a9641f113a0bb7651770f1f031522b9b1fb09e6ad56bf6b4",
+    "rebuilt_case_matched": true,
+    "solids_sha256": "d706a82269fd383910d8d9c646fd231e3a32d68e8fd341ecdb2245a2d50b9bff",
+    "metrics_sha256": "1060df09bd87ac4df573ce29ef9a965403253bada92c3f6020a80346ac7b79b4",
+    "benchmark_version": {
+      "package_version": "0.1.0",
+      "git_commit": "d5160aed6644aecedfdb86b5d0676ed7c25df8d0",
+      "dirty": false
+    },
+    "solver_version": {
+      "version": "0.1.0",
+      "git_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "source_state": "clean",
+      "build_type": "Release",
+      "compiler": "GNU 16.2.0",
+      "model": "joint_operator_reference",
+      "material_trace_version": 1,
+      "prescribed_support_version": 1,
+      "precision": "double",
+      "solver_id": "next_cuda",
+      "backend": "cuda",
+      "device": "NVIDIA GeForce RTX 4090",
+      "executable": "C:\\Users\\powei\\SPHandIPC\\sphandipc\\build\\sphipc_next.exe",
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+    },
+    "wall_s": 3181.6400000001304,
+    "outer_endpoints": 201,
+    "nozzle_interior_particle_frames": 0,
+    "deepest_nozzle_interior_m": 0.0,
+    "params": {
+      "physics_ini": {
+        "solver": "joint",
+        "joint_solid": "p1",
+        "rho0": "1000.0",
+        "nu": "1e-06",
+        "bulk_modulus": "200000.0",
+        "repulsion_modulus": "50000.0",
+        "incremental_bulk_modulus": "0.0",
+        "surface_tension": "0.22",
+        "equilibrium_angles": "[90.0]",
+        "surface_support_ratio": "3.0",
+        "surface_smoothing": "0.05",
+        "surface_deficit_deadzone": "0.0",
+        "repulsion_cutoff_ratio": "0.8",
+        "surface_area_scale": "4.67",
+        "wetting_reference_area": "false",
+        "solid_contact_model": "material",
+        "kappa": "10000000.0",
+        "fluid_solid_pressure": "2560.0",
+        "fluid_solid_activation": "wall_peak",
+        "friction": "0.0",
+        "friction_epsv": "0.01",
+        "gravity": "-9.81",
+        "newton_tol": "1e-05",
+        "max_newton": "80",
+        "ccd_tol": "1e-09",
+        "adaptive_cfl": "false",
+        "threads": "1",
+        "diameter": "0.0011999999731779098",
+        "dhat": "0.0003599999919533729",
+        "dt": "0.0012",
+        "steps": "200"
+      },
+      "audit": {
+        "stage": "advance",
+        "accepted_segments": 229,
+        "expected_segments": 229,
+        "completed_frames": 200,
+        "expected_frames": 200,
+        "end_s": 0.24000000000000096,
+        "fluid_solid_hits": 0,
+        "solid_solid_hits": 0,
+        "tet_segment_failures": 0,
+        "min_endpoint_det_F": 1,
+        "min_segment_det_F": 1,
+        "spawned_particles": 19281,
+        "despawned_particles": 4178,
+        "max_active_particles": 18672,
+        "spawn_clearance_failures": 0,
+        "initial_kg": 0,
+        "final_kg": 0.026097982249983692,
+        "spawned_kg": 0.033317565765865725,
+        "despawned_kg": 0.0072195835158892765,
+        "max_particle_change_kg": 0,
+        "upper_aabb_exits": 1,
+        "mass_balance_error_kg": 1.739580701709542e-14,
+        "mass_budget_passed": true
+      },
+      "accepted_newton_total": 11610,
+      "accepted_newton_median": 55.0,
+      "accepted_newton_max": 80,
+      "joint_linearizations_all_attempts": 13930,
+      "rejections": 29,
+      "max_true_linear_residual": 9.999905675339186e-05,
+      "native_files_sha256": {
+        "physics.ini": "0d1ec150f3cc32ec04aa79c95325d384e36e56be9c46c32f614e9ffbfd3b4147",
+        "emitters.txt": "2ea494efaf6540aa26a0e3705f53a09c6d9facab47b81be968629134ee478c72",
+        "particle_events.csv": "1e30727ff1468d7aad7ebc0f808d59d5806675b0843a234ea6d2f4355f4e8e1f",
+        "steps.csv": "d2f8ea90e995c4fc5e855ea9f991964e88f2f060555b486e04761442404aef2e",
+        "rejections.csv": "839637b72529f97b9f2e6683da8f672b6a5491eb97527be01e7d00ab2a1bc7be",
+        "segments.csv": "95b0ec720d73b0c7c435cba5a0eab5fc2f2674e437c63d8294a0efb556c76292",
+        "linear_solves.csv": "1e3ecbf84cb16829719aa2387386760ff21b3232cdf90968bbdf3b197e3d8d42"
+      }
+    },
+    "emitters": [
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          -0.6173346641421318,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 0,
+        "slot_count": 8625
+      },
+      {
+        "shape": "disk",
+        "origin": [
+          0.0,
+          -0.010142609775066376,
+          -0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "p1": 0.005399999879300594,
+        "p2": 0.0,
+        "velocity": [
+          0.0,
+          0.8826653358578682,
+          0.0
+        ],
+        "t_start": 0.0,
+        "t_end": 0.24,
+        "spacing": 0.0011999999731779098,
+        "clearance": 0.00047999998927116395,
+        "recycle": 1,
+        "slot_first": 8625,
+        "slot_count": 12282
+      }
+    ]
   }
 ]

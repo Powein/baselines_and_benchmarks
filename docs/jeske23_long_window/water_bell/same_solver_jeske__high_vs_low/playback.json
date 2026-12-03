@@ -169,25 +169,25 @@
   ],
   "panels": [
     {
-      "arm": "long_high",
+      "arm": "long_t12000",
       "solver": "jeske23",
       "view": "slice_xy",
       "color": "group"
     },
     {
-      "arm": "long_low",
+      "arm": "long_t12000_v005",
       "solver": "jeske23",
       "view": "slice_xy",
       "color": "group"
     },
     {
-      "arm": "long_high",
+      "arm": "long_t12000",
       "solver": "jeske23",
       "view": "iso",
       "color": "group"
     },
     {
-      "arm": "long_low",
+      "arm": "long_t12000_v005",
       "solver": "jeske23",
       "view": "iso",
       "color": "group"
@@ -195,22 +195,22 @@
   ],
   "keyframe_panels": [
     {
-      "arm": "long_high",
+      "arm": "long_t12000",
       "solver": "jeske23",
       "view": "slice_xy"
     },
     {
-      "arm": "long_low",
+      "arm": "long_t12000_v005",
       "solver": "jeske23",
       "view": "slice_xy"
     },
     {
-      "arm": "long_high",
+      "arm": "long_t12000",
       "solver": "jeske23",
       "view": "iso"
     },
     {
-      "arm": "long_low",
+      "arm": "long_t12000_v005",
       "solver": "jeske23",
       "view": "iso"
     }

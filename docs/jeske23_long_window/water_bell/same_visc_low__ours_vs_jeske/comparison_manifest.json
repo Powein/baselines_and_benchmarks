@@ -1,21 +1,27 @@
 {
   "runs": [
     {
-      "arm": "long_low",
+      "arm": "long_fixed_gamma",
       "solver": "sphipc_cuda",
-      "case_sha256": "b9c5a774cf6ae32f80daef6005d44cc39546e87387b4a2a1215fb54a6850f7a2",
-      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_low/sphipc_cuda/base/20261203T121102Z_b6e9bddb"
+      "case_sha256": "68ff0b0b634c1eb5a9641f113a0bb7651770f1f031522b9b1fb09e6ad56bf6b4",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_fixed_gamma/sphipc_cuda/base/20261203T134649Z_1a307f22"
     },
     {
-      "arm": "long_low",
+      "arm": "long_t12000_v005",
       "solver": "jeske23",
-      "case_sha256": "b9c5a774cf6ae32f80daef6005d44cc39546e87387b4a2a1215fb54a6850f7a2",
-      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_low/jeske23/base/20261203T114416Z_262647b8"
+      "case_sha256": "1881bbed364acfa81869dba099551a2a9b4ddc0ce97216b9954b573a3b87155c",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000_v005/jeske23/base/20261203T135002Z_12b5e672"
     }
   ],
   "solver_sha256": {
     "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
     "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "image_sha256": {
+    "endpoint_views.png": "f837a11b9443929dcf1dae9a4bb8059b0bdc14909691773a2c347ffac9174e38",
+    "comparison_keyframes.png": "8658e03f4fa00dbf27fc4ff4f701b2544b8093f6a3f50a134364bc976b001862",
+    "comparison_curves.png": "2d6475fc36f930b255a7cac6d7e90bcd916983126192097bf88355693c01b0b9"
+  },
+  "playback_json_fingerprint": "a1623ab71190def2a1180e8a441fbd7d0c078913ab350df8885ccfa21383e95e"
 }

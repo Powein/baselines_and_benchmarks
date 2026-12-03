@@ -16,5 +16,11 @@
   "solver_sha256": {
     "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "image_sha256": {
+    "endpoint_views.png": "1785b00d184fd41aa2a1303ccea66333776f2314ed407c85000ed6d74a9dc3f9",
+    "comparison_keyframes.png": "8aad231a11043bc57db0877ea7439e806faf09516e96adcdaeed85b7242810a8",
+    "comparison_curves.png": "0a5887fd50754b22effe8975007919935ef9a501d6dd16319ff739300966a379"
+  },
+  "playback_json_fingerprint": "cba3ad5df8685470c9c66a1dc38b52d5b471964764ef8ba35be15a51e4c55729"
 }

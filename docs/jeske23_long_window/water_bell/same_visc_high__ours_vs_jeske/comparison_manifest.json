@@ -7,15 +7,84 @@
       "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_high/sphipc_cuda/base/20261203T114354Z_cc6fb270"
     },
     {
-      "arm": "long_high",
+      "arm": "long_t12000",
       "solver": "jeske23",
-      "case_sha256": "740931e884af78607707801e63432886e400c47cda05b2042a411c1b7eb61792",
-      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_high/jeske23/base/20261203T114354Z_99d19314"
+      "case_sha256": "63f7707ddf80e725bfa7ae62d873c75c6d66b4b91faa6afcbc4cce7bd6050940",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000/jeske23/base/20261203T134914Z_ec50c9db"
     }
   ],
   "solver_sha256": {
     "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
     "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
   },
-  "video": "comparison_side_by_side.mp4"
+  "video": "comparison_side_by_side.mp4",
+  "inlet_controls": [
+    {
+      "arm": "long_equal",
+      "solver": "jeske23",
+      "case_sha256": "222e6b97ac7f8f57e9e0eaa1a577b8b2bd309e2e3ac6bec61bed6b43fd204662",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_equal/jeske23/base/20261203T134738Z_bcc49140",
+      "wall_occupancy": {
+        "empty_cells": 969,
+        "total_cells": 2016
+      }
+    },
+    {
+      "arm": "long_high",
+      "solver": "jeske23",
+      "case_sha256": "740931e884af78607707801e63432886e400c47cda05b2042a411c1b7eb61792",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_high/jeske23/base/20261203T114354Z_99d19314",
+      "wall_occupancy": {
+        "empty_cells": 1122,
+        "total_cells": 2016
+      }
+    },
+    {
+      "arm": "long_t12000_equal",
+      "solver": "jeske23",
+      "case_sha256": "e442ffefbf71449e0b0fc1f060debb63075581cfdf03656ebfe7dde5c6f734cb",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000_equal/jeske23/base/20261203T134938Z_10532dc7",
+      "wall_occupancy": {
+        "empty_cells": 164,
+        "total_cells": 2016
+      }
+    },
+    {
+      "arm": "long_t12000",
+      "solver": "jeske23",
+      "case_sha256": "63f7707ddf80e725bfa7ae62d873c75c6d66b4b91faa6afcbc4cce7bd6050940",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t12000/jeske23/base/20261203T134914Z_ec50c9db",
+      "wall_occupancy": {
+        "empty_cells": 102,
+        "total_cells": 2016
+      }
+    },
+    {
+      "arm": "long_t15000",
+      "solver": "jeske23",
+      "case_sha256": "c1a8365e2c0298fc5c92b0a3bfc5b2a66486bb524d411c0f75401e69450fe553",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t15000/jeske23/base/20261203T134649Z_4266c3e0",
+      "wall_occupancy": {
+        "empty_cells": 5,
+        "total_cells": 2016
+      }
+    },
+    {
+      "arm": "long_t20000",
+      "solver": "jeske23",
+      "case_sha256": "a029784f108067aceca4e84cde99916de8a835dcf626a84a8d8e8cf245df9483",
+      "path": "../../../../runs/jeske23_long_window/single/jeske_water_bell/long_t20000/jeske23/base/20261203T134713Z_bd3f0e30",
+      "wall_occupancy": {
+        "empty_cells": 3,
+        "total_cells": 2016
+      }
+    }
+  ],
+  "image_sha256": {
+    "endpoint_views.png": "20670974c00cccf06c1097eef8a4488b17ddb45a1973eef66abc6e9daaea5667",
+    "comparison_keyframes.png": "f01efc1d4c9307366073f90f4982d420fabb6124930b28c34b94d5135a45ff78",
+    "comparison_curves.png": "c49cf3799b4a8c14a48df01181a1729d2b59ca5b14f01cb3fd1e81af2ef20458",
+    "inlet_controls.png": "045d79922b2623388bfff0f8e746d571ef27b2fe23096bca1202ddcb4e81c560"
+  },
+  "playback_json_fingerprint": "2da9b07769d68da226b54afdf5d0f909289b188466b3783092aff142fdd33c8e"
 }
