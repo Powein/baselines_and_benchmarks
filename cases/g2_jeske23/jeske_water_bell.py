@@ -39,8 +39,10 @@ def build_case(resolution):
     arms["long_v005"] = {**long, viscosity: .005}
     arms["long_fixed_gamma"] = {**arms["long_high"], "physics.nu": 1e-6}
     tension = "external_baselines.splishsplash.jeske23.surfaceTension"
-    for coefficient in (15000, 20000):
+    for coefficient in (12000, 15000, 20000):
         arms[f"long_t{coefficient}"] = {**long, tension: float(coefficient)}
     equal = extended_window(spec, .24, speeds=(speed, speed), bounds=bounds)
     arms["long_equal"] = {**long, **equal}
+    arms["long_t12000_equal"] = {**arms["long_t12000"], **equal}
+    arms["long_t12000_v005"] = {**arms["long_t12000"], viscosity: .005}
     return spec
