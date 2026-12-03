@@ -1,0 +1,217 @@
+{
+  "solver": {
+    "version": "0.1.0",
+    "git_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+    "source_state": "clean",
+    "build_type": "Release",
+    "compiler": "GNU 16.2.0",
+    "model": "joint_operator_reference",
+    "material_trace_version": 1,
+    "prescribed_support_version": 1,
+    "precision": "double",
+    "solver_id": "next_cuda",
+    "backend": "cuda",
+    "device": "NVIDIA GeForce RTX 4090",
+    "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "benchmark_commit": "c47db9afc43287c33bd85251db9760e5624873ba",
+  "driver": "610.88",
+  "build": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "SPHIPC_BUILD_NEXT": true,
+    "SPHIPC_NEXT_CUDSS": true,
+    "SPHIPC_PAPER_AUDIT": true
+  },
+  "precision": "FP64",
+  "baseline_solver": "70f3a3e62b200a99cf95ac8d246cc4d1b0289b0d",
+  "run_command": "python -m sphbench run <baseline case_bundle> --solver sphipc_cuda --no-preview --timeout-s 1200 --runs-root runs/phase3_closeout",
+  "gpu_execution": "serial; base resolution; original full physical windows",
+  "ctest": {
+    "passed": 42,
+    "failed": 0,
+    "wall_s": 61.62,
+    "log": "ctest.txt",
+    "log_sha256": "16235de4bc5ef73e7d2fbf43b3061dedadb74e8f132d20e1662e44496455392b"
+  },
+  "pytest": {
+    "passed": 48,
+    "failed": 0,
+    "wall_s": 21.13,
+    "log": "pytest.txt",
+    "log_sha256": "92f932a8969007627bd25253897a225260effbea29280d5f07162aa39d109117"
+  },
+  "dry_cpu": {
+    "dry": {
+      "audit": {
+        "accepted_segments": 8,
+        "expected_segments": 8,
+        "completed_frames": 8,
+        "expected_frames": 8,
+        "end_s": 0.016,
+        "fluid_solid_hits": 0,
+        "solid_solid_hits": 0,
+        "tet_segment_failures": 0,
+        "min_endpoint_det_F": 0.9999988000502706,
+        "min_segment_det_F": 0.9999893985744087
+      },
+      "sha256": {
+        "accepted_x.f64": "48362d29addb752db468f77e793a647a458093b8c4832823dfcd60aae98bb452",
+        "final_state/state_8/x.bin": "6a25c3371751d67f065eed51a7c183a4768c5be4ecfe8165b071c069517336db",
+        "final_state/state_8/v.bin": "fadd268423bd7a355619061f5f793abf08dcbefa653dca4e2d097f601df6b72c"
+      }
+    },
+    "dry_p2": {
+      "audit": {
+        "accepted_segments": 8,
+        "expected_segments": 8,
+        "completed_frames": 8,
+        "expected_frames": 8,
+        "end_s": 0.00020000000000000004,
+        "fluid_solid_hits": 0,
+        "solid_solid_hits": 0,
+        "tet_segment_failures": 0,
+        "min_endpoint_det_F": 0.4462505144862021,
+        "min_segment_det_F": 0.038999999999999986
+      },
+      "sha256": {
+        "accepted_x.f64": "c2eba0702e4ff01cd30b65733a6774fe716b7ce193f129dff4a9d7b0607c5efa",
+        "final_state/state_8/x.bin": "c8e16bf0b6b4605f37c0cc5a4803af80c44ff69f7ba71997d557e7c123cb196f",
+        "final_state/state_8/v.bin": "96eada4c655ad330d5e46fc52989c59c4ba9bb66b4b0979256fe73768836b1a4"
+      }
+    }
+  },
+  "dry_reference": "../../phase3_signed/dry.json",
+  "frozen_cuda_original_residual": {
+    "drop": {
+      "pcg": 1.1892554972615473e-13,
+      "direct": 2.9690032060826313e-16
+    },
+    "frog": {
+      "pcg": 7.915405107690969e-12,
+      "direct": 4.1257375389552495e-15
+    },
+    "plunger": {
+      "pcg": 5.906610960093431e-12,
+      "direct": 6.272214942368161e-15
+    },
+    "direct": {
+      "pcg": 8.062497212894068e-16,
+      "direct": 8.07318024317001e-16
+    }
+  },
+  "coating_profile": {
+    "window": "soft_wettable_upper, press, 0-3 ms",
+    "host_method": "Temporary host timers with 10,000 fluid-solid direction CCD iterations in both runs. Operator wrapping starts at the return of Integrator::evaluate and ends at the return of cuda_operator, including waits for pending GPU work. Retry and direction overhead is signed_direction wall time minus the final successful solve_shifted time.",
+    "cupti_method": "Separate executions of the same three press frames with CUPTI kernel activity tracing.",
+    "host_clock": [
+      {
+        "build": "before_warp",
+        "run": "runs/phase3_closeout_profile/single/g1_coating_swap/soft_wettable_upper/sphipc_cuda/base/20261203T034848Z_ce1f4f3d",
+        "exe_sha256": "387981eda52ce6b395c1dd70acd3fb72596f7140d1dcf5f1c8c1940a356665cc",
+        "signed_directions": 81,
+        "accepted_s": 17.679639,
+        "other_s": 9.30299,
+        "linear_s": 0.942796,
+        "cover_and_clear_s": 0.004259,
+        "operator_wrap_and_wait_s": 9.116205,
+        "retry_and_direction_overhead_s": 0.427121,
+        "final_linear_attempt_s": 0.503492,
+        "solution_observer_s": 0.052613,
+        "solid_factorizations": 0
+      },
+      {
+        "build": "after_warp",
+        "run": "runs/phase3_closeout_warp_profile/single/g1_coating_swap/soft_wettable_upper/sphipc_cuda/base/20261203T035349Z_8fb12494",
+        "exe_sha256": "e68b91f17dd6a7d3f40a078aec32d439b67a962152ea54806a52c1de3c350470",
+        "signed_directions": 82,
+        "accepted_s": 8.171786,
+        "other_s": 1.237671,
+        "linear_s": 0.960664,
+        "cover_and_clear_s": 0.004102,
+        "operator_wrap_and_wait_s": 0.567744,
+        "retry_and_direction_overhead_s": 0.442296,
+        "final_linear_attempt_s": 0.509073,
+        "solution_observer_s": 0.039383,
+        "solid_factorizations": 0
+      }
+    ],
+    "cupti": [
+      {
+        "job": "runs/phase3_closeout_profile/cupti-press",
+        "exe_sha256": "fba0d200cffeff53b4bf05c16100a7bf749f5fc8d854de9f696ea7d5472257ac",
+        "events_sha256": "d381455b4c1b20ea69ccc16e66f74925b864c4484a4eb3b7173c4a2835e8aa2f",
+        "signed_wall_count": 176,
+        "signed_wall_s": 11.62229848,
+        "advance_solid_count": 0,
+        "advance_pcg_s": 0.763670932
+      },
+      {
+        "job": "runs/phase3_closeout/cupti-press",
+        "exe_sha256": "4cf0843b3de91f80f8bdf7e379e5b0538432dbd2647d19f570a189716140bc64",
+        "events_sha256": "9a6093f45b26eb49b88e516baaa2753799916c7991c226183b0dfda1b292bbfa",
+        "signed_wall_count": 174,
+        "signed_wall_s": 0.888873944,
+        "advance_solid_count": 0,
+        "advance_pcg_s": 0.757771058
+      }
+    ]
+  },
+  "group1": {
+    "arms": 18,
+    "baseline_native_s": 2724.529,
+    "closeout_native_s": 1615.265,
+    "speedup": 1.686738,
+    "stages": 22,
+    "accepted": 2329,
+    "rejected": 3,
+    "matched_input_arrays": 216,
+    "fluid_solid_hits": 0,
+    "solid_solid_hits": 0,
+    "tet_segment_failures": 0,
+    "max_particle_change_kg": 0.0,
+    "max_active_mass_drift": 0.0,
+    "shifted_true_relative_residual_max": 9.999941764123554e-05,
+    "unshifted_true_relative_residual_max": 383.7114992652414
+  },
+  "rejections": [
+    {
+      "case": "g1_sessile_drop",
+      "arm": "angle_120",
+      "stage": "advance",
+      "start_ms": 0.0,
+      "end_ms": 0.32,
+      "reason": "Newton iteration cap: velocity_step=4.30285e-03, gradient_norm=7.47695e-14, last_alpha=1.00000e+00"
+    },
+    {
+      "case": "g1_droplet_coalescence",
+      "arm": "asymmetric_radii",
+      "stage": "advance",
+      "start_ms": 0.0,
+      "end_ms": 0.32,
+      "reason": "Newton iteration cap: velocity_step=2.26636e-04, gradient_norm=7.81462e-16, last_alpha=1.00000e+00"
+    },
+    {
+      "case": "g1_droplet_coalescence",
+      "arm": "asymmetric_radii",
+      "stage": "advance",
+      "start_ms": 0.32,
+      "end_ms": 0.64,
+      "reason": "Newton iteration cap: velocity_step=2.58431e-04, gradient_norm=9.20076e-16, last_alpha=1.00000e+00"
+    }
+  ],
+  "coating_final": {
+    "soft_wettable_upper": {
+      "counts": {
+        "lower": 477,
+        "upper": 257
+      },
+      "upper_fraction": 0.35013623978201724
+    },
+    "soft_wettable_lower": {
+      "counts": {
+        "lower": 734
+      },
+      "upper_fraction": 0.0
+    }
+  }
+}

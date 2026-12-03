@@ -72,3 +72,27 @@ Newton 按接受段计，PCG 按返回方向的全部成功线性求解计（含
 | 自由滴 | [图板](phase3_group1/g1_cube_to_sphere/comparison_keyframes.png) | [曲线](phase3_group1/g1_cube_to_sphere/comparison_curves.png) | [表](phase3_group1/g1_cube_to_sphere/comparison_table.md) · [CSV](phase3_group1/g1_cube_to_sphere/comparison_table.csv) | [MP4](phase3_group1/g1_cube_to_sphere/comparison_side_by_side.mp4) | [CSV](phase3_group1/g1_cube_to_sphere/native_diagnostics.csv) |
 | 双滴合并 | [图板](phase3_group1/g1_droplet_coalescence/comparison_keyframes.png) | [曲线](phase3_group1/g1_droplet_coalescence/comparison_curves.png) | [表](phase3_group1/g1_droplet_coalescence/comparison_table.md) · [CSV](phase3_group1/g1_droplet_coalescence/comparison_table.csv) | [MP4](phase3_group1/g1_droplet_coalescence/comparison_side_by_side.mp4) | [CSV](phase3_group1/g1_droplet_coalescence/native_diagnostics.csv) |
 | 涂层互换 | [图板](phase3_group1/g1_coating_swap/comparison_keyframes.png) | [曲线](phase3_group1/g1_coating_swap/comparison_curves.png) | [表](phase3_group1/g1_coating_swap/comparison_table.md) · [CSV](phase3_group1/g1_coating_swap/comparison_table.csv) | [MP4](phase3_group1/g1_coating_swap/comparison_side_by_side.mp4) | [CSV](phase3_group1/g1_coating_swap/native_diagnostics.csv) |
+
+## Phase 3 收口复测 · 2026-12-03
+
+RTX 4090 上，**18 臂原生求解合计从 45.41 降至 26.92 分钟，节省 40.7%**。对照为本报告的 `70f3a3e`，收口版为 `f0f0111`。基准仓 `c47db9a` 逐臂重放同一输入，216 份初始数组的 SHA-256 全部吻合。表中墙钟包含拒步重算并按阶段求和，几何耗时取接受步的 `joint_timing.csv`。[18 臂逐项对照与运行目录](phase3_group1/closeout/arms.csv)
+
+| 代表臂 | 原生墙钟 s，前 → 后 | 接受步几何 s，前 → 后 | 末态读数，前 → 后 |
+| --- | ---: | ---: | --- |
+| 静滴 / 零张力 | 128.64 → 26.50 | 92.975 → 0.145 | 表观角 11.57° → 11.57° |
+| 静滴 / 30° | 380.11 → 106.27 | 204.983 → 0.200 | 表观角 15.02° → 15.11° |
+| 静滴 / 60° | 114.92 → 69.59 | 24.183 → 0.034 | 表观角 52.08° → 50.78° |
+| 静滴 / 120° | 104.94 → 50.02 | 33.223 → 0.015 | 表观角 108.25° → 110.60° |
+| 涂层 / 亲水下板 | 221.03 → 113.23 | 36.533 → 2.726 | 上板占比 0% → 0% |
+| 涂层 / 亲水上板 | 447.66 → 163.50 | 22.096 → 3.782 | 上板占比 34.88% → 35.01% |
+| 毛细管 / `water_like` | 543.69 → 425.83 | 42.791 → 4.761 | 液位差 +4.806 → +4.803 mm |
+
+**方向 CCD。** Newton 试探使用 10,000 次 Tight Inclusion 迭代预算和 0.8 保守缩放，可提前返回较短的安全步长，极小碰撞时间走库内复查。零张力与 30° 静滴分别命中 38、64 次，单个接受步的几何耗时峰值分别从 22.53、37.35 秒降至 **39.2、16.8 毫秒**。接受弦段使用 `0.1 × ccd_tol`、1,000 万次预算和 1.0 缩放，检查包含端点。
+
+**亲水上板。** 在 0–3 ms 压合窗，优化前的主机计时把 9.30 秒归入 `other_s`，其中 9.12 秒落在当前线性化结束到 CUDA 算子准备完毕之间。失败重解及方向管理计入 `linear_s`，用时 0.43 秒。CUPTI 定位到异步组装壁面曲率的 `signed_wall`。改为一个 warp 分担一个粒子的壁面采样后，该核累计从 11.62 降至 0.89 秒（176 → 174 次调用），同期算子准备与等待降至 0.57 秒。130 ms 全窗的 `other_s` 从 **222.05 降至 21.38 秒**，接受步总耗时从 423.15 降至 156.06 秒。移位重试为 1,791 → 1,628 次，两轮全窗记录的固体主块分解次数均为零。末态上板粒子从 256 增至 257，总数 734。[主机计时、CUPTI 与逐粒归属复核](phase3_group1/closeout/qualification.json)
+
+**回归。** 22 个原生阶段、2,329 个接受段的独立审计为流固穿透 0、固固相交 0、四面体反转 0。所有臂的活跃液体质量漂移与单粒子质量变化均为零。全批拒步从 2 增至 3 次，120° 静滴首步一次，不等半径双滴前两步各一次，均触及原 Newton 上限后拆半完成。生产移位方程的最大真相对残差为 9.99994×10⁻⁵。未移位方程的最大读数从 107.6 升至 383.7，出现在零张力静滴 `step_id=40` 的移位方向（λ = 2.184）。
+
+冻结对拍直接提取润湿项，避免零润湿样例中两次液气 Hessian 累加相减的舍入误差。四个冻结系统代回原方程的残差均低于 8×10⁻¹²。干态 P1 / P2 各八段的接受坐标、末态位置和速度与存档逐字节吻合。含 PaperAudit、`solver_parameters` 的 CTest 42/42，pytest 48/48。[CTest](phase3_group1/closeout/ctest.txt) · [pytest](phase3_group1/closeout/pytest.txt)
+
+五个套件的完整读数见 [静滴](phase3_group1/closeout/g1_sessile_drop.csv) · [涂层互换](phase3_group1/closeout/g1_coating_swap.csv) · [毛细管](phase3_group1/closeout/g1_capillary_tube.csv) · [自由滴](phase3_group1/closeout/g1_cube_to_sphere.csv) · [双滴合并](phase3_group1/closeout/g1_droplet_coalescence.csv)。
