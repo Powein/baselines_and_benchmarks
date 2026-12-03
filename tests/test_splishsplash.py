@@ -132,3 +132,14 @@ def test_paper_bell_has_two_opposed_jets_and_chain_a_right_angle(tmp_path):
         assert [g["name"] for g in case["groups"] if g["kind"] == "wall"] == ["port1", "port2"]
         arrays = load_arrays(bundle, case)
         assert not arrays["active_initial"].any()
+
+
+def test_disk_lattice_preserves_in_plane_rotation(plugins):
+    from scipy.spatial.transform import Rotation
+    from sphbench_splash.adapter import disk_emitter
+
+    tangent = [0., 2**-.5, 2**-.5]
+    disk = disk_emitter(dict(normal=[2., 0., 0.], tangent=[1., 2., 2.], velocity=[1., 0., 0.], shape="disk",
+                             p1=2.5, spacing=1., origin=[0., 0., 0.], t_start=0., t_end=1.), 1., 1., 1.)
+    rot = Rotation.from_rotvec(np.asarray(disk["rotationAxis"])*disk["rotationAngle"])
+    np.testing.assert_allclose(rot.apply([0., 1., 0.]), tangent)

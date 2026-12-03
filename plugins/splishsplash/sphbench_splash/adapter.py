@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 import psutil
+from scipy.spatial.transform import Rotation
 
 from sphbench.adapters import SolverAdapter
 from sphbench.io import read_json, save_json, sha256
@@ -31,7 +32,7 @@ def write_points(path, positions, velocities):
 
 def disk_emitter(e, dx, length, clock):
     normal = np.asarray(e["normal"], float)
-    normal /= np.linalg.norm(normal)
+    normal = normal / np.linalg.norm(normal)
     speed = np.dot(e["velocity"], normal)
     width = round(2*e["p1"]/dx)
     if (e["shape"] != "disk" or width < 1 or not np.isclose(e["spacing"], dx)
@@ -43,9 +44,19 @@ def disk_emitter(e, dx, length, clock):
         raise ValueError("The native disk must reproduce the bundle's centered emission lattice and layer flux")
     axis = np.cross([1., 0., 0.], normal)
     axis = axis/np.linalg.norm(axis) if np.linalg.norm(axis) > 1e-12 else np.array([0., 0., 1.])
+    angle = math.acos(np.clip(normal[0], -1., 1.))
+    tangent = np.asarray(e["tangent"], float)
+    tangent = tangent - np.dot(tangent, normal)*normal
+    tangent /= np.linalg.norm(tangent)
+    lateral = Rotation.from_rotvec(axis*angle).as_matrix()[:, 1:]
+    # Quarter turns preserve this square disk lattice and the upstream axial rotations.
+    if not np.isclose(np.max(np.abs(tangent @ lateral)), 1., atol=1e-12, rtol=0.):
+        rot = Rotation.from_matrix(np.column_stack((normal, tangent, np.cross(normal, tangent)))).as_rotvec()
+        angle = np.linalg.norm(rot)
+        axis = rot/angle
     return dict(id="Fluid", type=1, width=width, velocity=float(speed*clock/length),
                 translation=(np.asarray(e["origin"])/length).tolist(), rotationAxis=axis.tolist(),
-                rotationAngle=math.acos(np.clip(normal[0], -1., 1.)),
+                rotationAngle=angle,
                 emitStartTime=e["t_start"]/clock, emitEndTime=e["t_end"]/clock)
 
 
