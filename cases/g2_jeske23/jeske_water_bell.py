@@ -20,13 +20,15 @@ def build_case(resolution):
     layer_count = spec["fluid"][1]["slots"] // original_layers
     # With equal outlet areas, the momentum flux is proportional to u_out*u_mid.
     # Equating this flux instead of the centre speed requires half the speed shift.
-    for name, delta in (("balanced", shift), ("momentum", shift/2)):
-        balance = {"emitters.0.velocity.1": -(speed-delta), "emitters.1.velocity.1": speed+delta,
-                   "fluid.1.slots": layer_count * (math.ceil(duration * (speed+delta) / dx) + 1)}
-        if name == "balanced":
-            arms[name] = balance
-        arms[name+"_g28_nu200"] = {**balance, "physics.surface_tension": .28, "physics.nu": 2e-4,
-                                   "emitters.0.clearance": .42*dx, "emitters.1.clearance": .42*dx}
-    arms["momentum_g18_nu050"] = {**arms["momentum_g28_nu200"],
-                                  "physics.surface_tension": .18, "physics.nu": 5e-5}
+    def split(delta):
+        return {"emitters.0.velocity.1": -(speed-delta), "emitters.1.velocity.1": speed+delta,
+                "fluid.1.slots": layer_count * (math.ceil(duration * (speed+delta) / dx) + 1)}
+
+    arms["balanced"] = split(shift)
+    for arm, delta, gamma, nu, clearance in (("balanced_g28_nu200", shift, .28, 2e-4, .42),
+                                             ("momentum_g28_nu200", shift/2, .28, 2e-4, .42),
+                                             ("momentum_g18_nu050", shift/2, .18, 5e-5, .42),
+                                             ("trim_g18_nu050", .75*shift, .18, 5e-5, .40)):
+        arms[arm] = {**split(delta), "physics.surface_tension": gamma, "physics.nu": nu,
+                     "emitters.0.clearance": clearance*dx, "emitters.1.clearance": clearance*dx}
     return spec

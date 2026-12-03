@@ -1,0 +1,10 @@
+{
+  "suite_id": "jeske_bell_alignment",
+  "case_id": "jeske_water_bell",
+  "resolution": "base",
+  "baseline_arm": "trim_g18_nu050",
+  "arms": ["trim_g18_nu050"],
+  "varied_fields": {},
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["jeske23", "sphipc_cuda"]
+}
