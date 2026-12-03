@@ -2,9 +2,9 @@
 
 本仓提供受控算例、SI 输入导出、求解器适配、独立几何审计、物理测量和可视化。当前主线在 `sphandipc` 修复表面能、湿接触和 CUDA 求解器。本仓沿 `main` 小步更新算例与工具，负责原生接口联调和验收。[主仓入口](../sphandipc/AGENTS.md) · [跨仓联调入口](docs/04_code_agent_prompts.md)
 
-**当前唯一有效的对比基线是 Phase 2R-1。** Group 1 五个算例共有 18 个完整 base CUDA 对照臂。Group 2 案例可运行，现行记录为输入核验和原生初态体检。正式报告包含曲线、表格及本地回放入口。[Phase 2R-1 报告](docs/07_phase2r1_results.md) · [表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）· [算例目录](docs/03_benchmark_catalog_and_baselines.md)
+Group 2 的液冠、绕球射流、双射流与水钟按膜厚和发射周期重标定。报告收录 RTX 4090 上的实测读数、三档输入核验、六时刻图板及本地回放。[Group 2 实跑报告](docs/11_group2_mesoscale_results.md) · [算例目录](docs/03_benchmark_catalog_and_baselines.md)
 
-阶段 3 用完整带符号 Hessian 和自适应质量移位重跑了同一批 18 个 CUDA 臂，原生耗时从 274.71 降至 45.41 分钟，拒步从 182 降至 2。晨报列出各臂实测、涂层互换的断桥差异和五套本地影片。[阶段 3 晨报](docs/10_phase3_group1_results.md) · [CPU 门控](docs/phase3_convergence_report.md)
+Group 1 的 18 臂 CUDA 基线和收口复测见 [Phase 3 报告](docs/10_phase3_group1_results.md)。材料选择和历史对照见 [Phase 2R-1 报告](docs/07_phase2r1_results.md)、[表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）及 [CPU 门控](docs/phase3_convergence_report.md)。
 
 阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
 
