@@ -1,0 +1,30 @@
+{
+  "method": "independent native geometry replay of the accepted prefix",
+  "passed": true,
+  "full_window": false,
+  "stages": [
+    {
+      "stage": "advance",
+      "reviewed_segments": 180,
+      "reviewed_end_s": 0.02159999999999996,
+      "accepted_segments": 181,
+      "expected_segments": null,
+      "completed_frames": 180,
+      "expected_frames": 224,
+      "end_s": 0.021719999999999958,
+      "fluid_solid_hits": 0,
+      "solid_solid_hits": 0,
+      "tet_segment_failures": 0,
+      "min_endpoint_det_F": 1,
+      "min_segment_det_F": 1,
+      "spawned_particles": 19713,
+      "despawned_particles": 0,
+      "max_active_particles": 19713,
+      "spawn_clearance_failures": 0
+    }
+  ],
+  "fluid_solid_ccd_hits": 0,
+  "solid_solid_ccd_hits": 0,
+  "tet_inversion_failures": 0,
+  "spawn_clearance_failures": 0
+}

@@ -10,7 +10,9 @@
   "canonical_base": {
     "completed": 17
   },
-  "optional_standard": {},
+  "optional_standard": {
+    "partial": 1
+  },
   "superseded_clock_trial": {
     "path": "runs/group2_mesoscale/single/g2_water_bell/high_gamma_closed/sphipc_cuda/base/20261203T045720Z_5514e287",
     "case_sha256": "c1479b8599a4e8de94821d45d9b5bdda1927d0b5482fea1874e1076ddf6de3de",
@@ -305,6 +307,24 @@
       "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
       "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051917Z_8d7f42c7",
       "control_fingerprint": "e4c32d44e4b983f21ef7d11b08acbc9df8486f95bda7157c35ee934a989667d6"
+    },
+    {
+      "case": "g2_water_bell",
+      "arm": "standard_bell",
+      "tier": "standard",
+      "status": "partial",
+      "path": "runs/group2_standard/g2_water_bell/20261203T065336Z_11d7794b/g2_water_bell/standard_bell/sphipc_cuda/standard/20261203T065336Z_abe8d2a7",
+      "case_sha256": "b6cb62c20ba347621143238fcf29de6c6478430873c2a6d63f4db6ad2cfd1af3",
+      "benchmark_version": {
+        "package_version": "0.1.0",
+        "git_commit": "5bc95686da990285fb228d565664faec419002d3",
+        "dirty": true
+      },
+      "executable_sha256": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e",
+      "solver_commit": "f0f0111615ca73b37ac1061f178240de76e3f991",
+      "verified_suite": "runs/group2_clock_verify/g2_water_bell/20261203T051922Z_37822de7",
+      "control_fingerprint": "ff3e2b67851afe8df228665ca78243574cc8479e5efe750278d60bb6d25059c1",
+      "prefix_review": "docs/group2_mesoscale/water_bell_standard"
     }
   ]
 }
