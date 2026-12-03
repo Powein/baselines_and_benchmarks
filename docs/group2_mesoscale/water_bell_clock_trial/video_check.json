@@ -1,0 +1,14 @@
+{
+  "frames": 90,
+  "fps": 24.0,
+  "size": [
+    1284,
+    430
+  ],
+  "first_s": 0,
+  "last_s": 0.02392319999999997,
+  "sha256": "ed096653717ff76da0f6eec58157b065d9ba47f9dafd5cacaa479b5bdcb5b83b",
+  "bytes": 97094,
+  "status": "partial",
+  "target_s": 0.02688
+}

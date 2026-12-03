@@ -146,7 +146,13 @@ def dispatch(args, paths):
         return measure(run)
     if args.command == "preview":
         from .visuals import render
-        return render([run], args.out.resolve() if args.out else run / "preview")
+        source = run
+        if not (run/"standard_trajectory").is_dir():
+            meta = read_json(run/"run_meta.json")
+            adapter = adapters(paths)[meta["solver"]]
+            if meta["status"] == "partial" and hasattr(adapter, "prepare_prefix_review"):
+                source = adapter.prepare_prefix_review(run)
+        return render([source], args.out.resolve() if args.out else run / "preview")
     if args.command == "export-review":
         from .review import export_review
         return export_review(run, args.stride, args.with_tets)

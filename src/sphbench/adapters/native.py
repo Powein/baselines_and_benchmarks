@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 from contextlib import ExitStack
 from pathlib import Path
@@ -13,7 +14,7 @@ import trimesh
 
 from . import SolverAdapter
 from ..assets.fluid_sampler import signed_distance
-from ..io import csv_rows, read_json, save_json, sha256
+from ..io import csv_rows, fingerprint, read_json, save_json, sha256
 from ..ir import load_arrays, stage_steps, validate
 from ..particles import dynamic, write_boundaries
 from ..trajectory import Frame, write_trajectory
@@ -82,7 +83,7 @@ def _wall_loads(files, job, face_groups, ng, times):
             raise ValueError("Wall reaction trace extends beyond accepted clock")
 
 
-def _clock(job, stage):
+def _clock(job, stage, *, closed_prefix=False):
     previous, times = 0.0, []
     trace = csv_rows(job / "accepted_trace.csv")
     for row in csv_rows(job / "steps.csv"):
@@ -105,6 +106,8 @@ def _clock(job, stage):
             raise ValueError(f"Inconsistent outer frame in {job}")
         outer[j-1] = True
         last = j
+    if closed_prefix and outer.sum() <= stage_steps(stage):
+        return np.asarray(times[:last]), outer[:last]
     if last != len(times) or outer.sum() != stage_steps(stage):
         raise ValueError(f"Incomplete stage {job.name}")
     return np.asarray(times), outer
@@ -327,14 +330,16 @@ class Native(SolverAdapter):
             save_json(run_dir / "cost.json", cost)
         return cost
 
-    def export_standard_trajectory(self, bundle, work, run_dir):
+    def export_standard_trajectory(self, bundle, work, run_dir, *, prefix_clocks=None):
         m = read_json(bundle / "case.json")
         a = load_arrays(bundle, m)
         n, nf = m["counts"]["nodes"], m["counts"]["liquid_slots"]
-        clocks = [_clock(work / stage["name"], stage) for stage in m["stages"]]
+        bounded = prefix_clocks is not None
+        clocks = prefix_clocks if bounded else [_clock(work / stage["name"], stage) for stage in m["stages"]]
         pool = dynamic(m)
         ng = len(m["groups"])
-        loads = bool(m["counts"]["surface_triangles"]) and all((work/s["name"]/"wall_frames.csv").is_file() for s in m["stages"])
+        loads = bool(m["counts"]["surface_triangles"]) and all(
+            (work/s["name"]/"wall_frames.csv").is_file() for s in m["stages"][:len(clocks)])
         face_groups = a["body_id"][a["surface"][:,0]]
 
         def frames():
@@ -348,7 +353,8 @@ class Native(SolverAdapter):
                 job = work / stage["name"]
                 previous = np.fromfile(job / "input/x_initial.bin", "<f8").reshape(n, 3)
                 rho_path = job / "accepted_rho.f64"
-                if rho_path.stat().st_size != len(times)*nf*8:
+                rho_size, required = rho_path.stat().st_size, len(times)*nf*8
+                if rho_size < required or (not bounded and rho_size != required):
                     raise ValueError(f"Truncated accepted densities in {job}")
                 with ExitStack() as files:
                     xs = files.enter_context((job / "accepted_x.f64").open("rb"))
@@ -380,9 +386,9 @@ class Native(SolverAdapter):
                                     next(reactions) if loads else None)
                         previous, prev_t = x, t
                         outer_id += int(outer[j])
-                    if pool and (event or masks.read(1)):
+                    if pool and not bounded and (event or masks.read(1)):
                         raise ValueError("Particle stream extends beyond accepted clock")
-                    if loads:
+                    if loads and not bounded:
                         next(reactions, None)  # Exhaust the indices and check for trailing rows.
                 offset += float(times[-1])
         count = 1 + sum(len(t) for t, _ in clocks)
@@ -394,6 +400,70 @@ class Native(SolverAdapter):
                                      rho="accepted native samples; initial density unavailable (NaN)",
                                      activity="native endpoint mask and birth events" if pool else "all slots active",
                                      wall_force_N="sum of IPC barrier and wall exchange reactions grouped by face body, initial NaN"))
+
+    def prepare_prefix_review(self, run):
+        """Build a separate portable review through the last certified outer boundary."""
+        from ..metrics import measure
+
+        bundle, work, review = run/"case_bundle", run/"native_raw", run/"accepted_prefix"
+        meta = read_json(run/"run_meta.json")
+        case = validate(bundle)
+        if meta["status"] != "partial" or meta.get("failure_phase") != "solve" or fingerprint(case) != meta["case_sha256"]:
+            raise ValueError("Prefix review requires an interrupted solve and its original input")
+        if (review/"summary.json").is_file():
+            return review
+        if self.check_available()["executable_sha256"] != meta["solver_version"]["executable_sha256"]:
+            raise ValueError("Prefix replay requires the recorded solver executable")
+        with tempfile.TemporaryDirectory(dir=run) as temp:
+            staged = Path(temp)/"accepted_prefix"
+            staged.mkdir()
+            clocks, certificates = [], []
+            for stage in case["stages"]:
+                job = work/stage["name"]
+                steps = job/"steps.csv"
+                if not steps.is_file() or next(csv_rows(steps), None) is None:
+                    break
+                times, outer = _clock(job, stage, closed_prefix=True)
+                if not len(times):
+                    break
+                label = "geometry_"+stage["name"]
+                cmd = self.command(staged, label, ["--audit-material-geometry", job/"input", job], allow_failure=True)
+                cert = read_json(staged/(label+".log"))
+                full = int(outer.sum()) == stage_steps(stage)
+                if (cmd["exit_code"] != int(not full) or cert["expected_frames"] != stage_steps(stage) or
+                        cert["completed_frames"] != int(outer.sum()) or cert["accepted_segments"] < len(times) or
+                        (full and cert["accepted_segments"] != len(times)) or
+                        not times[-1]-1e-12 <= cert["end_s"] <= times[-1]+stage["dt_s"]+1e-12 or
+                        (cert["accepted_segments"] == len(times) and not _close(cert["end_s"], times[-1])) or
+                        any(cert[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures")) or
+                        cert.get("spawn_clearance_failures", 0)):
+                    raise ValueError(f"Independent geometry replay failed for {job}")
+                clocks.append((times, outer))
+                certificates.append(dict(stage=stage["name"], reviewed_segments=len(times), reviewed_end_s=times[-1], **cert))
+                if not full:
+                    break
+            if not clocks:
+                raise ValueError("No closed outer boundary available for prefix review")
+            shutil.copytree(bundle, staged/"case_bundle")
+            for name in ("capabilities.json","cost.json","run_meta.json"):
+                shutil.copyfile(run/name, staged/name)
+            audit = dict(method="independent native geometry replay of the accepted prefix",
+                         passed=True, full_window=False, stages=certificates,
+                         fluid_solid_ccd_hits=sum(c["fluid_solid_hits"] for c in certificates),
+                         solid_solid_ccd_hits=sum(c["solid_solid_hits"] for c in certificates),
+                         tet_inversion_failures=sum(c["tet_segment_failures"] for c in certificates))
+            if dynamic(case):
+                audit["spawn_clearance_failures"] = sum(c["spawn_clearance_failures"] for c in certificates)
+            save_json(staged/"audit.json", audit)
+            self.export_standard_trajectory(bundle, work, staged, prefix_clocks=clocks)
+            if measure(staged)["status"] != "partial":
+                raise ValueError("Prefix review must preserve the original unfinished physical window")
+            try:
+                staged.rename(review)
+            except OSError:
+                if not (review/"summary.json").is_file():
+                    raise
+        return review
 
     def run_audit(self, bundle, work, run_dir):
         m = read_json(bundle / "case.json")

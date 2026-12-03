@@ -81,11 +81,16 @@ class Panels:
     def __init__(self, run, speed_max):
         self.tr = Trajectory(run / "standard_trajectory")
         info, data = self.tr.info, self.tr.data
-        solver = read_json(run / "run_meta.json")["solver"].removeprefix("sphipc_").upper()
+        meta = read_json(run / "run_meta.json")
+        solver = meta["solver"].removeprefix("sphipc_").upper()
         self.label = f"{info['arm_id'].replace('_',' ').capitalize()}  ·  {solver}"
         self.case = f"{info['case_id'].replace('_',' ').capitalize()}  ·  {info['resolution']}"
         self.vis = info["visualization"]
         case = read_json(run / "case_bundle/case.json")
+        self.partial_target_s = None
+        if meta.get("status") == "partial":
+            self.partial_target_s = sum(s["duration_s"] for s in case["stages"])
+            self.case += f"   |   Partial {self.tr.t[-1]*1000:.2f} / {self.partial_target_s*1000:g} ms"
         self.rho0 = case["physics"]["rho0"]
         colors = dict(tank="#7c9ab0", cup="#7c9ab0", tube="#7598ac", rim="#89a3ad")
         fluid_groups = [g for g in info["groups"] if g["kind"] == "fluid"]
@@ -322,7 +327,7 @@ def render(runs, output, comparison=False):
     bounds = _camera_bounds(panels,end)
     times = _playback_times(panels, end)
     keytimes = sorted({0., end, *(float(t) for t in first.vis.get("keyframe_times_s", []) if 0 < t < end-1e-14)})
-    if len(keytimes) < min(5, len(times)):
+    if first.partial_target_s is not None or len(keytimes) < min(5, len(times)):
         keytimes = times[np.rint(np.linspace(0,len(times)-1,min(6,len(times)))).astype(int)]
     rows = [(p, views[0]) for p in panels] if comparison else [(first, v) for v in views]
     h = 2.65*len(rows)+1.35
@@ -369,8 +374,11 @@ def render(runs, output, comparison=False):
     if not video.is_file() or video.stat().st_size == 0:
         raise RuntimeError(f"FFmpeg did not produce {video}")
     curves(runs, output / ("comparison_curves.png" if comparison else "curves.png"))
-    save_json(output/"playback.json", dict(video=video.name, fps=fps, time_s=times.tolist(), bounds_m=bounds.tolist(),
-              keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], view=v, color=p.mode(v)) for p,v in tracks]))
+    playback = dict(video=video.name, fps=fps, time_s=times.tolist(), bounds_m=bounds.tolist(),
+                    keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], view=v, color=p.mode(v)) for p,v in tracks])
+    if first.partial_target_s is not None:
+        playback.update(status="partial", target_time_s=first.partial_target_s)
+    save_json(output/"playback.json", playback)
     return output
 
 

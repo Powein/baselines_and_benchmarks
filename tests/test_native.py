@@ -106,3 +106,13 @@ def test_failed_second_stage_retains_first_stage_and_reports_partial_window(tmp_
     cost = read_json(summary_path.parent / "cost.json")
     assert cost["outer_frames"] == 4
     assert (summary_path.parent / "native_raw/approach/final_state/state_4/x.bin").is_file()
+    run = summary_path.parent
+    assert main(["preview", str(run)]) == 0
+    prefix = run/"accepted_prefix"
+    partial = read_json(prefix/"summary.json")
+    assert partial["status"] == "partial" and partial["final_time_s"] == pytest.approx(.001)
+    assert not read_json(prefix/"audit.json")["full_window"]
+    playback = read_json(run/"preview/playback.json")
+    assert playback["time_s"][-1] == pytest.approx(.001)
+    assert playback["status"] == "partial" and playback["target_time_s"] == pytest.approx(.0025)
+    assert read_json(summary_path) == summary
