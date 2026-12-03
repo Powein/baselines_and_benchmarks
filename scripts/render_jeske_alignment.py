@@ -84,8 +84,17 @@ def endpoint_views(runs, out):
     plt.close(fig)
 
 
+def curve_values(samples, key, scale):
+    if key == "detached":
+        values = [int(r["detached_free_n"])/int(r["free_n"]) if int(r["free_n"]) else np.nan for r in samples]
+    else:
+        values = [float(r[key]) if r[key] else np.nan for r in samples]
+    return np.asarray(values)*scale
+
+
 def measured_curves(runs, path, data, *, long_window=False):
-    sphere = "sphere" in read_json(runs[0]/"summary.json")["case"]
+    first = read_json(runs[0]/"summary.json")
+    sphere = "sphere" in first["case"]
     table = "sphere_endpoints.csv" if sphere else "bell_endpoints.csv"
     rows = list(csv_rows(data/table))
     fields = ([("min_band", 100, "Least-covered band (%)"), ("covered_surface_fraction", 100, "Projected sphere area (%)"),
@@ -109,14 +118,24 @@ def measured_curves(runs, path, data, *, long_window=False):
         if not selected:
             raise ValueError(f"Missing endpoint measurements for {run}")
         for ax, (key, scale, ylabel) in zip(axes.flat, fields, strict=True):
-            if key == "detached":
-                vals = [int(r["detached_free_n"])/int(r["free_n"]) if int(r["free_n"]) else np.nan for r in selected]
-            else:
-                vals = [float(r[key]) if r[key] else np.nan for r in selected]
-            ax.plot([1000*float(r["t_s"]) for r in selected], np.asarray(vals)*scale, linewidth=1.45,
+            ax.plot([1000*float(r["t_s"]) for r in selected], curve_values(selected, key, scale), linewidth=1.45,
                     label=f"{s['solver'].replace('sphipc_cuda','CUDA')}  {s['arm']}")
             ax.set(xlabel="Physical time (ms)", ylabel=ylabel)
             ax.grid(alpha=.2)
+    if long_window:
+        # Each of the four pairings uses the same physical axes for this scene.
+        window_ms = round(1000*first["final_time_s"])
+        reference = [r for r in rows if r["arm"] in ("long_high", "long_low") and
+                     (r["case"], r["resolution"], int(r["window_ms"])) ==
+                     (first["case"], first["resolution"], window_ms)]
+        for ax, (key, scale, _) in zip(axes.flat, fields, strict=True):
+            vals = curve_values(reference, key, scale)
+            finite = vals[np.isfinite(vals)]
+            if len(finite):
+                low, high = finite.min(), finite.max()
+                pad = .04*((high-low) or max(abs(high), 1.))
+                ax.set_ylim(low-pad, high+pad)
+            ax.set_xlim(0, window_ms)
     axes[0, 0].legend(fontsize=7)
     fig.savefig(path, dpi=140)
     plt.close(fig)
