@@ -1,0 +1,33 @@
+{
+  "runs": [
+    {
+      "arm": "wet",
+      "solver": "jeske23",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30",
+      "path": "../../../runs/jeske23_sphere_refined_clock/single/jeske_covered_sphere/wet/jeske23/base/20261203T083211Z_ee1846fe"
+    },
+    {
+      "arm": "wet_nu080",
+      "solver": "sphipc_cuda",
+      "case_sha256": "8a47a07408daa335c7dcd6766a8bdb6ce7761291b1b97d081aff5a7f486b10d5",
+      "path": "../../../runs/alignment_full/single/jeske_covered_sphere/wet_nu080/sphipc_cuda/base/20261203T104124Z_e0c179c9"
+    },
+    {
+      "arm": "b750_v000",
+      "solver": "jeske23",
+      "case_sha256": "12e33260cbc8a871d23ece7179b2f487a77afc9ae9f70d43e77ae3c784cb1032",
+      "path": "../../../runs/alignment/single/jeske_covered_sphere/b750_v000/jeske23/base/20261203T102651Z_ccc380d6"
+    },
+    {
+      "arm": "wet",
+      "solver": "sphipc_cuda",
+      "case_sha256": "3f89414a58da82e0e401a2a760155713d3913dd78e570f8b182a5f2bad45ed30",
+      "path": "../../../runs/jeske23_final/single/jeske_covered_sphere/wet/sphipc_cuda/base/20261203T084314Z_af66f984"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

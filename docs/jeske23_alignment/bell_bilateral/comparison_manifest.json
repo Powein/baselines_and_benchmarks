@@ -1,0 +1,33 @@
+{
+  "runs": [
+    {
+      "arm": "reference",
+      "solver": "jeske23",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d",
+      "path": "../../../runs/jeske23_release/single/jeske_water_bell/reference/jeske23/base/20261203T081350Z_eecc9b8f"
+    },
+    {
+      "arm": "reference",
+      "solver": "sphipc_cuda",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d",
+      "path": "../../../runs/jeske23_physics/single/jeske_water_bell/reference/sphipc_cuda/base/20261203T080633Z_dd050a5a"
+    },
+    {
+      "arm": "trim_g18_nu050",
+      "solver": "jeske23",
+      "case_sha256": "7538273d62f748c56e09181f441cadd573f66a7b4b8ecd034b579b3fd33b41b6",
+      "path": "../../../runs/alignment_full/single/jeske_water_bell/trim_g18_nu050/jeske23/base/20261203T105615Z_fab10234"
+    },
+    {
+      "arm": "trim_g18_nu050",
+      "solver": "sphipc_cuda",
+      "case_sha256": "7538273d62f748c56e09181f441cadd573f66a7b4b8ecd034b579b3fd33b41b6",
+      "path": "../../../runs/alignment_full/single/jeske_water_bell/trim_g18_nu050/sphipc_cuda/base/20261203T105615Z_90f0f9f7"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

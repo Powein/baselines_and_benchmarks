@@ -1,0 +1,24 @@
+{
+  "video": "comparison_side_by_side.mp4",
+  "sha256": "183736aeecf165ddabcbed73dd398a1e9f44f53b27ffdcbda75d0a32733afe75",
+  "frames": 72,
+  "fps": 24.0,
+  "pixel_size": [
+    1284,
+    750
+  ],
+  "start_s": 0.0,
+  "end_s": 0.12,
+  "bounds_m": [
+    [
+      -0.042,
+      -0.048,
+      -0.042
+    ],
+    [
+      0.042,
+      0.019,
+      0.042
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "arm": "reference",
+      "solver": "jeske23",
+      "case_sha256": "7a685a6bbf469e981ebeb4a77aedd1bc4ef6cba536cd7ca96238fb44f62b017d",
+      "path": "../../../runs/alignment/single/jeske_water_bell/reference/jeske23/base/20261203T102630Z_2f7def90"
+    },
+    {
+      "arm": "v005",
+      "solver": "jeske23",
+      "case_sha256": "70b0534d31cd4495d76a4c2c25f82b8d5045f76cf831bb3768bcb3ae980ad76f",
+      "path": "../../../runs/alignment/single/jeske_water_bell/v005/jeske23/base/20261203T102640Z_8e384044"
+    },
+    {
+      "arm": "v000",
+      "solver": "jeske23",
+      "case_sha256": "94a6341b2d247a2a66b8a5ce665f9e23f0dde9184ce025e07cddbc53ff555e1f",
+      "path": "../../../runs/alignment/single/jeske_water_bell/v000/jeske23/base/20261203T102649Z_5b8a25f8"
+    }
+  ],
+  "solver_sha256": {
+    "jeske23": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32"
+  },
+  "video": "comparison_side_by_side.mp4"
+}

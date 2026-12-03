@@ -149,12 +149,21 @@ def bell_frame(x, source, dx, case, metric):
     free = r >= 1.5*a
     r95 = float(np.percentile(r[free & main], 95)) if (free & main).any() else None
     rim = x[free & main & (r >= .85*r95) & (r <= r95), 1] if r95 else []
-    return dict(impact_core_y_m=median(interface), core_pairs=len(interface),
+    core_y = median(interface)
+    curtain = x[free & main]
+    depth = core_y-float(np.percentile(curtain[:, 1], 5)) if core_y is not None and len(curtain) else None
+    flank = None
+    if depth is not None and depth >= 6*dx:
+        # A hole on the descending side may be hidden by liquid above it in XZ.
+        flank = min(sector_count(curtain[np.abs(curtain[:, 1]-(core_y-depth*f)) <= dx], 48)
+                    for f in np.linspace(.25, .75, 5))/48
+    return dict(impact_core_y_m=core_y, core_pairs=len(interface),
                 mixed_n=int(main.sum()), free_n=int(free.sum()),
                 detached_free_n=int((free & ~main).sum()), radial_paths=int((counts > 0).all(axis=0).sum()),
                 projected_gap_fraction=projected_gap(tree, 1.5*a, 3*a, dx), cell_thickness_m=median(thickness),
                 outer_gap_fraction=projected_gap(tree, 3*a, 4*a, dx), connected_free_r95_m=r95,
                 distal_gap_fraction=projected_gap(tree, .7*r95, .9*r95, dx) if r95 else None,
+                curtain_depth_p95_m=depth, flank_min_azimuth=flank,
                 outer_minus_inner_y_m=median(outer)-median(inner) if len(outer) and len(inner) else None,
                 rim_minus_inner_y_m=median(rim)-median(inner) if len(rim) and len(inner) else None,
                 annulus_radius_m=numeric(metric, "annulus_radius_m"),
@@ -356,12 +365,15 @@ def window(info, frames):
     else:
         fields = ("impact_core_y_m", "radial_paths", "projected_gap_fraction", "outer_gap_fraction", "distal_gap_fraction",
                   "cell_thickness_m", "outer_minus_inner_y_m", "rim_minus_inner_y_m", "connected_free_r95_m",
+                  "curtain_depth_p95_m", "flank_min_azimuth",
                   "annulus_radius_m", "return_fraction", "detached_free_n")
         result.update(first_mixed_s=next((r["t_s"] for r in frames if r["mixed_n"]), None),
                       first_core_contact_s=next((r["t_s"] for r in frames if r["core_pairs"]), None),
                       all_radial_paths=sum(r["radial_paths"] == 24 for r in tail),
                       zero_detached_frames=sum(r["detached_free_n"] == 0 for r in tail),
                       detached_fraction_med=median([r["detached_free_n"]/r["free_n"] for r in tail if r["free_n"]]),
+                      flank_samples=sum(r["flank_min_azimuth"] is not None for r in tail),
+                      flank_complete=sum(r["flank_min_azimuth"] == 1 for r in tail),
                       return_samples=sum(r["return_fraction"] is not None for r in tail),
                       return_10pct_frames=sum((r["return_fraction"] or 0) >= .10 for r in tail))
     for key in fields + ("density_ratio_p99",):

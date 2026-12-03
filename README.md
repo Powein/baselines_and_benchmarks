@@ -6,6 +6,8 @@ Group 2 的液冠、绕球射流、双射流与水钟按膜厚和发射周期重
 
 可选的 SPlisHSPlasH 插件提供 `jeske23` 与 `akinci13`。包球、流体链和对撞式水钟使用官方场景派生的几何与共同物理时钟。[外部基线、静滴标定和同窗对比](docs/12_jeske23_baseline_setup.md)
 
+包球的双向物性实验与水钟的逐口发射复核给出了低黏相图、CUDA 满窗结果和同步回放。[双向物性对齐报告](docs/13_jeske23_bilateral_alignment.md)
+
 Group 1 的 18 臂 CUDA 基线和收口复测见 [Phase 3 报告](docs/10_phase3_group1_results.md)。材料选择和历史对照见 [Phase 2R-1 报告](docs/07_phase2r1_results.md)、[表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）及 [CPU 门控](docs/phase3_convergence_report.md)。
 
 阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
