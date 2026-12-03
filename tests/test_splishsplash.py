@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import psutil
 import pytest
 
 from sphbench import adapters as registry
@@ -36,6 +37,25 @@ def test_optional_entry_points_and_missing_runtime(plugins, monkeypatch, tmp_pat
         with pytest.raises(RuntimeError, match="SPHBENCH_SPLISHSPLASH_PYTHON"):
             adapter.check_available()
     assert "sphipc_cuda" in plugins
+
+
+def test_memory_and_timeout_include_the_solver_child(plugins, monkeypatch, tmp_path):
+    from sphbench_splash import adapter as module
+
+    launcher = tmp_path/"launch.py"
+    child = tmp_path/"child.py"
+    child.write_text("import os, time\nfrom pathlib import Path\n"
+                     "buf = bytearray(48 * 1024**2)\nPath('child.pid').write_text(str(os.getpid()))\ntime.sleep(30)\n")
+    launcher.write_text("import subprocess, sys\nsubprocess.run([sys.executable, 'child.py'])\n")
+    monkeypatch.setattr(module, "WORKER", launcher)
+    adapter = plugins["jeske23"]
+    monkeypatch.setattr(adapter, "python", sys.executable)
+    with pytest.raises(TimeoutError):
+        adapter.run(None, tmp_path, tmp_path, timeout_s=2)
+    cost = read_json(tmp_path/"cost.json")
+    assert cost["peak_ram_mib"] > 48 and cost["exit_code"] != 0
+    pid = int((tmp_path/"child.pid").read_text())
+    assert not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
 
 
 def test_pinned_references_and_immutable_preparation(plugins, tmp_path):

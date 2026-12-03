@@ -1,3 +1,4 @@
+from contextlib import suppress
 import json
 import math
 import os
@@ -157,8 +158,11 @@ class Splash(SolverAdapter):
                         if timeout_s is not None and time.monotonic()-start >= timeout_s:
                             raise TimeoutError(f"{self.solver_id} reached its {timeout_s:g} s solve budget")
                         try:
-                            mem = proc.memory_info()
-                            peak = max(peak, getattr(mem, "peak_wset", mem.rss))
+                            # A Windows venv launcher starts the real interpreter as a child.
+                            for worker in [proc, *proc.children(recursive=True)]:
+                                with suppress(psutil.NoSuchProcess):
+                                    mem = worker.memory_info()
+                                    peak = max(peak, getattr(mem, "peak_wset", mem.rss))
                             proc.wait(timeout=.1)
                         except psutil.TimeoutExpired:
                             continue
@@ -166,14 +170,21 @@ class Splash(SolverAdapter):
                             break
                 finally:
                     if proc.poll() is None:
-                        proc.kill()
+                        children = []
+                        with suppress(psutil.NoSuchProcess):
+                            children = proc.children(recursive=True)
+                        for worker in [*reversed(children), proc]:
+                            with suppress(psutil.NoSuchProcess):
+                                worker.kill()
+                        psutil.wait_procs(children, timeout=5)
                     code = proc.wait()
                     elapsed = time.monotonic()-start
                     frames = len(list((work/"frames").glob("frame_*.npz")))
                     advanced = max(0, frames-1)
                     save_json(run_dir/"cost.json", dict(exit_code=code, wall_time_s=elapsed, outer_frames=advanced,
                               ms_per_outer_frame=1000*elapsed/advanced if advanced else None,
-                              peak_ram_mib=peak/2**20 if peak else None, peak_vram_mib=None))
+                              peak_ram_mib=peak/2**20 if peak else None, peak_vram_mib=None,
+                              ram_method="largest worker process working set including launcher descendants"))
         if code:
             raise RuntimeError(f"SPlisHSPlasH exited {code}: {(work/'stderr.log').read_text(errors='replace')[-900:]}")
 

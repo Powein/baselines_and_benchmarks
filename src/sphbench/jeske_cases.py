@@ -43,3 +43,10 @@ def paper_scene(builder, paper_name, resolution, length, widths, clocks, duratio
     drain(spec, *bounds)
     spec["visualization"].update(views=views, comparison_views=views, fit_active=False, playback_s=3.)
     return spec
+
+
+def water_bell(builder, resolution, *, duration=.12, lower_y=-.048):
+    center_y = (2.9187259674072266 + 2.017160654067993) / 2
+    return paper_scene(builder, "WaterBell", resolution, .0225, [9, 13, 17], [.0012, .0008, .0006],
+                       duration, [[-.042, lower_y, -.042], [.042, .019, .042]], [0, center_y, 0],
+                       {"reference": {}}, {"opposed_bell": {"impact_y_m": 0., "jet_radius_m": .0054}}, ["slice_xy", "iso"])
