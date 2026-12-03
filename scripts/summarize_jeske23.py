@@ -55,6 +55,28 @@ def sphere_interior(run, case):
                 connected_tail_endpoints=sum(connected_tail), tested_tail_endpoints=len(connected_tail))
 
 
+def downstream_bell_section(run, case):
+    tr = Trajectory(run/"standard_trajectory")
+    dx = tr.info["dx_m"]
+    a = case["probes"]["opposed_bell"]["jet_radius_m"]
+    stations = []
+    for fraction in (.8, .9, 1.):
+        frame = tr.at_time(tr.t[-1]*fraction)
+        points = frame.x[:tr.nf][frame.active_fluid]
+        radial = np.hypot(points[:, 0], points[:, 2])
+        _, labels = components(points, dx)
+        impact = (radial < 1.2*a) & (abs(points[:, 1]) < a)
+        if not impact.any():
+            continue
+        main = np.bincount(labels[impact]).argmax()
+        ring = radial[(labels == main) & (abs(points[:, 1]+.09) <= 2*dx)]
+        stations.append(dict(time_s=frame.t_s, y_m=-.09, half_band_m=2*dx, count=len(ring),
+                             axis_count_within_dx=int(np.sum(ring <= dx)),
+                             radial_p05_m=float(np.percentile(ring, 5)) if len(ring) else None,
+                             radial_median_m=float(np.median(ring)) if len(ring) else None))
+    return stations
+
+
 def summarize(run, output):
     s = read_json(run/"summary.json")
     m = read_json(run/"run_meta.json")
@@ -71,6 +93,8 @@ def summarize(run, output):
                 metrics_sha256=sha256(run/"metrics.csv"))
     if s["case"] == "jeske_covered_sphere":
         info.update(sphere_interior(run, case))
+    if s["case"] == "jeske_water_bell_deep":
+        info["downstream_section"] = downstream_bell_section(run, case)
     windows = []
     for field in FIELDS[s["case"].removesuffix("_deep")]:
         values = np.array([float(r[field]) if r[field] else np.nan for r in rows])

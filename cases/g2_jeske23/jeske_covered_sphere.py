@@ -10,7 +10,7 @@ def build_case(resolution):
                                 "external_baselines.splishsplash.akinci13.surfaceTensionBoundary": 0.}}
     probes = {"sphere": {"body": "sphere", "center_m": [0, 0, 0], "radius_m": radius},
               "sphere_tail": {"radius_m": radius}}
-    s = paper_scene(__file__, "CoveredSphere", resolution, length, [7, 15, 19], [.004, .0015, .001],
+    s = paper_scene(__file__, "CoveredSphere", resolution, length, [7, 15, 19], [.002, .0015, .001],
                     .60, [[-.036, -.085, -.036], [.036, .047, .036]], [0, 1.9080313444137573, 0],
                     arms, probes, ["slice_xy", "iso"])
     s["solids"].insert(0, wall("sphere", "sphere", center=[0, 0, 0], radius=radius,
