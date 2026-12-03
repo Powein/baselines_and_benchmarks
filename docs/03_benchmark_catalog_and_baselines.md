@@ -31,14 +31,14 @@ Group 1 的登记参数如下，完整 CUDA 窗口、观测值、影片与原生
 
 ### Group 2 · 中等尺度 Adhesion + Cohesion 经典流体现象（依赖 Phase 0 原生 Emitter/Outflow）
 
-当前液冠使用开口圆杯，水钟使用 12° 锥帽靶柱，对撞射流主视图为 YZ。四组当前几何已通过三档原生初态体检，完整窗口有待复核。[逐臂体检表](phase2r1_results/verification.csv)
+四套 base 窗口为 10.5–33.6 ms。液冠使用固定质量液池，另外三套从空槽开始连续发射，喷嘴均有实体后盖。三档原生初态体检和完整 CUDA 对照见 [Group 2 实跑报告](11_group2_mesoscale_results.md)。
 
-| ID | 算例名 | 核心物理展示 | 几何与发射器配置（SI 基准） | 受控对照 / 消融臂（`arms`） | 专属定量指标（`metrics` 插件） |
+| ID | 算例与观测目标 | 几何、速度与时长 | base / standard / fine 粒距（mm） | 受控臂 | 读数 |
 |---|---|---|---|---|---|
-| `g2_stream_over_sphere` | 水流冲刷圆球（Coandă 润湿） | **中尺度 Adhesion + Cohesion**：水流沿亲水球体表面完整包裹贴合流下 vs 疏水弹开 | 直径 $D=12\text{ mm}$ 固定球体（可扩展软球臂）；正上方圆口 Emitter（半径 1.8 mm，初速 $v_y = -1.2\text{ m/s}$）；底部 `outside_aabb` Outflow | `hydrophilic_30` / `neutral_90` / `hydrophobic_130` / `no_surface_tension` / `soft_hydrophilic`（软球变形对照） | 球面分纬度（上/赤道/下半球）湿覆率（coverage %）、水流分离角 $\theta_{\text{sep}}$、水在球面附着质量、球所受竖向总载荷 |
-| `g2_droplet_crown_splash` | 水滴落入水缸液冠 | **中尺度 Cohesion + 冲击**：高速液滴撞击浅液池形成对称液冠与冠状边缘细滴 | 半径 7.5 mm 开放圆杯 + 浅液池（深 2.5–3.5 mm）+ 上方大水滴（半径 2.2 mm，初速 $v_y = -2.2\text{–}-3.0\text{ m/s}$，纯固定粒子数，不需 Emitter） | `standard_water` / `low_gamma` / `no_surface_tension`（对照碎散飞溅 vs 光滑液冠）/ `high_viscosity` | 液冠最大高度与最大径向扩展半径 $R_{\text{crown}}(t)$、飞溅出池颗粒占比、液面动能耗散曲线 |
-| `g2_colliding_jets` | 双水管水流合并（Liquid Sheet） | **中尺度 Cohesion**：两股相向倾斜射流碰撞并靠表面张力聚合成稳定光滑液膜 | 两个对称倾斜刚性喷嘴（夹角 $60^\circ$–$90^\circ$）+ 两个独立圆口 Emitter（互不重叠槽位，初速 $1.8\text{ m/s}$）+ 域边界 Outflow | `standard_water` / `high_gamma` / `no_surface_tension`（撞后穿插散开无法形成稳定闭合液膜）/ `viscous` | 合并液膜展宽、最小厚度与平面度（沿法向 RMS 厚度）、液膜边界边缘闭合度、稳态阶段主连通分量占比 |
-| `g2_water_bell` | 水冲击圆柱产生“水钟” | **中尺度 Cohesion + 动量-张力平衡**：垂直射流撞击小圆盘/圆柱顶面形成经典 Savart 钟形液膜 | 直径 6.4 mm 的 12° 锥帽，半径 1 mm 的支撑杆+ 正上方垂直圆口 Emitter（半径 1.6 mm，初速 $v_y=-2.0\text{–}-2.8\text{ m/s}$）+ 底部 Outflow | `standard_bell` / `high_gamma_closed`（向内收缩闭合形成完整钟形）/ `no_surface_tension`（纯伞状外飞不回拢）/ `speed_sweep` | 水钟最大半径 $R_{\max}$、闭合收口半径 $R_{\text{close}}$ 与高度、液膜连通完整度、轴对称均方差 |
+| `g2_droplet_crown_splash` | 浅液池的冠缘起飞、展开与断滴 | 开杯半径 10.5 mm，水深 1.8 mm，滴半径 2.4 mm，向下 3.2 m/s，10.5 ms | 0.420 / 0.300 / 0.210 | `standard_water`、`low_gamma`、`no_surface_tension`、`high_viscosity` | 池水冠高、冠半径、杯外粒子比例、动能 |
+| `g2_stream_over_sphere` | 球面润湿与分离 | 球半径 5 mm，三级细分，射流半径 2.2 mm，1 m/s，盘面距球顶 5 mm，33.6 ms | 0.400 / 0.280 / 0.200 | `hydrophilic_30`、`neutral_90`、`hydrophobic_130`、`no_surface_tension` | 三纬带湿覆率、连续湿润角、附着质量、竖向载荷 |
+| `g2_colliding_jets` | 倾斜射流汇合与液叶 | 双管半径 1.5 mm，夹角 56°，沿各轴到交点 6 mm，1.125 m/s，26.88 ms | 0.360 / 0.270 / 0.216 | `standard_water`、`high_gamma`、`no_surface_tension`、`viscous` | 双源共混分量展宽、局部最小厚度、法向 RMS、角向占据率、下游最大分量占比 |
+| `g2_water_bell` | 锥帽流出液膜的扩张与回拢 | 帽半径 3.5 mm，向下 58°，杆半径 1 mm，喷口半径 2 mm，距顶点 5 mm，1 m/s，26.88 ms，水平流出界 ±16 mm，下界 −24 mm | 0.336 / 0.240 / 0.192 | `standard_bell`、`low_gamma`、`high_gamma_closed`、`no_surface_tension`、`speed_sweep`（1.25 m/s） | 连通液膜半径、下缘环半径及高度、收缩比、周向覆盖与径向离散度 |
 
 ---
 
