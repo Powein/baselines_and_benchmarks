@@ -36,7 +36,7 @@ def bench_revision(root):
 
 class RunFailure(RuntimeError):
     def __init__(self, run, phase, status, cause):
-        self.run, self.status = run, status
+        self.run, self.phase, self.status = run, phase, status
         super().__init__(f"{phase} failed; evidence in {run}: {cause}")
 
 
@@ -148,8 +148,13 @@ def suite(paths, spec, root, *, solvers=None, verify_only=False, window_s=None, 
                 try:
                     run = execute(paths, bundle, solver, out, **options)
                 except RunFailure as exc:
-                    record["runs"].append(dict(arm=arm, solver=solver, status=exc.status, path=exc.run.relative_to(out).as_posix()))
-                    raise
+                    entry = dict(arm=arm, solver=solver, status=exc.status, path=exc.run.relative_to(out).as_posix())
+                    record["runs"].append(entry)
+                    if exc.phase != "solve" or options.get("timeout_s") is None or not isinstance(exc.__cause__, TimeoutError):
+                        raise
+                    entry["timeout_s"] = options["timeout_s"]
+                    save_json(out / "suite_manifest.json", record)
+                    continue
                 record["runs"].append(dict(arm=arm, solver=solver, status="completed", path=run.relative_to(out).as_posix()))
                 version = read_json(run / "run_meta.json")["solver_version"]
                 previous = record["solver_versions"].setdefault(solver, version)
@@ -157,11 +162,20 @@ def suite(paths, spec, root, *, solvers=None, verify_only=False, window_s=None, 
                     raise RuntimeError(f"Solver binary changed across controlled arms: {solver}")
                 save_json(out / "suite_manifest.json", record)
         from .visuals import compare
-        compare(out)
-        record["status"] = "completed"
+        timed_out = [r for r in record["runs"] if "timeout_s" in r]
+        if timed_out:
+            record["status"] = "partial"
+            record["reason"] = "Solve budget reached: " + ", ".join(f"{r['arm']}/{r['solver']}" for r in timed_out)
+            save_json(out / "suite_manifest.json", record)
+        if not any(r["arm"] == spec["baseline_arm"] for r in timed_out):
+            compare(out)
+        if not timed_out:
+            record["status"] = "completed"
     except Exception as exc:
         record.update(status="failed", reason=str(exc))
         raise
     finally:
         save_json(out / "suite_manifest.json", record)
+    if timed_out:
+        raise RuntimeError(f"{record['reason']}. Results in {out}")
     return out

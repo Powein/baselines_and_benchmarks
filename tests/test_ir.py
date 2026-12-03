@@ -1,9 +1,11 @@
+import shutil
+
 import numpy as np
 import pytest
 
 from sphbench.adapters import adapters
 from sphbench.cases import construct, description
-from sphbench.io import Paths, read_json, save_json
+from sphbench.io import Paths, fingerprint, read_json, save_json
 from sphbench.ir import build, validate, verify_controls, write_bundle
 from sphbench.runner import suite
 
@@ -55,6 +57,48 @@ def test_failed_solver_remains_in_suite_manifest(tmp_path, monkeypatch):
     assert read_json(manifest.parent / failed["path"] / "run_meta.json")["failure_phase"] == "availability"
     with pytest.raises(ValueError, match="all requested"):
         compare(manifest.parent)
+
+
+@pytest.mark.parametrize("slow_arm", ["wet", "no_tension"])
+def test_solve_budget_keeps_later_runs_and_compares_matched_full_arms(tmp_path, monkeypatch, slow_arm):
+    from sphbench.runner import RunFailure
+    from sphbench.visuals import compare
+
+    paths = Paths()
+    spec = read_json(paths.root/"suites/smoke.json")
+    solvers = ["sphipc_cpu", "sphipc_cuda"]
+    calls = []
+    def advance(paths, bundle, solver, root, **options):
+        case = read_json(bundle/"case.json")
+        arm = case["arm_id"]
+        calls.append((arm, solver))
+        run = root/"raw"/arm/solver
+        shutil.copytree(bundle, run/"case_bundle")
+        if arm == slow_arm and solver == solvers[0]:
+            error = TimeoutError("budget")
+            raise RunFailure(run, "solve", "partial", error) from error
+        target = sum(s["duration_s"] for s in case["stages"])
+        save_json(run/"summary.json", dict(case=case["case_id"], arm=arm, solver=solver, resolution="base",
+                                           status="completed", final_time_s=target))
+        save_json(run/"run_meta.json", dict(status="completed", solver=solver, case_sha256=fingerprint(case),
+                                            solver_version={"executable_sha256":solver}))
+        (run/"standard_trajectory").mkdir()
+        np.save(run/"standard_trajectory/t_s.npy", [0.,target])
+        return run
+    monkeypatch.setattr("sphbench.runner.execute", advance)
+    monkeypatch.setattr("sphbench.visuals.render", lambda *args, **kwargs: None)
+    with pytest.raises(RuntimeError, match="Solve budget reached"):
+        suite(paths, spec, tmp_path/"runs", solvers=solvers, timeout_s=20)
+    manifest, = tmp_path.rglob("suite_manifest.json")
+    assert calls == [(arm,solver) for arm in spec["arms"] for solver in solvers]
+    assert read_json(manifest)["status"] == "partial"
+    if slow_arm == spec["baseline_arm"]:
+        with pytest.raises(ValueError, match="complete baseline"):
+            compare(manifest.parent)
+    else:
+        comparison = read_json(compare(manifest.parent)/"comparison_manifest.json")
+        assert comparison["omitted_arms"] == [slow_arm]
+        assert [(r["arm"],r["solver"]) for r in comparison["runs"]] == [("wet",s) for s in solvers]
 
 
 def test_dynamic_pool_requires_one_native_clock_before_native_calls(tmp_path):

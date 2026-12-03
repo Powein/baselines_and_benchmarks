@@ -385,11 +385,17 @@ def compare(suite, *, runs=None, output=None):
     manifest = read_json(suite / "suite_manifest.json")
     definition = manifest["definition"]
     if runs is None:
-        runs = [suite / record["path"] for record in manifest["runs"]]
-        expected = len(definition["arms"]) * len(manifest["solvers"])
-        if (len(runs) != expected or manifest["status"] not in ("running", "completed") or
-                any(r.get("status", "completed") != "completed" for r in manifest["runs"])):
+        records = manifest["runs"]
+        expected = set(product(definition["arms"], manifest["solvers"]))
+        unfinished = [r for r in records if r.get("status", "completed") != "completed"]
+        budget_stop = manifest["status"] == "partial" and bool(unfinished) and all("timeout_s" in r for r in unfinished)
+        if (len(records) != len(expected) or {(r["arm"],r["solver"]) for r in records} != expected or
+                (not budget_stop and (manifest["status"] not in ("running", "completed") or unfinished))):
             raise ValueError("Comparison requires all requested arms and solvers to complete")
+        omitted = {r["arm"] for r in unfinished}
+        if definition["baseline_arm"] in omitted:
+            raise ValueError("Comparison requires a complete baseline for each selected solver")
+        runs = [suite / r["path"] for r in records if r["arm"] not in omitted]
     elif manifest["status"] != "verified" or not all(manifest.get("preflight", {}).get(a) for a in definition["arms"]):
         raise ValueError("Collecting runs requires a suite with successful native preflight and verified controls")
     output = output or suite / "compare"
@@ -426,7 +432,8 @@ def compare(suite, *, runs=None, output=None):
         _comparison_tables(staged, definition, summaries)
         render(runs, staged, comparison=True)
         save_json(staged/"comparison_manifest.json", dict(suite=_source_path(suite,output), runs=provenance,
-                  solver_sha256=versions, video="comparison_side_by_side.mp4"))
+                  solver_sha256=versions, omitted_arms=[a for a in definition["arms"] if a not in arms],
+                  video="comparison_side_by_side.mp4"))
         for item in sorted(staged.iterdir(), key=lambda p: p.name == "comparison_manifest.json"):
             item.replace(output/item.name)
     return output
