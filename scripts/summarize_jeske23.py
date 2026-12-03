@@ -26,6 +26,12 @@ def relative(path, output):
     return Path(os.path.relpath(path, output)).as_posix()
 
 
+def connected_sphere_tail(rel, radii, labels, radius, dx):
+    upper = labels[(rel[:, 1] > .5*radius) & (np.abs(radii-radius) <= 2*dx)]
+    lower = labels[(rel[:, 1] < -1.6*radius) & (np.hypot(rel[:, 0], rel[:, 2]) < .45*radius)]
+    return bool(np.intersect1d(upper, lower).size)
+
+
 def sphere_interior(run, case):
     tr = Trajectory(run/"standard_trajectory")
     opt = case["probes"]["sphere"]
@@ -48,9 +54,7 @@ def sphere_interior(run, case):
             deepest = max(deepest, float(np.max(depths)))
         if frame.t_s >= .8*tr.t[-1]-1e-12:
             _, labels = components(points, dx)
-            upper = labels[(rel[:, 1] > .5*radius) & (np.abs(radii-radius) <= 2*dx)]
-            lower = labels[(rel[:, 1] < -1.6*radius) & (np.hypot(rel[:, 0], rel[:, 2]) < .45*radius)]
-            connected_tail.append(bool(np.intersect1d(upper, lower).size))
+            connected_tail.append(connected_sphere_tail(rel, radii, labels, radius, dx))
     return dict(sphere_interior_particle_frames=hits, deepest_sphere_interior_m=deepest, tolerance_m=tolerance,
                 connected_tail_endpoints=sum(connected_tail), tested_tail_endpoints=len(connected_tail))
 

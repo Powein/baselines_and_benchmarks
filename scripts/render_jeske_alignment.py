@@ -1,5 +1,7 @@
 """Publish fixed-clock views of a viscosity scan or a cross-material comparison."""
 import argparse
+from collections import defaultdict
+from functools import partial
 from pathlib import Path
 
 import matplotlib
@@ -10,11 +12,11 @@ import numpy as np
 from sphbench.io import csv_rows, fingerprint, read_json, save_json
 from sphbench.ir import validate
 from sphbench.trajectory import Trajectory
-from sphbench.visuals import Panels, render
+from sphbench.visuals import Panels, curves, render
 from summarize_jeske23 import relative, verify_movie
 
 
-def check_inputs(runs):
+def check_inputs(runs, *, shared_inlets=False):
     common, clock, binaries = None, None, {}
     records = []
     for run in runs:
@@ -31,6 +33,8 @@ def check_inputs(runs):
         controls = [case["case_id"], case["resolution"], case["hashes"]["solids_sha256"],
                     case["physics"]["diameter"], case["counts"]["initial_active_liquid"],
                     case["outflows"], case["visualization"]["bounds_m"], geom]
+        if shared_inlets:
+            controls += [case["emitters"], case["hashes"]["initial_liquid_sha256"], case["stages"], case["visualization"]]
         times = tr.t[tr.outer]
         if common is None:
             common, clock = controls, times.copy()
@@ -80,7 +84,7 @@ def endpoint_views(runs, out):
     plt.close(fig)
 
 
-def measured_curves(runs, out, data):
+def measured_curves(runs, path, data, *, long_window=False):
     sphere = "sphere" in read_json(runs[0]/"summary.json")["case"]
     table = "sphere_endpoints.csv" if sphere else "bell_endpoints.csv"
     rows = list(csv_rows(data/table))
@@ -88,7 +92,16 @@ def measured_curves(runs, out, data):
                ("shell_n", 1, "Particles within 2 Δx"), ("shell_speed_median", 1, "Median shell speed (m/s)")] if sphere else
               [("impact_core_y_m", 1000, "Jet core interface y (mm)"), ("annulus_radius_m", 1000, "Annulus radius (mm)"),
                ("outer_gap_fraction", 100, "Uncovered outer annulus (%)"), ("detached", 100, "Detached outer particles (%)")])
-    fig, axes = plt.subplots(2, 2, figsize=(9.3, 6.0), layout="constrained")
+    if long_window and sphere:
+        fields += [("side_spray_n", 1, "Particles lateral to sphere"), ("connected_long_tail", 1, "Connected long tail (0 or 1)")]
+    elif long_window:
+        fields[2] = ("distal_gap_fraction", 100, "Uncovered distal annulus (%)")
+        fields += [("lower_ring_depth_m", 1000, "Depth of downstream ring (mm)"),
+                   ("return_fraction", 100, "Downstream contraction (%)"),
+                   ("curtain_depth_p95_m", 1000, "Core to 5th percentile Y (mm)"),
+                   ("flank_min_azimuth", 100, "Least-covered flank band (%)")]
+    nrows = len(fields)//2
+    fig, axes = plt.subplots(nrows, 2, figsize=(9.3, 2.65*nrows+.7), layout="constrained")
     for run in runs:
         s = read_json(run/"summary.json")
         selected = [r for r in rows if r["run_id"] == run.name]
@@ -104,38 +117,81 @@ def measured_curves(runs, out, data):
             ax.set(xlabel="Physical time (ms)", ylabel=ylabel)
             ax.grid(alpha=.2)
     axes[0, 0].legend(fontsize=7)
-    fig.savefig(out/"measured_curves.png", dpi=140)
+    fig.savefig(path, dpi=140)
     plt.close(fig)
+
+
+def publish_comparison(runs, out, data=None):
+    records, binaries = check_inputs(runs, shared_inlets=data is not None)
+    out.mkdir(parents=True, exist_ok=True)
+    endpoint_views(runs, out)
+    writer = partial(measured_curves, data=data, long_window=True) if data is not None else curves
+    render(runs, out, comparison=True, dual_view_keyframes=data is not None, curve_writer=writer)
+    for record, run in zip(records, runs, strict=True):
+        record["path"] = relative(run, out)
+    save_json(out/"comparison_manifest.json", dict(runs=records, solver_sha256=binaries,
+              video="comparison_side_by_side.mp4"))
+    save_json(out/"video_check.json", verify_movie(out, out))
+
+
+def material_matrix(runs, out, data):
+    cases = defaultdict(dict)
+    for run in runs:
+        summary = read_json(run/"summary.json")
+        if summary["arm"] not in ("long_high", "long_low"):
+            continue  # The two supplemental Jeske runs enter the numerical tables.
+        key = (summary["arm"], summary["solver"])
+        case = cases[summary["case"]]
+        if key in case:
+            raise ValueError(f"Duplicate material/solver pair {key}")
+        case[key] = run
+    if not cases:
+        raise ValueError("No long-window material pairs found")
+    for name, case in cases.items():
+        high = ("long_high", "sphipc_cuda"), ("long_high", "jeske23")
+        low = ("long_low", "sphipc_cuda"), ("long_low", "jeske23")
+        if set(case) != set(high+low):
+            raise ValueError(f"{name} requires two solvers at both material settings")
+        records, _ = check_inputs([case[k] for k in high+low], shared_inlets=True)
+        if records[0]["case_sha256"] != records[1]["case_sha256"] or records[2]["case_sha256"] != records[3]["case_sha256"]:
+            raise ValueError(f"The two solvers did not receive identical material bundles for {name}")
+        pairs = {"same_visc_high__ours_vs_jeske": high, "same_visc_low__ours_vs_jeske": low,
+                 "same_solver_ours__high_vs_low": (high[0], low[0]), "same_solver_jeske__high_vs_low": (high[1], low[1])}
+        for label, keys in pairs.items():
+            publish_comparison([case[k] for k in keys], out/name.removeprefix("jeske_")/label, data)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("phase", "comparison", "curves", "endpoint"))
+    parser.add_argument("mode", choices=("phase", "comparison", "curves", "endpoint", "matrix"))
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--runs", type=Path, nargs="+", required=True)
-    parser.add_argument("--data", type=Path, help="Directory containing the measured endpoint CSVs (curves mode)")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--runs", type=Path, nargs="+")
+    source.add_argument("--from-index", type=Path)
+    parser.add_argument("--data", type=Path, help="Measured endpoint CSVs for physical curves and dual-view long-window plates")
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    runs = [r.resolve() for r in args.runs]
-    records, binaries = check_inputs(runs)
+    source_runs = args.runs or [args.from_index.parent/r["run"] for r in read_json(args.from_index)]
+    runs = [r.resolve() for r in source_runs]
+    if args.mode == "matrix":
+        if not args.data:
+            parser.error("--data is required for matrix")
+        material_matrix(runs, out, args.data)
+        return
+    if args.mode == "comparison":
+        publish_comparison(runs, out, args.data)
+        return
+    check_inputs(runs)
     if args.mode == "phase":
         phase_plates(runs, out)
         return
     if args.mode == "curves":
         if not args.data:
             parser.error("--data is required for curves")
-        measured_curves(runs, out, args.data)
+        measured_curves(runs, out/"measured_curves.png", args.data)
         return
     endpoint_views(runs, out)
-    if args.mode == "endpoint":
-        return
-    render(runs, out, comparison=True)
-    for record, run in zip(records, runs, strict=True):
-        record["path"] = relative(run, out)
-    save_json(out/"comparison_manifest.json", dict(runs=records, solver_sha256=binaries,
-              video="comparison_side_by_side.mp4"))
-    save_json(out/"video_check.json", verify_movie(out, out))
 
 
 if __name__ == "__main__":

@@ -318,7 +318,7 @@ def _camera_bounds(panels, end):
     return bounds
 
 
-def render(runs, output, comparison=False):
+def render(runs, output, comparison=False, *, dual_view_keyframes=False, curve_writer=curves):
     output.mkdir(parents=True, exist_ok=True)
     speed_max = max([1e-9]+[read_json(run/"summary.json").get("max_speed_m_s") or 0. for run in runs])
     panels = [Panels(run, speed_max) for run in runs]
@@ -332,7 +332,9 @@ def render(runs, output, comparison=False):
     keytimes = sorted({0., end, *(float(t) for t in first.vis.get("keyframe_times_s", []) if 0 < t < end-1e-14)})
     if first.partial_target_s is not None or len(keytimes) < min(5, len(times)):
         keytimes = times[np.rint(np.linspace(0,len(times)-1,min(6,len(times)))).astype(int)]
-    rows = [(p, views[0]) for p in panels] if comparison else [(first, v) for v in views]
+    comparison_views = first.vis.get("comparison_views", views[:1])
+    sheet_views = comparison_views if dual_view_keyframes else views[:1]
+    rows = [(p, v) for v in sheet_views for p in panels] if comparison else [(first, v) for v in views]
     h = 2.65*len(rows)+1.35
     fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(2.65*len(keytimes), h))
     fig.subplots_adjust(left=.035, right=.99, top=1-.60/h, bottom=1.15/h, hspace=.77, wspace=.16)
@@ -348,7 +350,6 @@ def render(runs, output, comparison=False):
     fig.savefig(output / ("comparison_keyframes.png" if comparison else "keyframes_sheet.png"), dpi=125)
     plt.close(fig)
 
-    comparison_views = first.vis.get("comparison_views", views[:1])
     tracks = [(p, v) for v in comparison_views for p in panels] if comparison else rows
     columns = len(panels) if comparison and len(comparison_views) > 1 else min(3, len(tracks))
     nrows = math.ceil(len(tracks)/columns)
@@ -376,10 +377,12 @@ def render(runs, output, comparison=False):
         plt.close(fig)
     if not video.is_file() or video.stat().st_size == 0:
         raise RuntimeError(f"FFmpeg did not produce {video}")
-    curves(runs, output / ("comparison_curves.png" if comparison else "curves.png"))
+    curve_writer(runs, output / ("comparison_curves.png" if comparison else "curves.png"))
     playback = dict(video=video.name, fps=fps, time_s=times.tolist(), bounds_m=bounds.tolist(),
                     keyframes_s=list(keytimes), panels=[dict(arm=p.tr.info["arm_id"], solver=p.solver, view=v,
                                                            color=p.mode(v)) for p,v in tracks])
+    if dual_view_keyframes:
+        playback["keyframe_panels"] = [dict(arm=p.tr.info["arm_id"], solver=p.solver, view=v) for p,v in rows]
     if first.partial_target_s is not None:
         playback.update(status="partial", target_time_s=first.partial_target_s)
     save_json(output/"playback.json", playback)

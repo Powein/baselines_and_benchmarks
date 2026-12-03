@@ -13,7 +13,7 @@ from sphbench.io import Paths, csv_rows, fingerprint, read_json, save_json, sha2
 from sphbench.ir import build, validate
 from sphbench.probes import components
 from sphbench.trajectory import Trajectory
-from summarize_jeske23 import relative, sphere_interior
+from summarize_jeske23 import connected_sphere_tail, relative, sphere_interior
 
 
 def write_table(path, rows):
@@ -65,6 +65,7 @@ def shell_frame(x, v, dx, case, metric):
                 eq_sectors=sector_count(rel[skin][(polar >= 75) & (polar < 105)], 16),
                 min_band=numeric(metric, "min_shell_azimuth_fraction"),
                 tail_bands=numeric(metric, "central_tail_band_fraction"),
+                connected_long_tail=int(connected_sphere_tail(rel, dist, labels, radius, dx)),
                 covered_surface_fraction=float(np.mean(covered)) if len(covered) else 0.,
                 shell_largest_component_fraction=float(shell_labels.max()/skin.sum()) if skin.any() else None,
                 side_spray_n=int(lateral.sum()), tiny_within_sphere_height=int((tiny & around).sum()),
@@ -157,6 +158,10 @@ def bell_frame(x, source, dx, case, metric):
         # A hole on the descending side may be hidden by liquid above it in XZ.
         flank = min(sector_count(curtain[np.abs(curtain[:, 1]-(core_y-depth*f)) <= dx], 48)
                     for f in np.linspace(.25, .75, 5))/48
+    box = case["outflows"][0]
+    lateral = x[:, [0, 2]]
+    lo, hi = np.asarray(box["min"]), np.asarray(box["max"])
+    near_side = ((lateral <= lo[[0, 2]]+2*dx) | (lateral >= hi[[0, 2]]-2*dx)).any(axis=1)
     return dict(impact_core_y_m=core_y, core_pairs=len(interface),
                 mixed_n=int(main.sum()), free_n=int(free.sum()),
                 detached_free_n=int((free & ~main).sum()), radial_paths=int((counts > 0).all(axis=0).sum()),
@@ -167,25 +172,76 @@ def bell_frame(x, source, dx, case, metric):
                 outer_minus_inner_y_m=median(outer)-median(inner) if len(outer) and len(inner) else None,
                 rim_minus_inner_y_m=median(rim)-median(inner) if len(rim) and len(inner) else None,
                 annulus_radius_m=numeric(metric, "annulus_radius_m"),
+                lower_ring_radius_m=numeric(metric, "lower_annulus_radius_m"),
+                lower_ring_depth_m=numeric(metric, "lower_annulus_depth_m"),
+                deepest_main_y_m=float(x[main, 1].min()) if main.any() else None,
+                near_side_outflow_n=int(near_side.sum()), near_bottom_outflow_n=int((x[:, 1] <= lo[1]+2*dx).sum()),
                 return_fraction=numeric(metric, "annulus_return_fraction"))
+
+
+def port_total(tag, port, layers):
+    deficits = [r for r in layers if r["missing"]]
+    empty = [r for r in layers if not r["actual"]]
+    return dict(**tag, port=port, due=sum(r["due"] for r in layers), actual=sum(r["actual"] for r in layers),
+                short_layers=len(deficits), empty_layers=len(empty),
+                first_short_s=deficits[0]["time_s"] if deficits else None,
+                first_empty_s=empty[0]["time_s"] if empty else None)
+
+
+def jeske_port_ledger(run, tag):
+    work = run/"native_raw"
+    scene, driver = (read_json(work/name) for name in ("scene.json", "driver.json"))
+    observed = Counter()
+    born = set()
+    # The wheel keeps native serials across recycling, including cross-port reuse.
+    for outer, frame in enumerate(sorted((work/"frames").glob("frame_*.npz"))):
+        with np.load(frame) as f:
+            for serial, source in zip(f["serial"].tolist(), f["source"].tolist(), strict=True):
+                if serial not in born:
+                    born.add(serial)
+                    observed[outer, source] += 1
+    if len(born) != read_json(work/"native_counts.json")["observed_births"]:
+        raise ValueError(f"Missed a native birth in {run}")
+    trace = work/"iterations.csv"
+    if not trace.exists():  # Historical runs recorded births but no substep clock.
+        return [], [dict(**tag, port=i+1, actual=sum(n for (_, p), n in observed.items() if p == i))
+                    for i in range(len(scene["Emitters"]))]
+    effective = read_json(work/"effective.json")
+    real = np.dtype(effective["native_dtype"]).type
+    starts = [0.] + [float(r["time_s"]) for r in csv_rows(trace)]
+    layers, totals = [], []
+    for i, emitter in enumerate(scene["Emitters"]):
+        width = emitter["width"]
+        axis = np.arange(width)-(width-1)/2
+        quota = int((axis[:, None]**2+axis**2 <= (width/2)**2*(1+1e-8)).sum())
+        # Emitter.cpp compares the beginning of each step and accumulates in native precision.
+        next_due = real(emitter["emitStartTime"])
+        period = real(2*effective["particle_radius"])/real(emitter["velocity"])
+        port_layers = []
+        for step, t in enumerate(starts[:-1]):
+            native_t = real(t/driver["time_s"])
+            if native_t < next_due or native_t > real(emitter["emitEndTime"]):
+                continue
+            outer = step//driver["substeps"]+1
+            if port_layers and outer == port_layers[-1]["outer_frame"]:
+                raise ValueError(f"Multiple external layers between source observations in {run}")
+            actual = observed.pop((outer, i), 0)
+            if actual > quota:
+                raise ValueError(f"Births exceed the external disk capacity in {run}")
+            port_layers.append(dict(**tag, port=i+1, layer=len(port_layers)+1, outer_frame=outer, time_s=t,
+                                    outer_end_s=outer*driver["outer_dt_s"],
+                                    due=quota, actual=actual, missing=quota-actual))
+            next_due += period
+        layers.extend(port_layers)
+        totals.append(port_total(tag, i+1, port_layers))
+    if observed:
+        raise ValueError(f"Births outside the native emitter clock in {run}")
+    return layers, totals
 
 
 def port_ledger(run, case, tr, solver, tag):
     if solver == "jeske23":
-        born = set()
-        totals = Counter()
-        # The wheel keeps native serials across recycling. Verify that sampling
-        # observed every birth before using these first sightings as port totals.
-        for frame in sorted((run/"native_raw/frames").glob("frame_*.npz")):
-            with np.load(frame) as f:
-                for serial, source in zip(f["serial"].tolist(), f["source"].tolist(), strict=True):
-                    if serial not in born:
-                        born.add(serial)
-                        totals[source] += 1
-        count = read_json(run/"native_raw/native_counts.json")["observed_births"]
-        if sum(totals.values()) != count:
-            raise ValueError(f"Missed a native birth in {run}")
-        return [], [dict(**tag, port=i+1, actual=totals[i]) for i in range(len(case["emitters"]))]
+        return jeske_port_ledger(run, tag)
     ledger = list(csv_rows(run/"native_raw/advance/particle_events.csv"))
     births = defaultdict(list)
     for row in ledger:
@@ -226,10 +282,11 @@ def port_ledger(run, case, tr, solver, tag):
             # Both this disk's lattice pitch and the inter-port gap exceed the
             # largest clearance. Other births on this same boundary cannot block a site.
             if (free_slots < quota or actual != allowed.sum() or
-                    (actual and cKDTree(sites[allowed]).query(observed)[0].max() > 1e-10)):
+                    (actual and cKDTree(observed).query(sites[allowed])[0].max() > 1e-10)):
                 raise ValueError(f"Unexplained spawn decision at port {port+1}, frame {frame} in {run}")
             blocked_sources = owners[neighbor[~allowed]]
             port_layers.append(dict(**tag, port=port+1, layer=n, outer_frame=frame, time_s=t,
+                                    outer_end_s=tr.t[tr.outer[frame]],
                                     due=quota, actual=actual, missing=quota-actual,
                                     nearest_same_source=int((blocked_sources == port).sum()),
                                     nearest_opposite_source=int((blocked_sources != port).sum()),
@@ -237,15 +294,31 @@ def port_ledger(run, case, tr, solver, tag):
                                     frozen_sites_c55=int((gap >= .55*dx).sum()),
                                     available_slots=free_slots, min_wall_distance_dx=float(wall_gap.min()/dx)))
         layers.extend(port_layers)
-        deficits = [r for r in port_layers if r["missing"]]
-        empty = [r for r in port_layers if r["actual"] == 0]
-        totals.append(dict(**tag, port=port+1, due=n*quota, actual=sum(r["actual"] for r in port_layers),
-                           short_layers=len(deficits), empty_layers=len(empty),
-                           first_short_s=deficits[0]["time_s"] if deficits else None,
-                           first_empty_s=empty[0]["time_s"] if empty else None))
+        totals.append(port_total(tag, port+1, port_layers))
     if births or sum(r["actual"] for r in totals) != read_json(run/"audit.json")["spawned_particles"]:
         raise ValueError(f"Unreconciled native birth ledger in {run}")
     return layers, totals
+
+
+def port_intervals(rows):
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["run_id"], r["port"]].append(r)
+    result = []
+    for (_, port), group in groups.items():
+        first = group[0]
+        tag = {k: first[k] for k in ("case", "arm", "solver", "resolution", "window_ms", "run_id")}
+        # Assign the native decision to its observable outer interval. Both clocks
+        # use left-closed decision intervals and right-closed output endpoints.
+        bounds = np.linspace(0, first["window_ms"]/1000, 6)
+        for lower, upper in zip(bounds[:-1], bounds[1:], strict=True):
+            selected = [r for r in group if lower+1e-12 < r["outer_end_s"] <= upper+1e-12]
+            row = port_total(tag, port, selected)
+            row.update(start_s=lower, end_s=upper, fulfillment=row["actual"]/row["due"] if row["due"] else None)
+            result.append(row)
+        if any(sum(r[k] for r in result[-5:]) != sum(r[k] for r in group) for k in ("actual", "due")):
+            raise ValueError("Port decision outside the reporting clock")
+    return result
 
 
 def diagnostics(run, case, meta, summary):
@@ -346,13 +419,16 @@ def measure(run, out):
 def window(info, frames):
     sphere = "sphere" in info["case"]
     end = frames[-1]["t_s"]
-    start = .072 if not sphere and end >= .12-1e-12 else .8*end
+    # Preserve the published 72–120 ms window; long runs use their final fifth.
+    start = .072 if not sphere and abs(end-.12) < 1e-12 else .8*end
     tail = [r for r in frames if r["t_s"] >= start-1e-12]
     result = {k: info[k] for k in ("case", "arm", "solver", "resolution", "window_ms", "run_id", "wall_s")}
     result.update(tail_start_s=start, tail_frames=len(tail),
                   active_max=max(r["active"] for r in frames), active_final=frames[-1]["active"],
                   vmax_full_m_s=max(r["vmax_m_s"] for r in frames if r["vmax_m_s"] is not None))
     if sphere:
+        if sum(r["connected_long_tail"] for r in tail) != info["connected_tail_endpoints"]:
+            raise ValueError("Sphere tail counts disagree between the two endpoint traversals")
         fields = ("active", "min_band", "eq_sectors", "covered_surface_fraction", "shell_n", "shell_speed_median",
                   "shell_speed_max", "side_spray_n", "tiny_within_sphere_height", "components_ge9",
                   "shell_largest_component_fraction")
@@ -366,9 +442,12 @@ def window(info, frames):
         fields = ("impact_core_y_m", "radial_paths", "projected_gap_fraction", "outer_gap_fraction", "distal_gap_fraction",
                   "cell_thickness_m", "outer_minus_inner_y_m", "rim_minus_inner_y_m", "connected_free_r95_m",
                   "curtain_depth_p95_m", "flank_min_azimuth",
-                  "annulus_radius_m", "return_fraction", "detached_free_n")
+                  "annulus_radius_m", "return_fraction", "detached_free_n", "deepest_main_y_m",
+                  "lower_ring_radius_m", "lower_ring_depth_m", "near_side_outflow_n", "near_bottom_outflow_n")
         result.update(first_mixed_s=next((r["t_s"] for r in frames if r["mixed_n"]), None),
                       first_core_contact_s=next((r["t_s"] for r in frames if r["core_pairs"]), None),
+                      first_near_side_s=next((r["t_s"] for r in frames if r["near_side_outflow_n"]), None),
+                      first_near_bottom_s=next((r["t_s"] for r in frames if r["near_bottom_outflow_n"]), None),
                       all_radial_paths=sum(r["radial_paths"] == 24 for r in tail),
                       zero_detached_frames=sum(r["detached_free_n"] == 0 for r in tail),
                       detached_fraction_med=median([r["detached_free_n"]/r["free_n"] for r in tail if r["free_n"]]),
@@ -419,7 +498,9 @@ def main():
         ports.extend(per_port)
     for name, rows in (("sphere_endpoints", spheres), ("bell_endpoints", bells),
                        ("sphere_windows", sphere_windows), ("bell_windows", bell_windows),
-                       ("cuda_port_layers", layers), ("port_totals", ports),
+                       ("cuda_port_layers", [r for r in layers if r["solver"] == "sphipc_cuda"]),
+                       ("jeske_port_layers", [r for r in layers if r["solver"] == "jeske23"]),
+                       ("port_totals", ports), ("port_intervals", port_intervals(layers)),
                        ("solver_costs", [solver_cost(info) for info in index])):
         if rows:
             write_table(out/f"{name}.csv", rows)
