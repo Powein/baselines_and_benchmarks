@@ -7,7 +7,9 @@ import numpy as np
 def scene(case_id, description, resolution, diameters, dt, duration, bounds, arms, probe, *, refine_dt=False):
     resolutions = {level: {"diameter": d, "dhat": .3*d} for level, d in zip(("base", "standard", "fine"), diameters)}
     dx = resolutions[resolution]["diameter"]
-    if refine_dt:
+    if isinstance(dt, (tuple, list)):
+        dt = dict(zip(resolutions, dt, strict=True))[resolution]
+    elif refine_dt:
         dt /= {"base":1, "standard":2, "fine":4}[resolution]
     return dict(case_id=case_id, description=description, baseline_arm=next(iter(arms)), arms=arms,
                 resolutions=resolutions,

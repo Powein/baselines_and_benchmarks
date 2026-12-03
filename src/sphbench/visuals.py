@@ -340,8 +340,9 @@ def render(runs, output, comparison=False):
     fig.savefig(output / ("comparison_keyframes.png" if comparison else "keyframes_sheet.png"), dpi=125)
     plt.close(fig)
 
-    tracks = [(p, views[0]) for p in panels] if comparison else rows
-    columns = min(3, len(tracks))
+    comparison_views = first.vis.get("comparison_views", views[:1])
+    tracks = [(p, v) for v in comparison_views for p in panels] if comparison else rows
+    columns = len(panels) if comparison and len(comparison_views) > 1 else min(3, len(tracks))
     nrows = math.ceil(len(tracks)/columns)
     h = 3.20*nrows+1.10
     fig, axes = plt.subplots(nrows, columns, squeeze=False, figsize=(max(5.4,4.28*columns), h), dpi=100)

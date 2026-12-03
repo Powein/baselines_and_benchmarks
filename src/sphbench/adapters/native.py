@@ -38,18 +38,23 @@ def _mass_audit(bundle, case, job, segments, replay):
     measured = dict(initial_kg=float(mass[initial].sum()), final_kg=float(mass[final].sum()),
                     spawned_kg=0., despawned_kg=0.)
     counts = dict(spawn=0, despawn=0)
+    upper_exits = 0
     for event in csv_rows(job / "particle_events.csv"):
         kind, slot = event["event_type"], int(event["particle_id"])
         if kind not in counts or not 0 <= slot < nf:
             raise ValueError("Invalid particle event in mass audit")
         counts[kind] += 1
         measured[kind + "ed_kg"] += float(mass[slot])
+        if kind == "despawn":
+            outlet = case["outflows"][int(event["source_id"])]
+            if outlet["kind"] == "outside_aabb" and float(event["y_m"]) > outlet["max"][1]:
+                upper_exits += 1
     error = abs(measured["initial_kg"] + measured["spawned_kg"] - measured["despawned_kg"] - measured["final_kg"])
     tol = max(measured["initial_kg"] + measured["spawned_kg"], float(mass.max())) * 1e-10
     passed = (error <= tol and all(abs(native[k] - v) <= tol for k, v in measured.items())
               and native["max_particle_change_kg"] == 0
               and all(counts[k] == replay[k + "ed_particles"] for k in counts))
-    return dict(**native, mass_balance_error_kg=error, mass_budget_passed=passed)
+    return dict(**native, upper_aabb_exits=upper_exits, mass_balance_error_kg=error, mass_budget_passed=passed)
 
 
 def _wall_loads(files, job, face_groups, ng, times):
@@ -425,7 +430,7 @@ class Native(SolverAdapter):
                     min_endpoint_det_F=min(r["min_endpoint_det_F"] for r in results) if has_tet else None,
                     min_segment_det_F=min(r["min_segment_det_F"] for r in results) if has_tet else None)
         if dynamic(m):
-            for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles",
+            for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles", "upper_aabb_exits",
                         "initial_kg", "spawned_kg", "despawned_kg", "final_kg", "mass_balance_error_kg", "mass_budget_passed"):
                 report[key] = results[0][key]
         elif m["counts"]["liquid_slots"]:

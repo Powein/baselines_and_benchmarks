@@ -60,7 +60,8 @@ def test_native_jet_recycles_at_same_boundary(tmp_path, backend):
 
 def test_dynamic_health_rejects_legacy_binary(tmp_path, monkeypatch):
     p = Paths()
-    b = build(p, "g2_water_bell", None, "base", tmp_path/"bundle", .0000625)
+    dt = description(p, "g2_water_bell")["stages"][0]["dt_s"]
+    b = build(p, "g2_water_bell", None, "base", tmp_path/"bundle", dt)
     native = adapters(p)["sphipc_cpu"]
     def legacy_health(job, name, *args):
         assert name == "contact_health"
@@ -94,12 +95,13 @@ def test_group_catalog_and_resolution_dependent_slot_ranges(tmp_path):
     assert len(ids) == 9
     pools = []
     for level in ("base","standard","fine"):
-        b = build(p, "g2_colliding_jets", None, level, tmp_path/level, .0003)
+        dt = description(p, "g2_colliding_jets", level)["stages"][0]["dt_s"]
+        b = build(p, "g2_colliding_jets", None, level, tmp_path/level, dt)
         m = validate(b)
         a, b = m["emitters"]
         assert a["slot_first"]+a["slot_count"] == b["slot_first"]
-        assert m["counts"]["initial_active_liquid"] == 0 and m["stages"][0]["duration_s"] == .0003
-        assert m["full_duration_s"] == .016 and a["t_end"] == .016
+        assert m["counts"]["initial_active_liquid"] == 0 and m["stages"][0]["duration_s"] == dt
+        assert m["full_duration_s"] == .02688 and a["t_end"] == .02688
         pools.append(m["counts"]["liquid_slots"])
     assert 0 < pools[0] < pools[1] < pools[2] < 80000
 

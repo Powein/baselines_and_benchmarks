@@ -82,7 +82,7 @@ def measure(run):
                    geometry_audit_passed=audit["passed"], audit_method=audit["method"])
     for key in ("fluid_solid_ccd_hits", "solid_solid_ccd_hits", "tet_inversion_failures", "min_endpoint_det_F", "min_segment_det_F"):
         summary[key] = audit.get(key)
-    for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles",
+    for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles", "upper_aabb_exits",
                 "initial_kg", "spawned_kg", "despawned_kg", "final_kg", "mass_balance_error_kg", "mass_budget_passed"):
         if key in audit:
             summary[key] = audit[key]

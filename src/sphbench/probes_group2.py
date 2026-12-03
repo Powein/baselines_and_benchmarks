@@ -4,6 +4,31 @@ from scipy.spatial import cKDTree
 from .probes import components
 
 
+def nozzle_backflow(p, f, opt):
+    """Count live centres upstream of a closed back, inside its projected footprint."""
+    if "caps" not in p.state:
+        caps = []
+        for name, emitter in zip(opt["walls"], p.case["emitters"], strict=True):
+            vertices = f.x[np.unique(p.faces(name))]
+            origin, axis = np.asarray(emitter["origin"]), np.asarray(emitter["normal"])
+            axis = axis / np.linalg.norm(axis)
+            rel = vertices - origin
+            axial = rel @ axis
+            radius = np.linalg.norm(rel - axial[:, None]*axis, axis=1).max()
+            caps.append((origin, axis, axial.min(), radius))
+        p.state["caps"] = caps
+    points, _ = p.fluid(f)
+    behind = np.zeros(len(points), bool)
+    for origin, axis, back, radius in p.state["caps"]:
+        rel = points - origin
+        axial = rel @ axis
+        upstream = axial < back
+        behind[upstream] |= np.linalg.norm(rel[upstream] - axial[upstream, None]*axis, axis=1) <= radius
+    count = int(behind.sum())
+    p.peak("max_particles_behind_nozzle_cap", count)
+    return dict(particles_behind_nozzle_cap=count)
+
+
 def crown(p, f, opt):
     x, mass = p.fluid(f)
     r = np.hypot(x[:, 0], x[:, 2])
@@ -11,7 +36,7 @@ def crown(p, f, opt):
     count, labels = components(x, p.dx)
     body = p.tr.data["body_id"][:p.tr.nf][f.active_fluid]
     pool = np.bincount(labels[body == 0], minlength=count).argmax()
-    rim = (labels == pool) & (r >= opt["drop_radius_m"]) & (y > .5*p.dx)
+    rim = (body == 0) & (labels == pool) & (r >= opt["drop_radius_m"]) & (y > .5*p.dx)
     height = y[rim].max()+.5*p.dx if rim.any() else 0.
     radius = r[rim].max()+.5*p.dx if rim.any() else 0.
     escaped = (r > opt["cup_radius_m"] if "cup_radius_m" in opt else
@@ -93,14 +118,20 @@ def bell(p, f, opt):
     x, _ = p.fluid(f)
     r = np.hypot(x[:,0],x[:,2])
     y = x[:,1]-opt["rim_y_m"]
-    # Include liquid curling back inside the rim only after it has passed below the post.
-    sheet = (y <= p.dx) & ((r >= opt["target_radius_m"]) | (y < -opt.get("post_height_m", .004)))
+    # Keep the free sheet below the lip, including liquid returning alongside the thin stem.
+    radius = opt["target_radius_m"]
+    free = y < -opt.get("post_height_m", .004)
+    if "stem_radius_m" in opt:
+        free |= (y < -opt["rim_thickness_m"]-.5*p.dx) & (r > opt["stem_radius_m"]+p.dx)
+    sheet = (y <= p.dx) & ((r >= radius) | free)
     row = dict(bell_radius_m=None, lower_ring_radius_m=None, lower_ring_y_m=None, closure_fraction=None,
                ring_azimuthal_fraction=None, ring_radial_rms_m=None)
     if not sheet.any():
         return row
     _, labels = components(x, p.dx)
-    impact = (r < opt["target_radius_m"]) & (abs(y) <= 1.5*p.dx)
+    angle = np.deg2rad(opt.get("cap_angle_deg", 0.))
+    normal_gap = y*np.cos(angle) - (radius-r)*np.sin(angle)
+    impact = (r < radius) & (abs(normal_gap) <= 1.5*p.dx)
     sheet &= np.isin(labels, labels[impact])
     if not sheet.any():
         return row

@@ -25,6 +25,9 @@ def validate_visualization(vis):
                 raise ValueError(f"Expected an increasing two-value {key}")
     if not np.isfinite(vis.get("slice_z_m", 0.)):
         raise ValueError("Invalid slice plane")
+    comparison = vis.get("comparison_views", views[:1])
+    if not comparison or len(set(comparison)) != len(comparison) or not set(comparison) <= set(views):
+        raise ValueError("Comparison views must be distinct registered scene views")
     if not isinstance(vis.get("fit_active", True), bool):
         raise ValueError("fit_active must be a boolean")
     if any(not (isinstance(v.get("field"), str) and np.isfinite(v.get("scale",1))) for v in vis.get("overlay", [])):
