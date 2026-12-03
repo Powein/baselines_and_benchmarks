@@ -76,10 +76,13 @@ def test_oblique_nozzle_probe_excludes_inactive_and_off_axis_centres():
     assert probe.summary["max_particles_behind_nozzle_cap"] == 1
 
 
-def test_bell_tracks_a_returning_ring_alongside_the_stem():
+@pytest.mark.parametrize("broken", [False, True])
+def test_bell_tracks_a_returning_ring_alongside_the_stem(broken):
     dx = .0003
     radius = .0035
     theta = np.arange(48)*2*np.pi/48
+    if broken:
+        theta = theta[np.arange(48) % 16 < 13]
     sections = [(radius-.00015,.00024), (radius+.00005,0.)]
     sections += [(radius-i*.00012, -i*dx) for i in range(1,8)]
     x = np.vstack([np.column_stack([r*np.cos(theta), np.full_like(theta,y), r*np.sin(theta)]) for r,y in sections])
@@ -88,6 +91,10 @@ def test_bell_tracks_a_returning_ring_alongside_the_stem():
                post_height_m=.004, rim_thickness_m=.0004)
     probe = Probe(bell, opt, {"physics":{"diameter":dx, "rho0":1000.}}, tr, None)
     row = probe.sample(0,SimpleNamespace(x=x,active_fluid=np.ones(len(x),bool)))
+    if broken:
+        assert row["lower_ring_y_m"] is None and row["widest_ring_radius_m"] is None
+        assert 0 < row["connected_sheet_fraction"] < .5
+        return
     assert row["lower_ring_y_m"] == pytest.approx(-7*dx)
     assert row["closure_fraction"] > .2 and row["ring_azimuthal_fraction"] == 1.
     assert row["widest_ring_volume_thickness_m"] > 0 and row["connected_sheet_fraction"] == 1.

@@ -141,9 +141,12 @@ def bell(p, f, opt):
     impact = (r < radius) & (abs(normal_gap) <= 1.5*p.dx)
     candidates = int(sheet.sum())
     sheet &= np.isin(labels, labels[impact])
-    row["connected_sheet_fraction"] = sheet.sum()/candidates
     if not sheet.any():
+        row["connected_sheet_fraction"] = 0.
         return row
+    # Disconnected patches on the same cap must not fill one another's missing ring sectors.
+    sheet &= labels == np.bincount(labels[sheet]).argmax()
+    row["connected_sheet_fraction"] = sheet.sum()/candidates
     x, r, y, mass = x[sheet], r[sheet], y[sheet], mass[sheet]
     widest = r.max()
     row["bell_radius_m"] = widest
