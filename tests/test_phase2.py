@@ -29,21 +29,22 @@ def test_native_jet_recycles_at_same_boundary(tmp_path, backend):
     s["physics"].update(gravity=0., surface_tension=0.)
     s["fluid"] = [dict(name="pool", shape="reserve", slots=2, parking_m=[.05,.05,.05])]
     s["stages"] = [dict(name="jet", dt_s=.0005, duration_s=.002)]
-    s["emitters"] = [dict(shape="disk", origin=[0,.01,0], normal=[1,0,0], tangent=[0,1,0],
-                          p1=.0001, p2=0., velocity=[1,0,0], t_start=0., t_end=.0015, spacing=.0005,
+    s["emitters"] = [dict(shape="disk", origin=[0,.01,0], normal=[0,1,0], tangent=[1,0,0],
+                          p1=.0001, p2=0., velocity=[0,1,0], t_start=0., t_end=.0015, spacing=.0005,
                           clearance=.0003, recycle=1, pool="pool")]
-    s["outflows"] = [dict(kind="outside_aabb", min=[-.01,0,-.01], max=[.0004,.02,.01], t_start=0., t_end=.002)]
+    s["outflows"] = [dict(kind="outside_aabb", min=[-.01,0,-.01], max=[.01,.0104,.01], t_start=0., t_end=.002)]
     b = write_bundle(tmp_path/"jet", *construct(p, s, "wet", "base"))
     run = execute(p, b, native.solver_id, tmp_path/"runs", preview=False)
     tr = Trajectory(run/"standard_trajectory")
     audit = read_json(run/"audit.json")
     assert audit["passed"] and audit["mass_budget_passed"]
     assert [audit[k] for k in ("spawned_particles", "despawned_particles", "max_active_particles")] == [3,3,1]
+    assert audit["upper_aabb_exits"] == 3
     assert [audit[k] for k in ("spawn_clearance_failures","fluid_solid_ccd_hits","solid_solid_ccd_hits","tet_inversion_failures")] == [0]*4
     assert audit["spawned_kg"] == pytest.approx(audit["despawned_kg"]) and audit["final_kg"] == 0
     np.testing.assert_array_equal(tr.data["active_fluid"], [[0,0],[1,0],[1,0],[1,0],[0,0]])
     np.testing.assert_array_equal(tr.data["born_fluid"], tr.data["active_fluid"])
-    np.testing.assert_allclose(tr.data["v"][1:4,0], [[1,0,0]]*3, atol=1e-9)
+    np.testing.assert_allclose(tr.data["v"][1:4,0], [[0,1,0]]*3, atol=1e-9)
     np.testing.assert_allclose(tr.frame(-1).v[:2], 0., atol=1e-12)
     raw = run/"native_raw/jet"
     assert np.array_equal(np.fromfile(raw/"accepted_active.u8", "u1").reshape(-1,2), tr.data["active_fluid"][1:])
