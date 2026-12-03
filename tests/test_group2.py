@@ -1,0 +1,93 @@
+import math
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from sphbench.cases import construct, description
+from sphbench.io import Paths
+from sphbench.ir import stage_steps
+from sphbench.probes import Probe
+from sphbench.probes_group2 import bell, crown, nozzle_backflow
+
+
+@pytest.mark.parametrize("level", ["base", "standard", "fine"])
+def test_emitter_clocks_and_impact_clearances(level):
+    paths = Paths()
+    for name in ("g2_stream_over_sphere", "g2_colliding_jets", "g2_water_bell"):
+        spec = description(paths, name, level)
+        dt = spec["stages"][0]["dt_s"]
+        assert stage_steps(spec["stages"][0]) > 0
+        dx = spec["resolutions"][level]["diameter"]
+        for arm in spec["arms"]:
+            case, _ = construct(paths, spec, arm, level)
+            for emitter in case["emitters"]:
+                assert dt*np.dot(emitter["velocity"], emitter["normal"]) <= dx*(1+1e-12)
+        target = spec["solids"][0]
+        emitter = spec["emitters"][0]
+        if name == "g2_colliding_jets":
+            direction = np.array(emitter["normal"])
+            np.testing.assert_allclose(emitter["origin"] + .006*direction, 0., atol=1e-15)
+            angle = np.degrees(np.arccos(direction @ spec["emitters"][1]["normal"]))
+            assert 50 <= angle <= 60 and 2*emitter["p1"]/dx >= 8
+        elif name == "g2_stream_over_sphere":
+            assert emitter["origin"][1]-target["radius"] >= .0049
+            assert target["subdivisions"] >= 3 and emitter["p1"]**2/(2*target["radius"]*dx) > 1.2
+        else:
+            angle = math.radians(target["cap_angle_deg"])
+            assert emitter["origin"][1]-target["radius"]*math.tan(angle) >= .0049
+            assert spec["outflows"][0]["max"][1] > max(w["center"][1] for w in spec["solids"])
+            # Finite-rim catenary with exit speed equal to inlet speed and tangent ejection.
+            speed = abs(emitter["velocity"][1])
+            length = spec["physics"]["rho0"]*(emitter["p1"]*speed)**2/(4*.144)
+            widest = length - (length-target["radius"])*math.sin(angle)
+            assert emitter["p1"]**2/(2*widest*dx) > 1.1
+
+
+def test_crown_excludes_impacting_drop_after_components_merge():
+    dx = .001
+    points = dx*np.array([[2,0,0], [2.5,1,0], [2.7,2.4,0]])
+    tr = SimpleNamespace(nf=3, data=dict(mass=np.ones(3), body_id=np.array([0,1,1])))
+    probe = Probe(crown, dict(level_y_m=0., drop_radius_m=2*dx, cup_radius_m=10*dx),
+                  {"physics": {"diameter": dx}}, tr, None)
+    frame = SimpleNamespace(x=points, active_fluid=np.ones(3,bool), v=np.zeros_like(points))
+    assert probe.sample(0,frame)["crown_height_m"] == 0.
+    points[0,1] = .8*dx
+    assert probe.sample(1,frame)["crown_height_m"] == pytest.approx(1.3*dx)
+
+
+def test_oblique_nozzle_probe_excludes_inactive_and_off_axis_centres():
+    paths = Paths()
+    spec = description(paths, "g2_colliding_jets")
+    case, arrays = construct(paths, spec, "standard_water", "base")
+    nf = case["counts"]["liquid_slots"]
+    tr = SimpleNamespace(nf=nf, data={**arrays, "tri": arrays["surface"]})
+    probe = Probe(nozzle_backflow, case["probes"]["nozzle_backflow"], case, tr, None)
+    active = np.zeros(nf,bool)
+    active[:2] = True
+    frame = SimpleNamespace(x=arrays["x_initial"].copy(), active_fluid=active)
+    origin = np.array(case["emitters"][0]["origin"])
+    direction = np.array(case["emitters"][0]["normal"])
+    frame.x[:3] = origin - .003*direction
+    frame.x[1,2] += .005
+    assert probe.sample(0,frame)["particles_behind_nozzle_cap"] == 1
+    frame.x[0] = origin
+    assert probe.sample(1,frame)["particles_behind_nozzle_cap"] == 0
+    assert probe.summary["max_particles_behind_nozzle_cap"] == 1
+
+
+def test_bell_tracks_a_returning_ring_alongside_the_stem():
+    dx = .0003
+    radius = .0035
+    theta = np.arange(48)*2*np.pi/48
+    sections = [(radius-.00015,.00024), (radius+.00005,0.)]
+    sections += [(radius-i*.00012, -i*dx) for i in range(1,8)]
+    x = np.vstack([np.column_stack([r*np.cos(theta), np.full_like(theta,y), r*np.sin(theta)]) for r,y in sections])
+    tr = SimpleNamespace(nf=len(x), data={"mass":np.ones(len(x))})
+    opt = dict(rim_y_m=0., target_radius_m=radius, cap_angle_deg=58., stem_radius_m=.001,
+               post_height_m=.004, rim_thickness_m=.0004)
+    probe = Probe(bell, opt, {"physics":{"diameter":dx, "rho0":1000.}}, tr, None)
+    row = probe.sample(0,SimpleNamespace(x=x,active_fluid=np.ones(len(x),bool)))
+    assert row["lower_ring_y_m"] == pytest.approx(-7*dx)
+    assert row["closure_fraction"] > .2 and row["ring_azimuthal_fraction"] == 1.
+    assert row["widest_ring_volume_thickness_m"] > 0 and row["connected_sheet_fraction"] == 1.
