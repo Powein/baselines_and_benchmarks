@@ -1,0 +1,34 @@
+{
+  "suite": "../../../runs/group2_verify/g2_colliding_jets/20261203T044903Z_90feba23",
+  "runs": [
+    {
+      "arm": "standard_water",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_colliding_jets/standard_water/sphipc_cuda/base/20261203T045323Z_b55206c2",
+      "case_sha256": "b4aac4e88014d63660186ceabb3c3e4d66f77dcaa04c150737f8a9ab187240d5"
+    },
+    {
+      "arm": "high_gamma",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_colliding_jets/high_gamma/sphipc_cuda/base/20261203T053011Z_3dc59210",
+      "case_sha256": "0fb890fffb22790e07287cd3a23c60991c6455e0087eaa82cc67853aa26dea93"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_colliding_jets/no_surface_tension/sphipc_cuda/base/20261203T055546Z_8ebbd66b",
+      "case_sha256": "d57c0b0b0154b4c50e174129c0e3f6ca0b20a740d252191d37adfec165abf54d"
+    },
+    {
+      "arm": "viscous",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_colliding_jets/viscous/sphipc_cuda/base/20261203T061247Z_c0539527",
+      "case_sha256": "fffd753c00cbdcbfccac523544c612b10334f3e7a28f76ac06b9aaf9ce616f29"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}

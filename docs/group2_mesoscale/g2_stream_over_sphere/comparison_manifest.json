@@ -1,0 +1,34 @@
+{
+  "suite": "../../../runs/group2_verify/g2_stream_over_sphere/20261203T044913Z_877f3ff4",
+  "runs": [
+    {
+      "arm": "hydrophilic_30",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_stream_over_sphere/hydrophilic_30/sphipc_cuda/base/20261203T051724Z_605e7efe",
+      "case_sha256": "a2458c5a54d402adb337335dc82e4fa75eba76ad3935a0c84cd0fd730b01e9eb"
+    },
+    {
+      "arm": "neutral_90",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_stream_over_sphere/neutral_90/sphipc_cuda/base/20261203T055904Z_596742c1",
+      "case_sha256": "29e451acc9f19ab3ef192563c8576a06d3f79108fb673e442cb030698898e32d"
+    },
+    {
+      "arm": "hydrophobic_130",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_stream_over_sphere/hydrophobic_130/sphipc_cuda/base/20261203T054625Z_bf3ca4b5",
+      "case_sha256": "fb620be84e3e3d8f521eff11cd7449198c72affb201cc1b8751251ac3821a4c7"
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/group2_mesoscale/single/g2_stream_over_sphere/no_surface_tension/sphipc_cuda/base/20261203T061504Z_cf042b05",
+      "case_sha256": "1e5100bb429fff57bb9257396b88c548baa0f3457f24d9d8b8d91cbfe7e4222c"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "d45f0775c4952f58bf415d5e54f0f1b1a808eefdab39375c9bceb0388ee2179e"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}
