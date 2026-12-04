@@ -2,7 +2,7 @@
 
 当前任务在 `sphandipc/main` 实现和验证表面能、湿接触及 CUDA 求解器变更。`sphandipc_bench/main` 负责同步原生接口、输入、测量脚本和联调验收。两个仓库都沿 `main` 提交可独立验证的小步。唯一现行对比基线为 Phase 2R-1 的 Group 1 完整 CUDA 窗口。[主仓开发入口](../../sphandipc/AGENTS.md) · [基线报告](07_phase2r1_results.md)
 
-里程碑 2 已解冻。`R=3dx`、`ε=0.05`、`c_A=4.67`、`0.80dx` 互斥截断、7 点壁面润湿逐点行和仅外函数 `BᵀB` 切线均可重新设计。常规 CUDA 推进以设备常驻为目标，完整主机稀疏镜像只用于 `--freeze-operators` 等小系统对拍与显式诊断。CPU 和 CUDA 按共同物理定义及 FP64 容差比较。[表面能规格](../../SPHandIPC_选项B_开发规格/05_表面能与湿接触设计规格.md) · [GPU 求解规格](../../SPHandIPC_选项B_开发规格/02_GPU求解与子步.md)
+跨仓联调按相同物理定义、输入和时钟核对冻结分项与实际轨迹；CUDA 精度和线性验收沿用求解器手册。[参数与精度](../../sphandipc/SOLVER_PARAMETERS.md#数值精度与线性验收) · [GPU 求解规格](../../SPHandIPC_选项B_开发规格/02_GPU求解与子步.md)
 
 ## 变更时一起核查
 

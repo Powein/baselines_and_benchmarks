@@ -14,7 +14,7 @@ Group 1 的 18 臂 CUDA 基线和收口复测见 [Phase 3 报告](docs/10_phase3
 
 阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
 
-现行算例采用阶段 3 对照胜出的原 Phase 2R-1 材料，液气支撑为 3 倍粒距、互斥截断为 0.80 倍粒距、亏缺死区为 0、平滑量为 0.05、面积系数为 4.67。历史归档仍按各自记录的材料解释。联调按相同物理定义和 FP64 容差比较 CPU 与 CUDA。常规 CUDA 推进在设备上组装流体切线并检查原方程真残差，完整主机稀疏镜像用于 `--freeze-operators` 等小系统对拍与显式诊断。[开发规格](../SPHandIPC_选项B_开发规格/README.md)
+现行算例采用阶段 3 选定的原 Phase 2R-1 材料，历史数据按生成时的材料和实现解读。[参数与精度](../sphandipc/SOLVER_PARAMETERS.md#数值精度与线性验收) · [CUDA 实现](../sphandipc/backends/next/README.md) · [历史运行与 CUDA 性能报告索引](docs/run_catalog.md)
 
 ## 运行与验证
 
