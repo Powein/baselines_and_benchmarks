@@ -37,7 +37,7 @@
 | `jeske23_release/` | 发布对照 | 13 条完成记录，包含静滴标定与三个 Jeske 场景族。报告逐臂登记实际采用的运行。 | [b940514](12_jeske23_baseline_setup.md) |
 | `jeske23_verified/` | 输入预检 | 包球、流体链和水钟的 14 份配置及原生资源核验。 | [b940514](12_jeske23_baseline_setup.md) |
 | `alignment/` | 双向材料对照 | 包球与水钟的 24 条材料、入口对照及 verified 输入。用于低黏形态与逐口发射复核。 | [853afca](13_jeske23_bilateral_alignment.md) |
-| `alignment_full/` | 正式补窗 | 包球与水钟的四条满窗 CUDA 跑例，配对选择见双向对齐报告。 | [853afca](13_jeske23_bilateral_alignment.md) |
+| `alignment_full/` | 正式补窗 | 包球与水钟共四条完成记录，含三条 CUDA 和一条 Jeske 运行，配对选择见双向对齐报告。 | [853afca](13_jeske23_bilateral_alignment.md) |
 | `jeske23_long_window/` | 正式长窗 | 19 条包球与深域水钟轨迹，覆盖长窗高低黏、半径匹配及单变量实验。 | [2196d95](14_jeske23_long_window_study.md) |
 
 ## 主仓本地实验
