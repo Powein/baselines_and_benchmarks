@@ -1,0 +1,9 @@
+stage,source,solver_revision,suite,passing,failed,seconds
+已提交源码独立检出,5492b75,5492b75,CTest -PaperAudit,42,0,66.99
+已提交源码独立检出,8875492,8875492,CTest -PaperAudit,42,0,63.21
+GPU 建图与诊断组合,8875492,8875492,CTest -PaperAudit,42,0,63.83
+固定壁面混合切线,106f4fa,106f4fa,CTest -PaperAudit,42,0,61.37
+冻结 BVH 与表面缓存候选,5644f4f,5644f4f,CTest -PaperAudit,42,0,60.95
+正式干净构建,5644f4f,5644f4f,CTest -PaperAudit,42,0,61.15
+基准仓初次回归,2196d95,8875492,pytest -q,77,0,31.42
+正式源码基准仓回归,2196d95,5644f4f,pytest -q,77,0,29.57

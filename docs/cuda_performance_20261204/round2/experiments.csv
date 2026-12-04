@@ -1,0 +1,53 @@
+version,parent,role,method,comparable_short_cases,short_wall_s,short_newton,short_rejections,completed_windows
+base,d482230,baseline,原始短窗,5,59.14668850088492,995,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+history_graph,d482230,merged,正式设备壁面建图提交的独立检出与重测,5,48.23968599969521,896,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+history_loads,history_graph,merged,正式 CUDA 载荷提交的独立检出与重测,5,45.4222337002866,904,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+gpu_graph,d482230,engineering,设备壁面 incidence、转置和稀疏几何，按需装配,5,51.2109362995252,924,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+graph_medium,gpu_graph,check,设备建图延长窗,0,,,,jets=24 crown=24 capillary=12 press=12 sphere=24
+loads,gpu_graph,engineering,CUDA 壁面载荷和接受态密度,5,47.31433330057189,907,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+pose,loads,ablation,缓存壁面姿态与涂层，分块双精度能量归约,5,43.09759489959106,895,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+mixedh,loads,ablation,局部流体 Hessian 使用 FP32，坐标差和块累加 FP64,5,42.5833153007552,898,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+posemixed,loads,ablation,缓存及分块归约叠加混合切线,5,42.70592229999602,884,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+warp,posemixed,ablation,压力、压力导数、粒子带符号切线的 warp 并行,5,38.06404840014875,904,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+warp_dp,warp,ablation,相同 warp 布局，流体局部切线全 FP64,5,39.818063400220126,1016,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+guard,loads,merged,发布用流体核、奇异或超量级回退及约束对拍,5,36.81542930006981,911,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+visibility,warp,ablation,先收集候选，再以每射线并行判挡，预计算粒子侧与面包围盒,5,36.12527480069548,896,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+ray_bvh,warp,ablation,GPU 遍历冻结包围盒树并保留 CPU 精确歧义谓词,5,33.1542229000479,882,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+occluders,visibility,prototype,每粒子与目标面预先裁掉侧别及范围可证的候选遮挡面,5,35.28481970075518,893,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+surfaceplan,warp,ablation,压缩水润湿质心列表并复用相同姿态的液气亏缺、覆盖率和行数,5,37.22908650059253,895,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+energyplans,surfaceplan,ablation,分块补偿归约融合体黏性逐对能量，保留长双精度主机小归约,5,38.58623899938539,881,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+combined,guard,merged,GPU 冻结 BVH、表面缓存与黏性能量并行,5,32.401083200238645,888,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+armcache,warp,prototype,Armijo 拒绝后找回上个可覆盖的候选图,5,37.94564369926229,887,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+refreeze,loads,prototype,1.5 粒距跨帧候选，逐条重判遮挡与侧别,5,49.13197149988264,854,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+reuse,loads,prototype,跨帧复用完整候选并重新验证冻结可见性,5,43.26623399881646,894,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+tilewall,loads,prototype,按材料样点分组共享空间候选,5,46.75563029944897,918,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+walljets,pose,prototype,缓存面组的液气积分、梯度与六个二阶分量,5,43.10887210024521,927,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+shear,warp,prototype,GPU 冻结壁面剪切矩与局部密度,5,39.42786129983142,920,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+centroid,d482230,prototype,七点规则改为每材料子片一个质心,5,44.65852059982717,1044,1,jets=8 crown=8 capillary=4 press=3 sessile=12 sphere=12
+positive4,loads,prototype,正权四点二阶材料子片求积,5,45.67832240043208,946,1,jets=8 crown=8 capillary=4 press=3 sessile=12 sphere=12
+hybridquad,loads,prototype,近场七点与远场质心平滑混合，解析一阶和二阶导数,5,41.924677500501275,913,1,jets=8 crown=8 capillary=4 press=3 sessile=80 sphere=12
+quad_audit,centroid,check,质心规则的物理审计长窗,0,,,,crown=40 capillary=40 press=25 sessile=125
+trust,d482230,prototype,Steihaug 截断 CG，依实际与模型下降比更新质量信赖域,5,212.82763350056484,1736,18,jets=8 crown=8 capillary=4 press=3 sphere=12
+partial,d482230,prototype,负曲率时保留截止前的 CG 方向,0,,,,
+lbfgs,d482230,prototype,早段梯度 L-BFGS，后段切换牛顿,5,216.1146173994057,1445,4,jets=8 crown=8 capillary=4 press=3 sphere=12
+lbfgs_metric,loads,prototype,滞后有移位切线作 L-BFGS 初始度量,5,63.59416820015758,1109,2,jets=8 crown=8 capillary=4 press=3 sphere=12
+secant,loads,prototype,当前移位度量和最近五条割线更新,5,85.60245629958808,1376,8,jets=8 crown=8 capillary=4 press=3 sphere=12
+warm,loads,prototype,惯性起步、相对间距投影、壁面可行截断及真实 Armijo,5,48.07649629935622,989,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+reflect,loads,prototype,Krylov 子空间中反射有符号谱,1,,,,jets=5 capillary=3 press=3 sphere=6
+modified,loads,prototype,稀疏修改 LDL 分解,0,,,,
+modified_eq,loads,prototype,质量均衡后修改主元下限的稀疏 LDL,0,,,,
+coarse,loads,prototype,空间聚合基上用真实 Hessian 作 Galerkin 粗网格修正,5,81.5538392001763,1095,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+curvature_weights,loads,prototype,按节点带符号曲率分配质量正则,5,49.8436626996845,986,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+spectrum,warp,prototype,小活跃系统用 GPU FP64 完整特征分解反射负特征值,0,,,,jets=4 sphere=4
+schwarz,warp,prototype,最强互选邻对 6×6 不重叠 Schwarz 预条件,5,45.34246370010078,932,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+pcg_scheduling,loads,prototype,最负块的质量归一化曲率和分批结束 PCG,5,48.71507480042055,862,2,jets=8 crown=8 capillary=4 press=3 sphere=12
+mixed_gradient,warp,prototype,阻尼阶段液气通量和 SPH 局部梯度的 FP32 算术,5,38.74516749987379,881,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+active_rows,warp,prototype,自由行用 warp、约束行单线程的 PCG 算子,5,38.565349500626326,906,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+ray,warp,prototype,按未移位模型沿阻尼方向估计最优搜索长度,5,55.563840500079095,1060,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+minres,warp,prototype,真实带符号 Hessian 的对角缩放最小残差子空间,5,57.817446699831635,1147,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+anderson,combined,prototype,对阻尼牛顿更新的有保护 Anderson 加速,5,33.05666569946334,1009,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+advected,ray_bvh,prototype,按速度移动步首 Verlet 邻域中心并证明覆盖起点,5,33.29927280033007,853,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+inertial_model,combined,prototype,用未移位 Hessian 选择被阻尼的惯性方向分量，并做独立 CCD 与真实 Armijo,5,33.95093519985676,978,0,jets=8 crown=8 capillary=4 press=3 sphere=12
+single_pcg,combined,prototype,合并三个内积的一次全局归约 PCG，以真算子复核负曲率和最终残差,5,33.8630750994198,878,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+swept,combined,prototype,速度预测的整段候选，精确同步最近距离与试探覆盖证明,5,33.463435099460185,898,1,jets=8 crown=8 capillary=4 press=3 sphere=12
+anisotropic,combined,prototype,仅修正不定主块的负特征轴及后续 Krylov 曲率证据,5,38.82509299973026,940,1,jets=8 crown=8 capillary=4 press=3 sphere=12
