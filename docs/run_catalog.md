@@ -48,5 +48,6 @@
 | `phase3_curvature/` | CPU Newton 曲率候选的源码、对象文件和程序。[曲率与自由滴对照](phase3_cpu/README.md) |
 | `cuda_performance_20261204/` | 首轮原报告、逐帧读数及本地工作档案 `overnight_20261204.zip`。[四窗汇总](cuda_performance_20261204/round1/README.md) |
 | `cuda_performance_round2_20261204/` | 二轮原报告、逐帧读数及本地工作档案 `round2_work_20261204.zip`。[七窗汇总](cuda_performance_20261204/round2/README.md) |
+| `cleanup_20261204/` | 仓库整理后的双射流和湿软板短窗。保留四组成对运行的原始输出、物理量与独立审计。[与 5644f4f 对照](cuda_performance_20261204/cleanup_regression.md) |
 
 更早的规格、求解器、基准仓快照和正式结果按来源收在工作区归档。[归档目录](../../archive/README.md)
