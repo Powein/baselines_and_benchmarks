@@ -1,0 +1,35 @@
+{
+  "asset_sha256": "08645d39fc75500d84c6753ad1e74ab16b3d6267acf5f1b3a915e6155a7f8423",
+  "cylinder_radius_mm": 25.0,
+  "test_sphere_radius_mm": 0.33,
+  "method": "P1 barycentric voxel occupancy, Euclidean distance to occupied centres, six-connected paths joining both exterior reservoirs",
+  "values": [
+    {
+      "voxel_mm": 0.4,
+      "porosity": 0.6660765177335489,
+      "central_pore_volume_mm3": 18323.392000000003,
+      "through_accessible_fraction_of_all_pore": 1.0,
+      "through_accessible_fraction_of_clear_pore": 1.0,
+      "widest_through_sphere_diameter_mm": 6.87255859375,
+      "volume_raster_over_exact_solid": 1.000720811164601
+    },
+    {
+      "voxel_mm": 0.25,
+      "porosity": 0.6662919074750249,
+      "central_pore_volume_mm3": 18316.28125,
+      "through_accessible_fraction_of_all_pore": 0.9304810781391556,
+      "through_accessible_fraction_of_clear_pore": 1.0,
+      "widest_through_sphere_diameter_mm": 6.79931640625,
+      "volume_raster_over_exact_solid": 0.9999432254373275
+    },
+    {
+      "voxel_mm": 0.165,
+      "porosity": 0.6669035797082186,
+      "central_pore_volume_mm3": 18369.269424000002,
+      "through_accessible_fraction_of_all_pore": 0.9122472376122953,
+      "through_accessible_fraction_of_clear_pore": 1.0,
+      "widest_through_sphere_diameter_mm": 6.8115234375,
+      "volume_raster_over_exact_solid": 1.0000142312958473
+    }
+  ]
+}

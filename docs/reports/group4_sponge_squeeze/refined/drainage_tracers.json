@@ -1,0 +1,21 @@
+{
+  "frame_s": 0.11800000000000004,
+  "half_window_s": 0.002,
+  "crossing_plane_y_m": 0.006625,
+  "runs": [
+    {
+      "arm": "with_surface_tension",
+      "tagged_mass_kg": 0.00030861762666374126,
+      "pulse_tagged_kg": 1.057038965943089e-05,
+      "tagged_ever_in_well_kg": 7.890040852932344e-05,
+      "tagged_ever_crossed_mid_chamber_kg": 8.682820077389662e-05
+    },
+    {
+      "arm": "no_surface_tension",
+      "tagged_mass_kg": 6.210103924915648e-05,
+      "pulse_tagged_kg": 2.4538404566536e-06,
+      "tagged_ever_in_well_kg": 1.3590500990696858e-05,
+      "tagged_ever_crossed_mid_chamber_kg": 5.9458441834298754e-05
+    }
+  ]
+}

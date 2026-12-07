@@ -46,7 +46,7 @@ def test_emitter_clocks_and_impact_clearances(level):
 
 
 def test_closing_curtain_remains_separate_from_the_inlet_interface(monkeypatch):
-    monkeypatch.syspath_prepend(str(Paths().root/"scripts"))
+    monkeypatch.syspath_prepend(str(Paths().root/"scripts/jeske23"))
     from measure_jeske_alignment import bell_frame
 
     dx = .0015

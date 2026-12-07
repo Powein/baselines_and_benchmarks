@@ -1,0 +1,30 @@
+{
+  "duck_large": {
+    "reference_size_mm": [
+      22.243858676291527,
+      13.468597707048023,
+      18.75441835455927
+    ],
+    "dry_mass_g": 0.6717935678018916,
+    "water_depth_to_float_from_floor_mm": 4.017237092337424,
+    "hydrostatic_floor_clearance_at_full_well_mm": 1.4827629076625763,
+    "method": "Clip the outward rest skin against the water plane and integrate (y-height) times the oriented area normal along Y. Equate displaced water mass to FEM mass."
+  },
+  "duck_small": {
+    "reference_size_mm": [
+      17.472357446658677,
+      11.102492704458504,
+      15.283827886402989
+    ],
+    "dry_mass_g": 0.3762965071497272,
+    "water_depth_to_float_from_floor_mm": 3.3115062517916605,
+    "hydrostatic_floor_clearance_at_full_well_mm": 2.1884937482083395,
+    "method": "Clip the outward rest skin against the water plane and integrate (y-height) times the oriented area normal along Y. Equate displaced water mass to FEM mass."
+  },
+  "pool_waterline": {
+    "faceted_floor_area_mm2": 2116.925153545636,
+    "water_g_at_larger_upright_draft": 7.456100173574006,
+    "fraction_of_rain": 0.3702375110779571,
+    "assumptions": "Flat waterline at the larger rest-shape draft. Both ducks displace their dry mass; neglect meniscus and carried water."
+  }
+}

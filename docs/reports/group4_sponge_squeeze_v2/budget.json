@@ -1,0 +1,154 @@
+{
+  "resolution": "base",
+  "particles": 72416,
+  "pressure_steps_per_arm": 528,
+  "other_steps_per_arm": 856,
+  "total_steps_per_arm": 1384,
+  "source_controls": "runs/g4_v2_controls/g4_sponge_squeeze_v2/20261205T112643Z_07fe4f35",
+  "schedule": [
+    {
+      "name": "rain",
+      "outer_steps": 120,
+      "duration_ms": 60.0,
+      "dt_ms": 0.5
+    },
+    {
+      "name": "approach",
+      "outer_steps": 88,
+      "duration_ms": 44.0,
+      "dt_ms": 0.5
+    },
+    {
+      "name": "squeeze",
+      "outer_steps": 64,
+      "duration_ms": 16.0,
+      "dt_ms": 0.25
+    },
+    {
+      "name": "squeeze_deeper",
+      "outer_steps": 48,
+      "duration_ms": 6.0,
+      "dt_ms": 0.125
+    },
+    {
+      "name": "squeeze_final",
+      "outer_steps": 64,
+      "duration_ms": 4.0,
+      "dt_ms": 0.0625
+    },
+    {
+      "name": "hold_entry",
+      "outer_steps": 32,
+      "duration_ms": 1.0,
+      "dt_ms": 0.03125
+    },
+    {
+      "name": "hold_contact",
+      "outer_steps": 48,
+      "duration_ms": 3.0,
+      "dt_ms": 0.0625
+    },
+    {
+      "name": "hold_drain",
+      "outer_steps": 64,
+      "duration_ms": 8.0,
+      "dt_ms": 0.125
+    },
+    {
+      "name": "hold",
+      "outer_steps": 384,
+      "duration_ms": 48.0,
+      "dt_ms": 0.125
+    },
+    {
+      "name": "retract_entry",
+      "outer_steps": 64,
+      "duration_ms": 4.0,
+      "dt_ms": 0.0625
+    },
+    {
+      "name": "retract_release",
+      "outer_steps": 144,
+      "duration_ms": 18.000000000000004,
+      "dt_ms": 0.125
+    },
+    {
+      "name": "retract_upper",
+      "outer_steps": 32,
+      "duration_ms": 8.0,
+      "dt_ms": 0.25
+    },
+    {
+      "name": "retract",
+      "outer_steps": 44,
+      "duration_ms": 22.0,
+      "dt_ms": 0.5
+    },
+    {
+      "name": "settle",
+      "outer_steps": 188,
+      "duration_ms": 94.0,
+      "dt_ms": 0.5
+    }
+  ],
+  "measured_windows": {
+    "contact_066": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_loaded/with_surface_tension/sphipc_cuda/base/20261205T104930Z_0096cbd0",
+      "wall_s": 95.1710000000894,
+      "outer_steps": 3,
+      "mean_s_per_outer": 31.72366666669647,
+      "peak_GiB": 12.821876836940646
+    },
+    "contact_080": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_loaded/with_surface_tension/sphipc_cuda/base/20261205T105155Z_558c6990",
+      "wall_s": 109.14099999982864,
+      "outer_steps": 3,
+      "mean_s_per_outer": 36.38033333327621,
+      "peak_GiB": 7.312728160992265
+    },
+    "impact_066_natural": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_impact/with_surface_tension/sphipc_cuda/base/20261205T105412Z_22b344cf",
+      "wall_s": 485.73400000017136,
+      "outer_steps": 24,
+      "mean_s_per_outer": 20.238916666673806,
+      "peak_GiB": 8.811486015096307
+    },
+    "hold_clock_066": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_hold_clock/with_surface_tension/sphipc_cuda/base/20261205T110223Z_2c64d599",
+      "wall_s": 741.5780000002123,
+      "outer_steps": 2,
+      "mean_s_per_outer": 370.78900000010617,
+      "peak_GiB": 14.491691222414374
+    },
+    "contact_066_off": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_loaded/no_surface_tension/sphipc_cuda/base/20261205T111536Z_e61c8367",
+      "wall_s": 181.40599999995902,
+      "outer_steps": 3,
+      "mean_s_per_outer": 60.46866666665301,
+      "peak_GiB": 2.847024755552411
+    },
+    "held_066_025": {
+      "run": "runs/g4_v2_timing/g4_v2_pilot_loaded/with_surface_tension/sphipc_cuda/base/20261205T111927Z_a835bd35",
+      "wall_s": 383.56199999991804,
+      "outer_steps": 2,
+      "mean_s_per_outer": 191.78099999995902,
+      "peak_GiB": 15.379996294155717
+    }
+  },
+  "planning_scenarios": [
+    {
+      "assumed_paired_mean_hold_s": 50,
+      "assumed_paired_mean_other_s": 40,
+      "two_solver_hours": 33.68888888888889
+    },
+    {
+      "assumed_paired_mean_hold_s": 60,
+      "assumed_paired_mean_other_s": 55,
+      "two_solver_hours": 43.75555555555555
+    }
+  ],
+  "preparation_hours_rounded": 4,
+  "hours_available_for_two_solves_and_post_at_48h": 44,
+  "paired_mean_s_per_outer_with_one_hour_for_post": 55.92485549132948,
+  "interpretation": "Planning sensitivity at the measured scale. Pressed short windows are independent fixtures. Full-cycle timing and sustained natural wetting are measured by the production arms."
+}

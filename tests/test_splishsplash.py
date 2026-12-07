@@ -186,7 +186,7 @@ def test_long_window_materials_share_the_entire_inlet_and_clock(tmp_path, name, 
 @pytest.mark.parametrize("solver", ["sphipc_cuda", "jeske23"])
 def test_radius_matched_bell_varies_one_material_coefficient(tmp_path, solver):
     scene = "jeske_water_bell"
-    settings = read_json(Paths().root/"docs/jeske23_long_window/data/controls.json")[scene]
+    settings = read_json(Paths().root/"docs/reports/jeske23_long_window/data/controls.json")[scene]
     arms = [settings["matrix"][level][solver] for level in ("high", "low")]
     bundles = [build(Paths(), scene, arm, "base", tmp_path/arm) for arm in arms]
     field = "physics.nu" if solver == "sphipc_cuda" else "external_baselines.splishsplash.jeske23.surfaceTensionViscosity"

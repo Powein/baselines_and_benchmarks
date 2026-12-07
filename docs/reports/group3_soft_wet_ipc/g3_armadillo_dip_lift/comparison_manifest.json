@@ -1,0 +1,40 @@
+{
+  "suite": "../../../runs/g3_withdrawal_verify/g3_armadillo_dip_lift/20261204T054742Z_622a4afe",
+  "runs": [
+    {
+      "arm": "hydrophilic_water",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_withdrawal/single/g3_armadillo_dip_lift/hydrophilic_water/sphipc_cuda/base/20261204T054803Z_29408cce",
+      "case_sha256": "fe28e6b891321e2e43725caff2a4d4c7738ce84bd3563582cf096b6ca3d5af65"
+    },
+    {
+      "arm": "hydrophobic",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_withdrawal/single/g3_armadillo_dip_lift/hydrophobic/sphipc_cuda/base/20261204T054803Z_0dac9939",
+      "case_sha256": "bc5df030a1456559eff3695238794d1a42c36099b8b0c74d220588cb5b878489"
+    },
+    {
+      "arm": "hydrophilic_viscous",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_withdrawal/single/g3_armadillo_dip_lift/hydrophilic_viscous/sphipc_cuda/base/20261204T061521Z_7b72daab",
+      "case_sha256": "ad8f858dbac1aa1f17cdd029df32057bdff2e13ecc213f08a0e493c4fb754e8f"
+    },
+    {
+      "arm": "dry_motion",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_withdrawal/single/g3_armadillo_dip_lift/dry_motion/sphipc_cuda/base/20261204T054743Z_886cdedf",
+      "case_sha256": "e67473fc7c4b672cf5fd17307693c906b8702879db88dc7272353ee665027db8"
+    },
+    {
+      "arm": "rigid_lift",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_withdrawal/single/g3_armadillo_dip_lift/rigid_lift/sphipc_cuda/base/20261204T060140Z_5932f27d",
+      "case_sha256": "e8b9824e7bd465e981ad912f33be7dfb1ddc6e7b33c269350518ee3ddb442284"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "145abf998d4e2e9d3e057e35ed3d549e04f0c112ec381562e7e21cf696172cd9"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}

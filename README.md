@@ -1,41 +1,99 @@
 # sphandipc_bench
 
-本仓提供受控算例、SI 输入导出、求解器适配、独立几何审计、物理测量和可视化。当前主线在 `sphandipc` 修复表面能、湿接触和 CUDA 求解器。本仓沿 `main` 小步更新算例与工具，负责原生接口联调和验收。[主仓入口](../sphandipc/AGENTS.md) · [跨仓联调入口](docs/04_code_agent_prompts.md)
+`sphandipc_bench` 是面向 **SPH–FEM–IPC 湿接触与大变形流固耦合求解器** 的基准评测与对比平台，提供：
 
-Group 2 的液冠、绕球射流、双射流与水钟按膜厚和发射周期重标定。报告收录 RTX 4090 上的实测读数、三档输入核验、六时刻图板及本地回放。[Group 2 实跑报告](docs/11_group2_mesoscale_results.md) · [算例目录](docs/03_benchmark_catalog_and_baselines.md)
+- **SI 制受控算例库**（Group 1–4 及外部基线对照，共 20 个已登记算例、26 个受控套件）；
+- **求解器无关的 Benchmark IR v2** 与自动单变量受控核验（SHA-256 资产指纹 + 原生 `--contact-health` 初态体检）；
+- **统一求解器适配契约（`SolverAdapter`）**：内置 `sphipc_cpu` / `sphipc_cuda` 原生适配器，支持通过 Python entry points 接入外部基线（已含 SPlisHSPlasH 插件，支持 `jeske23` / `akinci13`）；
+- **逐段独立几何审计、物理测量探针、快速多视角预览与渲染导出**：一键生成 `fluid_*.ply` + 按材质分组的 `solid_*.obj` + `solid_tet_*.vtu` 序列，便于导入 Blender / Houdini / ParaView。
 
-可选的 SPlisHSPlasH 插件提供 `jeske23` 与 `akinci13`。包球、流体链和对撞式水钟使用官方场景派生的几何与共同物理时钟。[外部基线、静滴标定和同窗对比](docs/12_jeske23_baseline_setup.md)
+---
 
-包球的双向物性实验与水钟的逐口发射复核给出了低黏相图、CUDA 满窗结果和同步回放。[双向物性对齐报告](docs/13_jeske23_bilateral_alignment.md)
+## 快速开始
 
-包球延长至 900 ms，水钟在统一配平入口与深域中延长至 240 ms。两场均提供高低黏跨求解器及同求解器跨物性的成对回放。[长窗实验报告](docs/14_jeske23_long_window_study.md) · [八组视频与图板](docs/jeske23_long_window/README.md)
+### 1. 安装与环境配置
 
-Group 1 的 18 臂 CUDA 基线和收口复测见 [Phase 3 报告](docs/10_phase3_group1_results.md)。材料选择和历史对照见 [Phase 2R-1 报告](docs/07_phase2r1_results.md)、[表面能阶段 2 拍板单](docs/08_surface_physics_gate.md)（[单页 PDF](docs/08_surface_physics_gate.pdf)）及 [CPU 门控](docs/phase3_convergence_report.md)。
+推荐使用 Python 3.12 虚拟环境，在仓库根目录执行：
 
-阶段 2 续轮用松弛平面液层标定三组亏缺死区与一组成对势，并完成常规、双倍张力自由滴筛选。[自由滴拍板单](docs/09_surface_followup_gate.md)（[含切片的单页 PDF](docs/09_surface_followup_gate.pdf)）
-
-现行算例采用阶段 3 选定的原 Phase 2R-1 材料，历史数据按生成时的材料和实现解读。[参数与精度](../sphandipc/SOLVER_PARAMETERS.md#数值精度与线性验收) · [CUDA 实现](../sphandipc/backends/next/README.md) · [历史运行与 CUDA 性能报告索引](docs/run_catalog.md)
-
-## 运行与验证
-
-从本目录使用虚拟环境运行下面的命令。默认从并列主仓的 `build/` 找可执行文件。Windows 使用 `.exe`。
-
-~~~sh
+```sh
+# 完整安装（含 3D 网格修复/四面体化资产工具与测试套件）
 python -m pip install -e ".[assets,test]"
-python -m sphbench solvers check sphipc_cpu
-python -m sphbench run smoke_drop --solver sphipc_cpu --export-review --with-tets
-python -m pytest -q
-~~~
 
-~~~sh
-bench suite run smoke --solvers sphipc_cpu sphipc_cuda --export-review --with-tets
+# 若只需运行与后处理（不重新构建四面体资产）
+python -m pip install -e .
+```
+
+如本机并列放置了 `sphandipc` 主求解器仓库（`../sphandipc/build/`），默认会自动发现可执行文件；若求解器或数据盘位于其他位置，可在仓库根目录创建 `local_paths.json`（已被 `.gitignore` 忽略）或设置环境变量 `SPHBENCH_*`，详见 [运行与扩展手册](docs/guides/workflow.md#安装与路径配置)。
+
+### 2. 验证安装与烟雾测试
+
+```sh
+# 检查可用求解器适配器及版本指纹
+bench solvers check sphipc_cpu
+bench solvers check sphipc_cuda
+
+# 列出所有已登记算例
+bench case list
+
+# 运行最小烟雾算例并导出渲染 Review 序列
+bench run smoke_drop --solver sphipc_cpu --export-review --with-tets
+
+# 核验受控对比套件（检查单变量差异与初态净空）
 bench suite verify g1_cube_to_sphere --resolution base
-~~~
 
-每次运行都打印独立输出目录。`runs/phase2r1/` 保存本机完整轨迹，`runs/phase2r1_verify/` 保存报告引用的输入复核资料。图板、曲线、表格和诊断记录可随 Git 交付。轨迹、二进制资产和 MP4 由 `.gitignore` 保留在本地。[运行与扩展手册](docs/05_phase1_workflow.md)
+# 运行全量单元测试
+python -m pytest -q
+```
 
-## 接口文档
+> 说明：`bench` 与 `python -m sphbench` 等价。每次运行都会写入独立的 `runs/` 子目录；原始轨迹、二进制输入缓存和大型视频默认由 `.gitignore` 保留在本地，轻量化图板、曲线与汇总表格随 Git 版本化。
 
-- [架构与 Benchmark IR](docs/01_architecture_and_requirements.md)
-- [原生发射与流出接口](docs/02_emitter_outflow_solver_spec.md)
-- [算例、受控变量与适配器](docs/03_benchmark_catalog_and_baselines.md)
+---
+
+## 已登记算例总览
+
+以下为当前可通过 `bench run` / `bench suite run` 直接运行的全部算例（规划中的后续算例与外部基线接入说明见 [算例总目录与基线契约](docs/guides/benchmarks.md)）：
+
+| 分组 | 算例 ID | 核心物理展示 | 正式报告 |
+|---|---|---|---|
+| **Smoke** | `smoke_drop` | 最小液滴碰撞与管线冒烟 | — |
+| **Group 1 · 基础机理** | `g1_sessile_drop`、`g1_capillary_tube`、`g1_cube_to_sphere`、`g1_droplet_coalescence`、`g1_coating_swap` | 接触角铺展、毛细升降、方块变球、双滴合并、软/刚板涂层互换断桥留液 | [Group 1 实跑报告](docs/reports/group1_adhesion_cohesion.md) |
+| **Group 2 · 中尺度流体** | `g2_droplet_crown_splash`、`g2_stream_over_sphere`、`g2_colliding_jets`、`g2_water_bell` | 液冠飞溅、绕球润湿射流、双斜射流液叶、水钟（含连续发射/流出） | [Group 2 实跑报告](docs/reports/group2_mesoscale_fluid.md) |
+| **Group 3 · 湿软体 IPC** | `g3_armadillo_water_jet`、`g3_armadillo_dip_lift`、`g3_wet_soft_balls_collision` | 斜射流冲软 Armadillo、背夹倒置浸提挂滴、包膜软球对撞粘连与 0/0/0 审计 | [Group 3 实跑报告](docs/reports/group3_soft_wet_ipc.md) |
+| **Group 4 · 高难度主图** | `g4_sponge_squeeze`、`g4_sponge_squeeze_v2` | 开孔多孔海绵吸水、大变形挤压排液（网下挂珠成雨）、抬板回弹与柔软亲水红鸭自由浮起 | [V1 单鸭基线](docs/reports/group4_sponge_squeeze_v1.md) · [V2 玻璃腔双鸭展示版](docs/reports/group4_sponge_squeeze_v2.md) |
+| **外部基线对齐（Jeske23）** | `jeske_sessile_calibration`、`jeske_covered_sphere`、`jeske_fluid_chain`、`jeske_water_bell`、`jeske_water_bell_deep` | 与 SPlisHSPlasH（`jeske23` / `akinci13`）的同几何同钟对齐与长窗对照 | [基线搭建](docs/reports/baseline_jeske23_setup.md) · [双向对齐](docs/reports/baseline_jeske23_alignment.md) · [长窗研究](docs/reports/baseline_jeske23_long_window.md) |
+
+---
+
+## 仓库目录结构
+
+```text
+sphandipc_bench/
+├── src/sphbench/          # 核心框架：IR 构包、控制校验、原生适配器、探针、审计、可视化与 Review 导出
+├── cases/                 # 按 Group 1–4 与外部对照分组的 SI 算例构造器（及 Group 4 预置 P1 网格）
+├── suites/                # 单变量受控消融与跨求解器对比套件定义（JSON）
+├── assets/                # 外部 3D 扫描资产清单（manifest.json，原始/处理缓存由 .gitignore 忽略）
+├── plugins/               # 可选外部求解器插件（如 SPlisHSPlasH 适配器）
+├── scripts/               # 按用途分类的诊断、专题分析与 Mitsuba 渲染脚本（见 scripts/README.md）
+├── tests/                 # 框架、几何、探针与插件自动化测试
+└── docs/
+    ├── guides/            # 核心手册、架构规范、算例目录与基线接入契约（新成员优先看这里）
+    ├── reports/           # Group 1–4 正式实跑报告、Jeske23 基线对比与 CUDA 性能实测报告
+    └── archive/           # 历史阶段门控、早期基线与本机运行台账（仅供科研追溯）
+```
+
+---
+
+## 文档导航
+
+### 核心指南（推荐接手顺序）
+- [运行与扩展手册](docs/guides/workflow.md) — 安装路径、命令行用法、新增算例/探针、导出 Blender/ParaView Review 序列、接入外部求解器
+- [算例总目录与基线契约](docs/guides/benchmarks.md) — Group 1–4 算例清单（区分已实现与规划中）、受控变量规范与 `SolverAdapter` 接口
+- [系统架构与 Benchmark IR v2](docs/guides/architecture.md) — 六层架构、资产预处理门禁、IR v2 二进制数组与运行目录规范
+- [原生粒子发射与流出接口](docs/guides/emitter_outflow_spec.md) — 固定槽位动态粒子池、`emitters.txt` / `outflows.txt` 协议与审计规则
+- [脚本目录索引](scripts/README.md) — 通用诊断与专题后处理/渲染脚本分类说明
+
+### 正式报告与性能实测
+- 实验报告：[Group 1](docs/reports/group1_adhesion_cohesion.md) · [Group 2](docs/reports/group2_mesoscale_fluid.md) · [Group 3](docs/reports/group3_soft_wet_ipc.md) · [Group 4 海绵 V1](docs/reports/group4_sponge_squeeze_v1.md) · [Group 4 海绵 V2](docs/reports/group4_sponge_squeeze_v2.md)
+- 外部基线：[Jeske23 搭建与验证](docs/reports/baseline_jeske23_setup.md) · [双向物性对齐](docs/reports/baseline_jeske23_alignment.md) · [长窗对照研究](docs/reports/baseline_jeske23_long_window.md)
+- CUDA 性能：[2026-12-04 整理回归](docs/reports/perf_cuda_20261204/cleanup_regression.md)（[第一轮](docs/reports/perf_cuda_20261204/round1/README.md) · [第二轮](docs/reports/perf_cuda_20261204/round2/README.md)）· [2026-12-05 湿接触软体加速](docs/reports/perf_cuda_20261205/README.md)
+- 历史归档：[早期物理门控与本机台账](docs/archive/README.md)

@@ -1,0 +1,156 @@
+{
+  "counts": {
+    "nodes": 88217,
+    "liquid_slots": 72416,
+    "initial_active_liquid": 72416,
+    "collision_tetrahedra": 21009,
+    "fem_tetrahedra": 21009,
+    "surface_triangles": 30490
+  },
+  "liquid_mass_kg": 0.020138694622987705,
+  "parts": {
+    "sponge": {
+      "vertices": 5663,
+      "boundary_triangles": 10410,
+      "extent_mm": [
+        63.08635139465332,
+        13.87228640913963,
+        63.50950622558593
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": -78,
+      "components": 1,
+      "self_intersecting_faces": 0,
+      "tetrahedra": 17015,
+      "mass_kg": 0.00866045184961631,
+      "min_volume_m3": 1.701752001584907e-11,
+      "max_volume_m3": 3.6640021144841344e-09,
+      "volume_m3": 1.3323772076332784e-05,
+      "min_mean_ratio": 0.14207864098559345,
+      "p05_mean_ratio": 0.5112942513243113,
+      "min_edge_m": 0.00028876221627962515,
+      "min_altitude_m": 0.0002799999999756657,
+      "asset_sha256": "08645d39fc75500d84c6753ad1e74ab16b3d6267acf5f1b3a915e6155a7f8423"
+    },
+    "duck_large": {
+      "vertices": 459,
+      "boundary_triangles": 632,
+      "extent_mm": [
+        22.243858676291527,
+        13.468597707048023,
+        18.75441835455927
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": 2,
+      "components": 1,
+      "self_intersecting_faces": 0,
+      "tetrahedra": 1697,
+      "mass_kg": 0.0006717935678018916,
+      "min_volume_m3": 2.0374245033844962e-11,
+      "max_volume_m3": 2.8263611482379925e-09,
+      "volume_m3": 1.679483919504729e-06,
+      "min_mean_ratio": 0.09270151043079472,
+      "p05_mean_ratio": 0.5165781088374595,
+      "min_edge_m": 0.0005711428648995428,
+      "min_altitude_m": 0.0004752330856802158,
+      "asset_sha256": "0c76d6b5b5c13bf26100dbc234d9483cf23f328950ddba398faef256cda40d8f"
+    },
+    "duck_small": {
+      "vertices": 459,
+      "boundary_triangles": 632,
+      "extent_mm": [
+        17.472357446658677,
+        11.102492704458504,
+        15.283827886402989
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": 2,
+      "components": 1,
+      "self_intersecting_faces": 0,
+      "tetrahedra": 1697,
+      "mass_kg": 0.0003762965071497272,
+      "min_volume_m3": 1.1412370718483962e-11,
+      "max_volume_m3": 1.5831497635584446e-09,
+      "volume_m3": 9.407412678743181e-07,
+      "min_mean_ratio": 0.09270151043079182,
+      "p05_mean_ratio": 0.5165781088374594,
+      "min_edge_m": 0.0004708069562009742,
+      "min_altitude_m": 0.00039174619224990767,
+      "asset_sha256": "17f99abd33643f54ab2f3db88e696b4101395af87c395806e433618ec71e1e62"
+    },
+    "platen": {
+      "vertices": 242,
+      "boundary_triangles": 480,
+      "extent_mm": [
+        71.0,
+        1.600000000000004,
+        71.0
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": 2,
+      "components": 1,
+      "self_intersecting_faces": 0,
+      "tetrahedra": 600,
+      "mass_kg": 0.00951740800000002,
+      "min_volume_m3": 1.344266666666666e-08,
+      "max_volume_m3": 1.3442666666666709e-08,
+      "volume_m3": 8.06560000000002e-06,
+      "min_mean_ratio": 0.3913994422419384,
+      "p05_mean_ratio": 0.3913994422419385,
+      "min_edge_m": 0.0016000000000000042,
+      "min_altitude_m": 0.0015608578212004624
+    },
+    "wire_screen": {
+      "vertices": 7680,
+      "boundary_triangles": 15840,
+      "extent_mm": [
+        91.36,
+        1.6400000000000026,
+        91.36
+      ],
+      "watertight": true,
+      "winding_consistent": true,
+      "euler": -240,
+      "components": 1,
+      "self_intersecting_faces": 0
+    },
+    "chamber": {
+      "vertices": 1129,
+      "boundary_triangles": 2208,
+      "extent_mm": [
+        92.0,
+        97.5,
+        92.0
+      ],
+      "watertight": false,
+      "winding_consistent": true,
+      "euler": 1,
+      "components": 1,
+      "self_intersecting_faces": 0
+    },
+    "glass_front": {
+      "vertices": 169,
+      "boundary_triangles": 288,
+      "extent_mm": [
+        92.0,
+        92.0,
+        0.0
+      ],
+      "watertight": false,
+      "winding_consistent": true,
+      "euler": 1,
+      "components": 1,
+      "self_intersecting_faces": 0
+    }
+  },
+  "cavity": {
+    "watertight": true,
+    "winding_consistent": true,
+    "interior_volume_m3": 0.000790331088344501
+  },
+  "solver_sha256": "d0373a67cbdb4970d864445b32f14f16535661089b945896e8b30455f071b38c"
+}

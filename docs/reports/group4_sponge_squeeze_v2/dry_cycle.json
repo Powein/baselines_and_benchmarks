@@ -1,0 +1,170 @@
+{
+  "sources": [
+    {
+      "trajectory": "runs/g4_v2_refined/g4_v2_pilot_press/with_surface_tension/sphipc_cuda/base/20261205T081011Z_4b9831ae/accepted_prefix",
+      "backend": "cuda",
+      "used_through_ms": 30.00000000000002,
+      "certified_through_ms": 30.50000000000002
+    },
+    {
+      "trajectory": "runs/g4_v2_refined/g4_v2_pilot_rebound/with_surface_tension/sphipc_cuda/base/20261205T093621Z_bcfc6f19/accepted_prefix",
+      "backend": "cuda",
+      "used_through_ms": 53.00000000000003,
+      "certified_through_ms": 55.00000000000003
+    },
+    {
+      "trajectory": "runs/g4_v2_refined/g4_v2_pilot_dry_release/with_surface_tension/sphipc_cpu/base/20261205T104845Z_a0169103",
+      "backend": "cpu",
+      "used_through_ms": 86.00000000000003,
+      "certified_through_ms": 86.00000000000003
+    }
+  ],
+  "joins": [
+    {
+      "time_ms": 30.000000000000014,
+      "x_sha256": "c202efafae5c0a6058cddb9946e08565201533ec17f2e086bebd691176b5adfc",
+      "v_sha256": "6614770c31718fe40cd2fbe845c0832ac87843596acaffd799e1fea1ec4c2a11"
+    },
+    {
+      "time_ms": 53.00000000000002,
+      "x_sha256": "7e79502d356462cff94e36f89c081dc765437f10c3588ea6caa9ca9e9627d927",
+      "v_sha256": "2b9813c867a752210ad6455782072a0c762c6ba5e67d596dddddb55c0231dcbb"
+    }
+  ],
+  "executable_sha256": "d0373a67cbdb4970d864445b32f14f16535661089b945896e8b30455f071b38c",
+  "accepted_segments": 488,
+  "continuous_failures": [
+    0,
+    0,
+    0
+  ],
+  "certified_lower_bound_det_F": 0.2853466523526542,
+  "phases": [
+    {
+      "time_ms": 0.0,
+      "sponge_height_mm": 13.87228640913963,
+      "above_screen_height_mm": 14.28228640913963,
+      "height_loss_pct": 0.0,
+      "above_screen_loss_pct": 0.0,
+      "height_recovered_pct": null,
+      "above_screen_recovered_pct": null,
+      "below_wire_crest_mm": 0.0,
+      "core_span_mm": 10.415536179021355,
+      "core_loss_pct": 0.0,
+      "core_recovered_pct": null,
+      "green_strain_rms": 2.4758807177840304e-16
+    },
+    {
+      "time_ms": 24.250000000000014,
+      "sponge_height_mm": 9.627240597418707,
+      "above_screen_height_mm": 6.409202888990648,
+      "height_loss_pct": 30.600909514988917,
+      "above_screen_loss_pct": 55.12481191464399,
+      "height_recovered_pct": 0.0,
+      "above_screen_recovered_pct": 0.0,
+      "below_wire_crest_mm": 3.218037708428059,
+      "core_span_mm": 4.842547068956428,
+      "core_loss_pct": 53.50650234684862,
+      "core_recovered_pct": 0.0,
+      "green_strain_rms": 0.28957186561827375
+    },
+    {
+      "time_ms": 30.00000000000002,
+      "sponge_height_mm": 8.86711889210024,
+      "above_screen_height_mm": 3.8618295037048944,
+      "height_loss_pct": 36.08033578186347,
+      "above_screen_loss_pct": 72.96070535853697,
+      "height_recovered_pct": 1.4886444126041163,
+      "above_screen_recovered_pct": 0.0,
+      "below_wire_crest_mm": 5.005289388395346,
+      "core_span_mm": 2.7599367427460697,
+      "core_loss_pct": 73.50173149698192,
+      "core_recovered_pct": 0.0,
+      "green_strain_rms": 0.46199149211240526
+    },
+    {
+      "time_ms": 34.000000000000014,
+      "sponge_height_mm": 11.310195569545455,
+      "above_screen_height_mm": 4.924848159883241,
+      "height_loss_pct": 18.469131648739356,
+      "above_screen_loss_pct": 65.51778882734284,
+      "height_recovered_pct": 49.57310801542046,
+      "above_screen_recovered_pct": 10.53629432753209,
+      "below_wire_crest_mm": 6.385347409662214,
+      "core_span_mm": 2.6750324540406556,
+      "core_loss_pct": 74.31690113631767,
+      "core_recovered_pct": 0.0,
+      "green_strain_rms": 0.4889192593141734
+    },
+    {
+      "time_ms": 38.00000000000002,
+      "sponge_height_mm": 12.350623406383662,
+      "above_screen_height_mm": 6.702345327195353,
+      "height_loss_pct": 10.969085829668535,
+      "above_screen_loss_pct": 53.07232234954806,
+      "height_recovered_pct": 70.05073563704698,
+      "above_screen_recovered_pct": 27.530420195548714,
+      "below_wire_crest_mm": 5.648278079188309,
+      "core_span_mm": 3.3154648016768524,
+      "core_loss_pct": 68.16808328739948,
+      "core_recovered_pct": 8.304052574072038,
+      "green_strain_rms": 0.4352019122922099
+    },
+    {
+      "time_ms": 48.00000000000003,
+      "sponge_height_mm": 12.342515726605239,
+      "above_screen_height_mm": 8.018645222691703,
+      "height_loss_pct": 11.027530988161505,
+      "above_screen_loss_pct": 43.856011614776534,
+      "height_recovered_pct": 69.89116085300195,
+      "above_screen_recovered_pct": 40.115175049447316,
+      "below_wire_crest_mm": 4.323870503913536,
+      "core_span_mm": 6.209637112202699,
+      "core_loss_pct": 40.38101346419444,
+      "core_recovered_pct": 45.68168695594083,
+      "green_strain_rms": 0.25459441229601243
+    },
+    {
+      "time_ms": 53.00000000000003,
+      "sponge_height_mm": 11.324313537414373,
+      "above_screen_height_mm": 9.518217428782242,
+      "height_loss_pct": 18.36736062518539,
+      "above_screen_loss_pct": 33.35648679688099,
+      "height_recovered_pct": 49.85097686759607,
+      "above_screen_recovered_pct": 54.45214238032534,
+      "below_wire_crest_mm": 1.8060961086321312,
+      "core_span_mm": 7.697383992510524,
+      "core_loss_pct": 26.097093224885036,
+      "core_recovered_pct": 64.89562896715724,
+      "green_strain_rms": 0.17844357294112667
+    },
+    {
+      "time_ms": 74.00000000000004,
+      "sponge_height_mm": 15.903360343733999,
+      "above_screen_height_mm": 15.596850332989312,
+      "height_loss_pct": -14.64123414620544,
+      "above_screen_loss_pct": -9.204156016703724,
+      "height_recovered_pct": 139.975454550514,
+      "above_screen_recovered_pct": 112.56815774127907,
+      "below_wire_crest_mm": 0.3065100107446858,
+      "core_span_mm": 11.13619401915046,
+      "core_loss_pct": -6.919066169446286,
+      "core_recovered_pct": 109.30714635227743,
+      "green_strain_rms": 0.08590444454577899
+    },
+    {
+      "time_ms": 86.00000000000003,
+      "sponge_height_mm": 15.807833299354506,
+      "above_screen_height_mm": 15.71684918490998,
+      "height_loss_pct": -13.952616267637463,
+      "above_screen_loss_pct": -10.044349585738143,
+      "height_recovered_pct": 138.09529797132973,
+      "above_screen_recovered_pct": 113.71543135220756,
+      "below_wire_crest_mm": 0.09098411444452559,
+      "core_span_mm": 10.302884604965254,
+      "core_loss_pct": 1.0815724905550494,
+      "core_recovered_pct": 98.5451283144762,
+      "green_strain_rms": 0.059446383466286785
+    }
+  ]
+}

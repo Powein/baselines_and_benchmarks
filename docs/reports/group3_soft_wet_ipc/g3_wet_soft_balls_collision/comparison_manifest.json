@@ -1,0 +1,34 @@
+{
+  "suite": "../../../runs/g3_ball_geometry_verify/g3_wet_soft_balls_collision/20261204T061907Z_e1b80a8b",
+  "runs": [
+    {
+      "arm": "thin_liquid",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_ball_linear/single/g3_wet_soft_balls_collision/thin_liquid/sphipc_cuda/standard/20261204T061925Z_5b3135da",
+      "case_sha256": "79e7da3bed2e14960917648e9b8629cc79029a7d6919d3ed99ff3cbd4da937b0"
+    },
+    {
+      "arm": "thick_liquid",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_ball_linear/single/g3_wet_soft_balls_collision/thick_liquid/sphipc_cuda/standard/20261204T061924Z_1d27407e",
+      "case_sha256": "820dd446b22ff7a3e75d32e85dc107533e877d2a4f4956528437094cec1ded67"
+    },
+    {
+      "arm": "dry",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_ball_linear/single/g3_wet_soft_balls_collision/dry/sphipc_cuda/standard/20261204T061924Z_e55add45",
+      "case_sha256": "cb0ce6633da7a0c65c4d7f0c7ce8abe8b4882a0ba1d84d6658aae7be4848823c"
+    },
+    {
+      "arm": "no_wetting",
+      "solver": "sphipc_cuda",
+      "path": "../../../runs/g3_ball_linear/single/g3_wet_soft_balls_collision/no_wetting/sphipc_cuda/standard/20261204T062610Z_981e449a",
+      "case_sha256": "3d37da3e1f9d171b7fa4d210cc086903965085497c54aaa05ddf26dfebca63f8"
+    }
+  ],
+  "solver_sha256": {
+    "sphipc_cuda": "145abf998d4e2e9d3e057e35ed3d549e04f0c112ec381562e7e21cf696172cd9"
+  },
+  "omitted_arms": [],
+  "video": "comparison_side_by_side.mp4"
+}
