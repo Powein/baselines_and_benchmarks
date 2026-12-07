@@ -56,6 +56,10 @@ def parser():
             post.add_argument("--out", type=Path, help="destination directory for the figures and MP4")
         if name == "compare":
             post.add_argument("--runs", type=Path, nargs="+", help="completed runs matching an independently verified suite")
+            post.add_argument("--all-keyframe-views", action="store_true",
+                              help="include every configured comparison view on the keyframe sheet")
+            post.add_argument("--detail-time-s", type=float,
+                              help="add a close-up of the tetrahedral solids at this shared outer time")
         if name == "export-review":
             post.add_argument("--stride", type=int, default=1)
             post.add_argument("--with-tets", action="store_true")
@@ -120,8 +124,9 @@ def dispatch(args, paths):
                         or not set(args.arms) <= set(definition["arms"])):
                     raise ValueError("Choose distinct registered arms including the baseline")
                 definition["arms"] = args.arms
-                if isinstance(definition["varied_fields"], dict):
-                    definition["varied_fields"] = {k:v for k,v in definition["varied_fields"].items() if k in args.arms}
+                for key in ("varied_fields", "expected_invariants"):
+                    if isinstance(definition.get(key), dict):
+                        definition[key] = {k:v for k,v in definition[key].items() if k in args.arms}
             if args.resolution:
                 definition["resolution"] = args.resolution
             return suite(paths, definition, root, solvers=args.solvers, verify_only=action == "verify", window_s=args.window_s, **options)
@@ -158,7 +163,8 @@ def dispatch(args, paths):
         return export_review(run, args.stride, args.with_tets)
     from .visuals import compare
     return compare(run, runs=[r.resolve() for r in args.runs] if args.runs else None,
-                   output=args.out.resolve() if args.out else None)
+                   output=args.out.resolve() if args.out else None, dual_view_keyframes=args.all_keyframe_views,
+                   detail_time_s=args.detail_time_s)
 
 
 def main(argv=None):

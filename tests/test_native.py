@@ -9,6 +9,7 @@ from sphbench.cases import construct, description
 from sphbench.cli import main
 from sphbench.io import Paths, read_json, save_json, sha256
 from sphbench.ir import write_bundle
+from sphbench.metrics import measure
 from sphbench.trajectory import Trajectory
 
 
@@ -41,7 +42,7 @@ def test_bisected_clock_preserves_accepted_and_outer_samples(tmp_path):
     np.testing.assert_array_equal(outer, [False, True, True])
 
 
-def test_cpu_full_chain(tmp_path):
+def test_cpu_full_chain(tmp_path, monkeypatch):
     paths = Paths()
     if not adapters(paths)["sphipc_cpu"].exe.is_file():
         pytest.skip("SPHBENCH_SPHIPC_CPU executable unavailable")
@@ -81,6 +82,18 @@ def test_cpu_full_chain(tmp_path):
     budget = read_json(report_path)
     save_json(report_path, dict(budget, final_kg=budget["final_kg"]*.5))
     assert not adapters(paths)["sphipc_cpu"].run_audit(run/"case_bundle",work,run)["passed"]
+    table = run/"metrics.csv"
+    original = table.read_bytes()
+    frame = Trajectory.frame
+    def failed_replay(self, i):
+        if i == 1:
+            assert table.read_bytes() == original
+            raise RuntimeError("Interrupted measurement")
+        return frame(self, i)
+    monkeypatch.setattr(Trajectory, "frame", failed_replay)
+    with pytest.raises(RuntimeError, match="Interrupted measurement"):
+        measure(run)
+    assert table.read_bytes() == original and read_json(run/"summary.json") == summary
 
 
 def test_preflight_blocks_initial_penetration(tmp_path):

@@ -3,9 +3,11 @@ import runpy
 
 import numpy as np
 import trimesh
+from scipy.spatial import cKDTree
+from scipy.spatial.transform import Rotation
 
 from .assets import fluid_sampler as fluid
-from .assets.geometry import box_tets, elevate, exterior, quality, volumes
+from .assets.geometry import box_tets, elevate, exterior, quality, sphere_tets, volumes
 from .assets.registry import Registry
 from .assets.walls import cylinder_tets, wall_mesh
 from .io import identifier, read_json
@@ -38,19 +40,33 @@ def solid_geometry(spec, element, registry):
         folder = registry.prepare(spec["asset"], spec["variant"])
         with np.load(folder / "mesh.npz", allow_pickle=False) as mesh:
             x, t, macro = mesh["x"], mesh["tets"], mesh["tet10"]
-        if len(macro) and element == "p1":
+        if len(macro) and element == "p1" and not spec.get("p1_subcells"):
             corners, cells = np.unique(macro[:, :4], return_inverse=True)
             x, t, macro = x[corners], cells.reshape(-1, 4), np.empty((0, 10), dtype=int)
+    elif spec["shape"] == "tet_mesh":
+        with np.load(spec["file"], allow_pickle=False) as mesh:
+            x, t = mesh["x"], mesh["tets"]
+        if (x.ndim != 2 or x.shape[1] != 3 or t.ndim != 2 or t.shape[1] != 4
+                or t.dtype.kind not in "iu" or np.any(t < 0) or np.any(t >= len(x))):
+            raise ValueError("Expected local vertex coordinates and P1 tetrahedral indices")
+        macro = np.empty((0, 10), dtype=int)
     elif spec["shape"] == "box":
         x, t = box_tets(spec["lo"], spec["hi"], spec.get("cells", [1, 1, 1]))
         macro = np.empty((0, 10), dtype=int)
     elif spec["shape"] == "cylinder":
         x, t = cylinder_tets(spec)
         macro = np.empty((0, 10), dtype=int)
+    elif spec["shape"] == "sphere":
+        x, t = sphere_tets(spec["center"], spec["radius"], spec["cells"])
+        macro = np.empty((0, 10), dtype=int)
     else:
         raise ValueError(f"Unknown solid shape {spec['shape']}")
-    if element == "p2p0" and not len(macro):
+    if (element == "p2p0" or spec.get("p1_subcells")) and not len(macro):
         x, t, macro = elevate(x, t)
+    if element == "p1" and len(macro):
+        macro = np.empty((0, 10), dtype=int)
+    if "rotate_xyz_deg" in spec:
+        x = Rotation.from_euler("xyz", spec["rotate_xyz_deg"], degrees=True).apply(x)
     x = x + np.asarray(spec.get("translate_m", [0, 0, 0]))
     quality(x, t)
     return x, t, macro, exterior(t)
@@ -58,11 +74,20 @@ def solid_geometry(spec, element, registry):
 
 def fluid_geometry(spec, dx, bodies):
     shape = spec["shape"]
+    if shape == "spheres":
+        drop = fluid.sample_sphere([0, 0, 0], spec["radius"], dx)
+        centers = np.asarray(spec["centers"], dtype=float)
+        if centers.ndim != 2 or centers.shape[1] != 3 or not len(centers) or not np.isfinite(centers).all():
+            raise ValueError("A droplet group requires finite 3D centers")
+        if len(centers) > 1 and cKDTree(centers).query(centers, k=2)[0][:, 1].min() < 2*spec["radius"]:
+            raise ValueError("Droplet spheres must have disjoint interiors")
+        return fluid.Samples((centers[:, None] + drop.x).reshape(-1, 3), len(centers)*drop.volume_m3)
     if shape == "in_mesh":
         return fluid.sample_in_mesh_sdf(bodies[spec["body"]], dx, spec["clearance_m"])
     if shape == "bath":
         return fluid.sample_bath_avoiding_solids(spec["bounds"], [bodies[k] for k in spec["avoid"]], dx,
-                                                 spec["clearance_m"], radius=spec.get("radius_m"))
+                                                 spec["clearance_m"], radius=spec.get("radius_m"),
+                                                 mesh_units=spec.get("mesh_units", False))
     if shape == "film":
         body = bodies[spec["body"]]
         mask = np.asarray(spec.get("faces", np.arange(len(body.faces))), dtype=int)
@@ -71,8 +96,10 @@ def fluid_geometry(spec, dx, bodies):
         r, center = spec["radius"], np.asarray(spec["center"])
         x = fluid.sample_box([center - [r, 0, r], center + [r, r, r]], dx).x
         return fluid.Samples(x[np.linalg.norm(x-center, axis=1) <= r], 2*np.pi*r**3/3)
+    if shape == "cylinder":
+        return fluid.sample_cylinder(spec["center"], spec["radius"], spec["height"], dx, spec.get("axis"))
     primitive = {"box": (fluid.sample_box, ["bounds"]), "sphere": (fluid.sample_sphere, ["center", "radius"]),
-                 "cylinder": (fluid.sample_cylinder, ["center", "radius", "height"]),
+                 "spherical_shell": (fluid.sample_spherical_shell, ["center", "inner_radius", "outer_radius"]),
                  "bridge": (fluid.sample_bridge, ["center", "radius", "neck_radius", "height"])}
     sample, keys = primitive[shape]
     return sample(*(spec[key] for key in keys), dx=dx)
@@ -134,6 +161,14 @@ def construct(paths, source, arm, resolution):
             fixed |= x[:, 1] <= s["fixed_below_y_m"] + 1e-14
         if "fixed_above_y_m" in s:
             fixed |= x[:, 1] >= s["fixed_above_y_m"] - 1e-14
+        if "fixed_bounds_m" in s:
+            bounds = np.asarray(s["fixed_bounds_m"], dtype=float)
+            if bounds.shape != (2,3) or not np.isfinite(bounds).all() or np.any(bounds[1] < bounds[0]):
+                raise ValueError("Invalid fixed-node selection bounds")
+            selected = ((x >= bounds[0]-1e-14) & (x <= bounds[1]+1e-14)).all(axis=1)
+            if not selected.any():
+                raise ValueError(f"Fixed-node bounds select no nodes of {s['name']}")
+            fixed |= selected
         solid_parts.append((s, "tet", x, masses, fixed, cells, macro, tri))
     dx = physics["diameter"]
     activity = []

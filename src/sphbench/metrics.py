@@ -1,4 +1,6 @@
 import csv
+from pathlib import Path
+import tempfile
 
 import numpy as np
 
@@ -21,6 +23,16 @@ def endpoint_audit(run):
 
 
 def measure(run):
+    # Readers can continue using the last complete table while probes replay a long run.
+    with tempfile.TemporaryDirectory(dir=run) as temp:
+        table = Path(temp) / "metrics.csv"
+        summary = _measure(run, table)
+        table.replace(run / "metrics.csv")
+        save_json(run / "summary.json", summary)
+    return summary
+
+
+def _measure(run, table):
     tr = Trajectory(run / "standard_trajectory")
     case = read_json(run / "case_bundle/case.json")
     caps = read_json(run / "capabilities.json")
@@ -35,7 +47,7 @@ def measure(run):
     common = ["frame", "t_s", "outer", "active_liquid", "active_mass_kg", "max_speed_m_s",
               "kinetic_energy_J", "min_collision_det_F", "mean_active_density_kg_m3"]
     columns, measured = [], {}
-    with (run / "metrics.csv").open("w", encoding="utf-8", newline="") as f:
+    with table.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f)
         for i in range(len(tr.t)):
             frame = tr.frame(i)
@@ -82,6 +94,9 @@ def measure(run):
                    geometry_audit_passed=audit["passed"], audit_method=audit["method"])
     for key in ("fluid_solid_ccd_hits", "solid_solid_ccd_hits", "tet_inversion_failures", "min_endpoint_det_F", "min_segment_det_F"):
         summary[key] = audit.get(key)
+    for key in ("linear_collision_tet_failures", "min_linear_collision_segment_det_F"):
+        if key in audit:
+            summary[key] = audit[key]
     for key in ("spawn_clearance_failures", "spawned_particles", "despawned_particles", "max_active_particles", "upper_aabb_exits",
                 "initial_kg", "spawned_kg", "despawned_kg", "final_kg", "mass_balance_error_kg", "mass_budget_passed"):
         if key in audit:
@@ -103,5 +118,4 @@ def measure(run):
         summary["peak_vram_mib"] = None
     summary["unavailable"] = {key: "N/A: inapplicable or not reported by this adapter"
                               for key, val in summary.items() if val is None}
-    save_json(run / "summary.json", summary)
     return summary

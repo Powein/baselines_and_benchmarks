@@ -180,3 +180,7 @@ def test_collected_run_must_match_verified_backend_and_physical_clock(tmp_path):
     np.save(run/"standard_trajectory/t_s.npy",[0.,.002])
     with pytest.raises(ValueError,match="physical window"):
         compare(suite,runs=[run])
+    np.save(run/"standard_trajectory/t_s.npy", [0.,.036])
+    save_json(run/"audit.json", {"passed": False})
+    with pytest.raises(ValueError,match="independent geometry audit"):
+        compare(suite,runs=[run])

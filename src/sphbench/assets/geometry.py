@@ -43,6 +43,20 @@ def box_tets(lo, hi, cells=(1, 1, 1)):
     return x, positive(x, cells)
 
 
+def sphere_tets(center, radius, cells):
+    """Map a conforming cube grid onto a ball with a shared, closed triangulated skin."""
+    center = np.asarray(center, dtype=float)
+    if center.shape != (3,) or not np.isfinite(center).all():
+        raise ValueError("A solid sphere needs a finite 3D center")
+    if not isinstance(cells, int) or cells < 2 or not np.isfinite(radius) or radius <= 0:
+        raise ValueError("A solid sphere needs a positive radius and at least two cells per axis")
+    cube, tets = box_tets([-1]*3, [1]*3, [cells]*3)
+    # Spherified cube. On each of the six boundary planes |x|²+|y|²+|z|² is one.
+    b, c = np.roll(cube**2, 1, axis=1), np.roll(cube**2, 2, axis=1)
+    x = radius * cube * np.sqrt(1 - (b+c)/2 + b*c/3) + center
+    return x, tets
+
+
 def quality(x, tets, min_altitude_m=0, min_volume_m3=1e-15, min_mean_ratio=0):
     v = volumes(x, tets)
     if not len(v) or not np.isfinite(v).all() or v.min() <= min_volume_m3:

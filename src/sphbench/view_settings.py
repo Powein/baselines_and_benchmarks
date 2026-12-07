@@ -30,5 +30,8 @@ def validate_visualization(vis):
         raise ValueError("Comparison views must be distinct registered scene views")
     if not isinstance(vis.get("fit_active", True), bool):
         raise ValueError("fit_active must be a boolean")
+    opacity = vis.get("material_opacity", {})
+    if not isinstance(opacity, dict) or any(not 0 <= v <= 1 for v in opacity.values()):
+        raise ValueError("Material opacities must be between zero and one")
     if any(not (isinstance(v.get("field"), str) and np.isfinite(v.get("scale",1))) for v in vis.get("overlay", [])):
         raise ValueError("Invalid metric overlay")

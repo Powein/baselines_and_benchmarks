@@ -25,6 +25,8 @@ where = ["src"]
 "share/sphbench/cases/g1_adhesion_cohesion" = ["cases/g1_adhesion_cohesion/*.py"]
 "share/sphbench/cases/g2_mesoscale_fluid" = ["cases/g2_mesoscale_fluid/*.py"]
 "share/sphbench/cases/g2_jeske23" = ["cases/g2_jeske23/*.py"]
+"share/sphbench/cases/g3_soft_wet_ipc" = ["cases/g3_soft_wet_ipc/*.py"]
+"share/sphbench/cases/g4_hero_wet_ipc" = ["cases/g4_hero_wet_ipc/*.py", "cases/g4_hero_wet_ipc/*.npz"]
 "share/sphbench/cases/external_refs/jeske23" = ["cases/external_refs/jeske23/*.json", "cases/external_refs/jeske23/*.md"]
 "share/sphbench/suites" = ["suites/*.json"]
 

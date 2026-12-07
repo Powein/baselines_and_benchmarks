@@ -1,0 +1,10 @@
+{
+  "suite_id": "g4_sponge_squeeze",
+  "case_id": "g4_sponge_squeeze",
+  "resolution": "base",
+  "baseline_arm": "with_surface_tension",
+  "arms": ["with_surface_tension", "no_surface_tension"],
+  "varied_fields": ["physics.surface_tension"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

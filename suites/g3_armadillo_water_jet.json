@@ -1,0 +1,26 @@
+{
+  "suite_id": "g3_armadillo_water_jet",
+  "case_id": "g3_armadillo_water_jet",
+  "resolution": "standard",
+  "baseline_arm": "hydrophilic",
+  "arms": ["hydrophilic", "hydrophobic", "no_surface_tension", "rigid_armadillo", "dry_gravity"],
+  "varied_fields": {
+    "hydrophobic": ["physics.equilibrium_angles.1"],
+    "no_surface_tension": ["physics.surface_tension"],
+    "rigid_armadillo": ["input.fixed.sha256"],
+    "dry_gravity": [
+      "counts.initial_active_liquid", "counts.liquid_slots", "counts.nodes",
+      "groups.0.count", "groups.0.element", "groups.0.kind", "groups.0.name",
+      "groups.1.count", "groups.1.element", "groups.1.id", "groups.1.kind", "groups.1.name", "groups.1.start",
+      "input.body_id", "input.fixed", "input.mass", "input.surface", "input.tets", "input.tet10",
+      "input.v_initial", "input.x_initial", "input.x_ref"
+    ]
+  },
+  "expected_invariants": {
+    "hydrophobic": ["solids_sha256", "initial_liquid_sha256"],
+    "no_surface_tension": ["solids_sha256", "initial_liquid_sha256"],
+    "rigid_armadillo": ["initial_liquid_sha256"],
+    "dry_gravity": ["solids_sha256"]
+  },
+  "solvers": ["sphipc_cuda"]
+}

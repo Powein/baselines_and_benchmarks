@@ -37,6 +37,14 @@ def sample_sphere(center, radius, dx):
     return Samples(x[np.linalg.norm(x - center, axis=1) <= radius], 4 * np.pi * radius**3 / 3)
 
 
+def sample_spherical_shell(center, inner_radius, outer_radius, dx):
+    if not 0 < inner_radius < outer_radius:
+        raise ValueError("Shell radii must be positive and increasing")
+    ball = sample_sphere(center, outer_radius, dx)
+    x = ball.x[np.linalg.norm(ball.x-center, axis=1) >= inner_radius]
+    return Samples(x, 4*np.pi*(outer_radius**3-inner_radius**3)/3)
+
+
 def sample_bridge(center, radius, neck_radius, height, dx):
     """Y-axis bridge with a parabolic radial profile; its volume is integrated analytically."""
     if neck_radius <= 0 or neck_radius > radius or height <= 0:
@@ -51,15 +59,31 @@ def sample_bridge(center, radius, neck_radius, height, dx):
     return Samples(x[np.hypot(offset[:, 0], offset[:, 2]) <= r], volume)
 
 
-def sample_cylinder(center, radius, height, dx):
-    return sample_bridge(center, radius, radius, height, dx)
+def sample_cylinder(center, radius, height, dx, axis=None):
+    sample = sample_bridge(center, radius, radius, height, dx)
+    if axis is None:
+        return sample
+    axis = np.asarray(axis, dtype=float)
+    if axis.shape != (3,) or not np.isfinite(axis).all() or np.linalg.norm(axis) == 0:
+        raise ValueError("Cylinder axis must be a finite nonzero vector")
+    rotation = trimesh.geometry.align_vectors([0, 1, 0], axis/np.linalg.norm(axis))[:3, :3]
+    return Samples((sample.x-center) @ rotation.T + center, sample.volume_m3)
 
 
-def signed_distance(mesh, x):
+def signed_distance(mesh, x, *, mesh_units=False):
     if not mesh.is_volume:
         raise ValueError("Signed clearance requires a closed outward-oriented solid")
-    return np.concatenate([trimesh.proximity.signed_distance(mesh, x[i:i + 512])
-                           for i in range(0, len(x), 512)]) if len(x) else np.empty(0)
+    if not len(x):
+        return np.empty(0)
+    # Trimesh's closest-point predicates use absolute thresholds on products of edge dot
+    # products. Work in mesh units to preserve face-interior clearances on SI micro-facets.
+    unit = 1.
+    if mesh_units:
+        unit = np.median(mesh.edges_unique_length)
+        origin = mesh.bounds.mean(axis=0)
+        mesh = trimesh.Trimesh((mesh.vertices-origin)/unit, mesh.faces, process=False)
+        x = (x-origin)/unit
+    return unit*np.concatenate([trimesh.proximity.signed_distance(mesh, x[i:i+512]) for i in range(0, len(x), 512)])
 
 
 def _clearance(value):
@@ -74,7 +98,7 @@ def sample_in_mesh_sdf(mesh, dx, clearance=0):
     return Samples(x, len(x) * dx**3)
 
 
-def sample_bath_avoiding_solids(bounds, solid_meshes, dx, clearance, *, radius=None):
+def sample_bath_avoiding_solids(bounds, solid_meshes, dx, clearance, *, radius=None, mesh_units=False):
     _clearance(clearance)
     x = _lattice(bounds, dx)
     if radius is not None:
@@ -83,7 +107,7 @@ def sample_bath_avoiding_solids(bounds, solid_meshes, dx, clearance, *, radius=N
         center = np.mean(bounds,axis=0)
         x = x[np.hypot(x[:,0]-center[0],x[:,2]-center[2]) <= radius]
     for mesh in solid_meshes:
-        x = x[signed_distance(mesh, x) < -clearance]
+        x = x[signed_distance(mesh, x, mesh_units=mesh_units) < -clearance]
     return Samples(x, len(x) * dx**3)
 
 

@@ -1,0 +1,10 @@
+{
+  "suite_id": "g3_armadillo_dip_lift_p1",
+  "case_id": "g3_armadillo_dip_lift",
+  "resolution": "standard",
+  "baseline_arm": "p1_hydrophilic",
+  "arms": ["p1_hydrophilic", "p1_hydrophobic"],
+  "varied_fields": ["physics.equilibrium_angles.1"],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

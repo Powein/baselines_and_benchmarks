@@ -27,6 +27,11 @@ build/
 *.i32
 *.u8
 *.npz
+!/cases/g4_hero_wet_ipc/duck.npz
+!/cases/g4_hero_wet_ipc/sponge.npz
+!/cases/g4_hero_wet_ipc/sponge_v2.npz
+!/cases/g4_hero_wet_ipc/duck_large_v2.npz
+!/cases/g4_hero_wet_ipc/duck_small_v2.npz
 *.h5
 *.hdf5
 *.npy
@@ -45,6 +50,9 @@ build/
 *.vtu
 *.bgeo
 *.mp4
+!/docs/group4_sponge_squeeze/refined/comparison_side_by_side.mp4
+!/docs/group4_sponge_squeeze_v2/ducks_local.mp4
+!/docs/group4_sponge_squeeze_v2/comparison.mp4
 *.mov
 *.gif
 *.zip

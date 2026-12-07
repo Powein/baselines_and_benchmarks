@@ -1,6 +1,6 @@
 """Headless orthographic views. All panels in a comparison share the same camera and clock."""
 import csv
-from itertools import islice, product
+from itertools import groupby, islice, product
 import math
 import os
 from pathlib import Path
@@ -69,8 +69,25 @@ PROBE_CURVES = dict(
     sphere=[("equator_wet_fraction","Equatorial wet fraction"), ("lower_wet_fraction","Lower wet fraction"), ("separation_angle_deg","Wet extent (deg)")],
     sheet=[("sheet_width_m","Merged width (m)"), ("sheet_rms_thickness_m","Normal RMS (m)"), ("merged_downstream_fraction","Mixed fraction downstream")],
     bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")],
+    armadillo_jet=[("ear_deflection_m","Ear displacement (mm)"), ("wet_area_fraction","Wetted area (%)"),
+                   ("attached_mass_kg","Liquid near skin (mg)"), ("axial_fluid_impulse_Ns","Axial impulse (mN·s)")],
+    armadillo_lift=[("isolated_drop_mass_kg","Isolated hanging liquid (mg)"),
+                    ("residual_mass_kg","Retained after breakup (mg)"), ("tip_sag_m","Tip sag (mm)"),
+                    ("bath_bridge","Bath bridge present")],
+    ball_collision=[("axial_compression","Axial compression (%)"), ("relative_velocity_m_s","Relative velocity (m/s)"),
+                    ("bridge_mass_kg","Interfacial bridge mass (mg)")],
+    sponge_squeeze=[("pore_water_kg", "Water inside dome (mg)"), ("below_rack_water_kg", "Below rack (mg)"),
+                    ("well_water_kg", "In central well (mg)"), ("rain_pore_drained_kg", "Rain-end pore water drained (mg)"),
+                    ("sponge_compression", "Compression (%)"),
+                    ("duck_com_lift_m", "Duck COM lift (mm)")],
     opposed_bell=[("annulus_radius_m","Widest ring (m)"), ("lower_annulus_radius_m","Lower ring (m)"),
                   ("annulus_return_fraction","Radial contraction")])
+
+CURVE_SCALES = dict(ear_deflection_m=1000, wet_area_fraction=100, attached_mass_kg=1e6,
+                    axial_fluid_impulse_Ns=1000, residual_mass_kg=1e6, isolated_drop_mass_kg=1e6,
+                    tip_sag_m=1000, axial_compression=100, bridge_mass_kg=1e6,
+                    pore_water_kg=1e6, below_rack_water_kg=1e6, well_water_kg=1e6,
+                    rain_pore_drained_kg=1e6, sponge_compression=100, duck_com_lift_m=1000)
 
 EQUILIBRIUM_CURVES = {
     "apparent_angle_deg": ("ba_apparent_angle_deg", "Bashforth–Adams"),
@@ -105,6 +122,8 @@ class Panels:
                             for g in info["groups"]])
         solid_ids = data["body_id"][data["tri"][:, 0]]
         self.tri_colors = palette[solid_ids]
+        for coating, color in self.vis.get("coating_colors", {}).items():
+            self.tri_colors[data["surface_material"] == int(coating)] = to_rgba(color)
         self.tri_colors[:,3] = np.asarray([opacity.get(g["name"], .72) for g in info["groups"]])[solid_ids]
         self.edges = self.tri_colors.copy()
         self.edges[:, :3] *= .65
@@ -186,24 +205,41 @@ class Panels:
             tri = tri[:0]
         # Interleave depth-sorted patches and particles so foreground faces can occlude a drop.
         face_depth = xyz[tri, 2].mean(axis=1)
+        face_colors, edge_colors = self.tri_colors, self.edges
+        opaque = face_colors[:len(tri), 3] == 1.
+        if opaque.any():
+            # Single-sided studio light in camera coordinates makes folds in an opaque skin legible.
+            facet = xyz[tri[opaque]]
+            normals = np.cross(facet[:,1]-facet[:,0], facet[:,2]-facet[:,0])
+            lambert = (normals @ [-.36,.48,.80])/np.maximum(np.linalg.norm(normals,axis=1), 1e-30)
+            shade = .50 + .50*np.clip(lambert, 0., 1.)
+            face_colors, edge_colors = face_colors.copy(), edge_colors.copy()
+            face_colors[opaque,:3] *= shade[:,None]
+            edge_colors[opaque,:3] = face_colors[opaque,:3]
         depths = np.r_[face_depth, xyz[ids, 2]]
         order = np.argsort(depths, kind="stable")
-        for layer in np.array_split(order, min(8, max(1, len(order)))):
+        diameter = self.tr.info["dx_m"] * 1000 * .78
+        marker_points = diameter/np.ptp(ax.get_xlim()) * ax.bbox.width * 72/ax.figure.dpi
+        stroke = min(.20, .12*marker_points)
+        for layer in np.array_split(order, min(24 if opaque.any() else 8, max(1, len(order)))):
             triangles = layer[layer < len(tri)]
             particles = ids[layer[layer >= len(tri)] - len(tri)]
             if len(triangles):
-                ax.add_collection(PolyCollection(xyz[tri[triangles], :2], facecolors=self.tri_colors[triangles],
-                                                 edgecolors=self.edges[triangles], linewidths=.3, zorder=2))
+                ax.add_collection(PolyCollection(xyz[tri[triangles], :2], facecolors=face_colors[triangles],
+                                                 edgecolors=edge_colors[triangles], linewidths=.3, zorder=2))
             if len(particles):
-                diameter = self.tr.info["dx_m"] * 1000 * .78
+                particle_edges = colors[particles].copy()
+                particle_edges[:,:3] *= .60
                 circles = EllipseCollection([diameter], [diameter], [0], units="xy",
                                             offsets=xyz[particles, :2], offset_transform=ax.transData,
-                                            facecolors=colors[particles], edgecolors="#304857", linewidths=.20,
+                                            facecolors=colors[particles], edgecolors=particle_edges, linewidths=stroke,
                                             zorder=2)
                 ax.add_collection(circles)
         if label:
             parts = [f"{frame.t_s*1000:.2f} ms", f"{len(active):,} active"]
-            parts2 = [f"{len(ids):,} in slice"] if view == "slice_xy" else []
+            if view == "slice_xy":
+                parts.append(f"{len(ids):,} in slice")
+            parts2 = []
             for opt in self.overlay:
                 val = self.values[opt["field"]][index]
                 unit = str(opt.get("unit") or "").strip()
@@ -215,13 +251,13 @@ class Panels:
 
 
 def curves(runs, out):
-    fig, axes = plt.subplots(3, 1, figsize=(7.6, 5.6), sharex=True, layout="constrained")
     fields = [("max_speed_m_s", "Peak speed (m/s)"), ("min_collision_det_F", "Min. collision det F"),
               ("active_mass_kg", "Active liquid mass (kg)")]
     for name in read_json(runs[0] / "case_bundle/case.json")["probes"]:
         if name in PROBE_CURVES:
             fields = PROBE_CURVES[name]
             break
+    fig, axes = plt.subplots(len(fields), 1, figsize=(7.6, 1.6*len(fields)+.8), sharex=True, layout="constrained")
     for run in runs:
         count = read_json(run / "standard_trajectory/index.json")["frames"]
         block_size = max(1, math.ceil(count / 1000))
@@ -229,15 +265,20 @@ def curves(runs, out):
         stream = csv_rows(run / "metrics.csv")
         while block := list(islice(stream, block_size)):
             for key, _ in fields:
-                samples = [(float(r["t_s"])*1000, float(r[key])) for r in block if r.get(key)]
-                if samples:
-                    low = min(samples, key=lambda p: p[1])
-                    high = max(samples, key=lambda p: p[1])
-                    points[key].extend(sorted({samples[0], low, high, samples[-1]}))
+                for available, rows in groupby(block, lambda r: r.get(key) not in (None, "")):
+                    if not available:
+                        points[key].append((float(next(rows)["t_s"])*1000, np.nan))
+                        continue
+                    scale = CURVE_SCALES.get(key, 1)
+                    segment = [(float(r["t_s"])*1000, float(r[key])*scale) for r in rows]
+                    low = min(segment, key=lambda p: p[1])
+                    high = max(segment, key=lambda p: p[1])
+                    points[key].extend(sorted({segment[0], low, high, segment[-1]}))
         info = read_json(run / "summary.json")
         for ax, (key, ylabel) in zip(axes, fields):
             t, values = zip(*points[key]) if points[key] else ([], [])
-            line, = ax.plot(t, values, label=f"{info['arm']} / {info['solver']}", linewidth=1.5)
+            line, = ax.plot(t, values, label=f"{info['arm']} / {info['solver']}", linewidth=1.5,
+                            drawstyle="steps-post" if key == "bath_bridge" else "default")
             if key in EQUILIBRIUM_CURVES:
                 reference, name = EQUILIBRIUM_CURVES[key]
                 value = info.get("final_" + reference)
@@ -251,7 +292,7 @@ def curves(runs, out):
     for ax in axes:
         ax.relim()
         ax.margins(y=.07)
-        if all(not len(line.get_xdata()) for line in ax.lines):
+        if not any(np.isfinite(line.get_ydata()).any() for line in ax.lines):
             ax.text(.5,.5,"No resolved samples in this window", transform=ax.transAxes, ha="center", color="#566874")
     axes[-1].set_xlabel("Physical time (ms)")
     fig.savefig(out, dpi=125)
@@ -318,7 +359,43 @@ def _camera_bounds(panels, end):
     return bounds
 
 
-def render(runs, output, comparison=False, *, dual_view_keyframes=False, curve_writer=curves):
+def _solid_detail(panels, views, time_s, out):
+    """One real outer frame per arm, with a common crop around their volumetric solids."""
+    frames, extents = [], []
+    for panel in panels:
+        tr = panel.tr
+        matches = tr.outer[np.isclose(tr.t[tr.outer], time_s, rtol=0., atol=1e-14)]
+        if len(matches) != 1:
+            raise ValueError("Detail time must be a recorded outer frame in every comparison arm")
+        nodes = np.unique(tr.data["tet"])
+        if not len(nodes):
+            raise ValueError("Solid detail requires a tetrahedral body in every comparison arm")
+        frame = tr.frame(matches[0])
+        xyz = frame.x[nodes]
+        frames.append(frame)
+        extents.append([xyz.min(axis=0), xyz.max(axis=0)])
+    lo, hi = np.min(extents, axis=0)[0], np.max(extents, axis=0)[1]
+    margin = max(.14 * max(hi-lo), 3 * max(p.tr.info["dx_m"] for p in panels))
+    bounds = np.stack((lo-margin, hi+margin))
+
+    fig, axes = plt.subplots(len(views), len(panels), squeeze=False,
+                             figsize=(4.25*len(panels)+.55, 3.6*len(views)+1.0))
+    h = fig.get_size_inches()[1]
+    fig.subplots_adjust(left=.045, right=.985, top=1-.72/h, bottom=.84/h, hspace=.45, wspace=.12)
+    fig.suptitle(f"{panels[0].case}    |    {1000*time_s:g} ms    |    Solid detail · common scale",
+                 y=1-.12/h, fontsize=14)
+    for row, view in zip(axes, views):
+        for ax, panel, frame in zip(row, panels, frames):
+            panel.draw(ax, frame, view, bounds)
+            ax.set_title(panel.label, fontsize=10)
+        row[0].set_ylabel(f"{VIEW_NAMES[view]} · mm", fontsize=9)
+    _legend(fig, [(p,v) for v in views for p in panels])
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return dict(file=out.name, time_s=time_s, bounds_m=bounds.tolist(), views=list(views))
+
+
+def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_time_s=None, curve_writer=curves):
     output.mkdir(parents=True, exist_ok=True)
     speed_max = max([1e-9]+[read_json(run/"summary.json").get("max_speed_m_s") or 0. for run in runs])
     panels = [Panels(run, speed_max) for run in runs]
@@ -326,6 +403,8 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, curve_w
     views = first.vis["views"]
     if not views or any(v not in BASIS for v in views):
         raise ValueError(f"Invalid views; choose from {', '.join(BASIS)}")
+    detail = (_solid_detail(panels, views, detail_time_s, output/"comparison_detail.png")
+              if detail_time_s is not None else None)
     end = min(float(p.tr.t[-1]) for p in panels)
     bounds = _camera_bounds(panels,end)
     times = _playback_times(panels, end)
@@ -336,11 +415,11 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, curve_w
     sheet_views = comparison_views if dual_view_keyframes else views[:1]
     rows = [(p, v) for v in sheet_views for p in panels] if comparison else [(first, v) for v in views]
     h = 2.65*len(rows)+1.35
-    fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(2.65*len(keytimes), h))
+    fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(max(10.8,2.65*len(keytimes)), h))
     fig.subplots_adjust(left=.035, right=.99, top=1-.60/h, bottom=1.15/h, hspace=.77, wspace=.16)
     scale = f"Δx {1000*first.tr.info['dx_m']:.3g} mm"
-    fig.suptitle(f"{first.case}    |    {scale}    |    " + ("Synchronized comparison" if comparison else first.label),
-                 fontsize=13, y=1-.10/h)
+    title = f"{first.case}    |    {scale}    |    " + ("Synchronized comparison" if comparison else first.label)
+    fig.suptitle(title, fontsize=11 if len(keytimes) < 4 else 13, y=1-.10/h)
     for row, (p, view) in zip(axes, rows):
         for ax, t in zip(row, keytimes):
             p.draw(ax, p.tr.at_time(t), view, bounds)
@@ -383,6 +462,8 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, curve_w
                                                            color=p.mode(v)) for p,v in tracks])
     if dual_view_keyframes:
         playback["keyframe_panels"] = [dict(arm=p.tr.info["arm_id"], solver=p.solver, view=v) for p,v in rows]
+    if detail is not None:
+        playback["solid_detail"] = detail
     if first.partial_target_s is not None:
         playback.update(status="partial", target_time_s=first.partial_target_s)
     save_json(output/"playback.json", playback)
@@ -396,7 +477,7 @@ def _source_path(path, output):
         return path.resolve().as_posix()
 
 
-def compare(suite, *, runs=None, output=None):
+def compare(suite, *, runs=None, output=None, dual_view_keyframes=False, detail_time_s=None):
     manifest = read_json(suite / "suite_manifest.json")
     definition = manifest["definition"]
     if runs is None:
@@ -419,6 +500,8 @@ def compare(suite, *, runs=None, output=None):
     versions, provenance, pairs = {}, [], set()
     for run, summary in zip(runs, summaries):
         arm, solver = summary["arm"], summary["solver"]
+        if (run/"audit.json").is_file() and read_json(run/"audit.json").get("passed") is False:
+            raise ValueError(f"A comparison run failed its independent geometry audit: {arm}")
         if (summary["status"] != "completed" or arm not in definition["arms"] or solver not in manifest["solvers"]
                 or (arm,solver) in pairs):
             raise ValueError("A comparison run is incomplete, duplicated or outside the suite")
@@ -445,7 +528,7 @@ def compare(suite, *, runs=None, output=None):
     with tempfile.TemporaryDirectory(dir=output) as temp:
         staged = Path(temp)
         _comparison_tables(staged, definition, summaries)
-        render(runs, staged, comparison=True)
+        render(runs, staged, comparison=True, dual_view_keyframes=dual_view_keyframes, detail_time_s=detail_time_s)
         save_json(staged/"comparison_manifest.json", dict(suite=_source_path(suite,output), runs=provenance,
                   solver_sha256=versions, omitted_arms=[a for a in definition["arms"] if a not in arms],
                   video="comparison_side_by_side.mp4"))

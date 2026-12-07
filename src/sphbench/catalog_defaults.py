@@ -34,6 +34,18 @@ def wall(name, shape, **fields):
     return dict(name=name, kind="wall", shape=shape, **fields)
 
 
+def armadillo(resolution, young_Pa, **pose):
+    return dict(name="armadillo", kind="tet", shape="asset", asset="stanford_armadillo",
+                variant="base" if resolution == "base" else "standard", density_kg_m3=1050.,
+                young_Pa=young_Pa, poisson=.38, coating_id=1, fixed=False, **pose)
+
+
+def p1_coating_arms():
+    """Keep the standard asset and liquid clock, using the same macro cells at first order."""
+    return {"p1_hydrophilic": {"physics.joint_solid": "p1"},
+            "p1_hydrophobic": {"physics.joint_solid": "p1", "physics.equilibrium_angles.1": 135.}}
+
+
 def disk_capacity(dx, radius, duration, speed):
     grid = range(-math.floor(radius/dx), math.floor(radius/dx)+1)
     layer = sum((i*dx)**2 + (j*dx)**2 <= radius**2*(1+1e-14) for i in grid for j in grid)

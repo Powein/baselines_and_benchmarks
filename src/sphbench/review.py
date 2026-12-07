@@ -56,8 +56,14 @@ def export_review(run, stride=1, with_tets=False):
         for coating in np.unique(d["surface_material"][mask]):
             name = f"{g['name']}_coat_{coating}"
             patches.append((name, mask & (d["surface_material"] == coating)))
-            rgb = to_rgb(tr.info["visualization"].get("body_colors", {}).get(g["name"], "#b88b63"))
-            materials.append(f"newmtl {name}\nKd {rgb[0]:.5f} {rgb[1]:.5f} {rgb[2]:.5f}\n")
+            vis = tr.info["visualization"]
+            body_color = vis.get("body_colors", {}).get(g["name"], "#b88b63")
+            rgb = to_rgb(vis.get("coating_colors", {}).get(str(coating), body_color))
+            material = f"newmtl {name}\nKd {rgb[0]:.5f} {rgb[1]:.5f} {rgb[2]:.5f}\n"
+            opacity = vis.get("material_opacity", {}).get(g["name"])
+            if opacity is not None:
+                material += f"d {opacity:.5f}\n"
+            materials.append(material)
     target = run / "review_seq"
     frames = []
     with tempfile.TemporaryDirectory(dir=run) as temp:
@@ -80,7 +86,12 @@ def export_review(run, stride=1, with_tets=False):
                 meshio.write_points_cells(folder / row["vtu"], x, [("tetra", cells)],
                                           cell_data={"det_F": [volumes(x, cells) / rest]})
             frames.append(row)
+        vtu_kind = None
+        if with_tets and len(cells):
+            vtu_kind = "straight collision subcells of P2/P0" if "tet10" in d else "P1 material tetrahedra"
+        audit = read_json(run/"audit.json") if (run/"audit.json").is_file() else {}
         save_json(folder / "sequence_manifest.json", dict(version=1, units="SI", up="Y", frames=frames,
+                  vtu_cells=vtu_kind, geometry_audit_passed=audit.get("passed"),
                   density="kg/m^3; NaN when unavailable", velocity="m/s; NaN when unavailable",
                   det_F="linear collision tetrahedron relative to x_ref", coordinates="world-space metres"))
         backup = Path(temp) / "old"

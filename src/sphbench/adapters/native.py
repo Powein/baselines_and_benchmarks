@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import psutil
 import trimesh
+from scipy.spatial import cKDTree
 
 from . import SolverAdapter
 from ..assets.fluid_sampler import signed_distance
@@ -154,21 +155,43 @@ def fluid_clearance(m, a):
     points = a["x_initial"][:nf]
     if "active_initial" in a:
         points = points[a["active_initial"].astype(bool)]
+    if not len(points):
+        return None
+    tree = cKDTree(points)
     nearest = None
     for g in m["groups"]:
-        if g["kind"] == "fluid" or not len(points):
+        if g["kind"] == "fluid":
             continue
         tri = a["surface"][a["body_id"][a["surface"][:, 0]] == g["id"]]
         if not len(tri):
             continue
         indices, faces = np.unique(tri, return_inverse=True)
         mesh = trimesh.Trimesh(a["x_initial"][indices], faces.reshape(-1, 3), process=False)
-        if g["kind"] == "tet" or mesh.is_volume:
-            distance = -signed_distance(mesh, points)
-        else:
-            distance = np.concatenate([mesh.nearest.on_surface(points[j:j+512])[1] for j in range(0, len(points), 512)])
-        gap = float(distance.min())
-        nearest = gap if nearest is None else min(gap, nearest)
+        # The closest vertex is an upper bound on the minimum surface gap. Only
+        # points inside the AABB of a closed solid can contribute a negative gap.
+        gap = float(tree.query(mesh.vertices)[0].min())
+        if nearest is not None:
+            gap = min(gap, nearest)
+        inside_box = ((points >= mesh.bounds[0]) & (points <= mesh.bounds[1])).all(axis=1)
+        if inside_box.any() and (g["kind"] == "tet" or mesh.is_volume):
+            gap = min(gap, float((-signed_distance(mesh, points[inside_box], mesh_units=True)).min()))
+        if gap > 0.:
+            faces = mesh.triangles
+            centers = faces.mean(axis=1)
+            radii = np.linalg.norm(faces-centers[:, None], axis=2).max(axis=1)
+            unit = float(np.median(mesh.edges_unique_length))
+            for start in range(0, len(faces), 32):
+                sl = slice(start, start+32)
+                candidates = tree.query_ball_point(centers[sl], np.nextafter(radii[sl]+gap, np.inf))
+                counts = np.fromiter(map(len, candidates), int, len(candidates))
+                if counts.any():
+                    ids = np.concatenate([part for part in candidates if part]).astype(int)
+                    selected = np.repeat(faces[sl], counts, axis=0)
+                    # Translate first so both predicates and distance use facet-local units.
+                    local = (selected-points[ids, None])/unit
+                    near = trimesh.triangles.closest_point(local, np.zeros((len(ids), 3)))
+                    gap = min(gap, float(np.linalg.norm(near, axis=1).min()*unit))
+        nearest = gap
     return nearest
 
 
@@ -402,6 +425,40 @@ class Native(SolverAdapter):
                                      activity="native endpoint mask and birth events" if pool else "all slots active",
                                      wall_force_N="sum of IPC barrier and wall exchange reactions grouped by face body, initial NaN"))
 
+    def _geometry_replay(self, job, logs, name, case):
+        args = ["--audit-material-geometry", job/"input"]
+        primary = self.command(logs, name, [*args, job], allow_failure=True)
+        row = read_json(logs/(name+".log"))
+        code = primary["exit_code"]
+        linear = row
+        if case["physics"]["joint_solid"] == "p2p0" and case["counts"]["collision_tetrahedra"]:
+            # The native P2 certificate bounds the curved macro map. The eight straight
+            # collision/VTU cells interpolate it differently and need their own certificate.
+            with tempfile.TemporaryDirectory(dir=job) as folder:
+                shadow = Path(folder)
+                for filename in ("adapter.txt", "accepted_x.f64", "accepted_trace.csv", "outer_frames.csv",
+                                 "accepted_active.u8", "particle_events.csv", "emitters.txt", "outflows.txt"):
+                    source = job/filename
+                    if source.is_file():
+                        try:
+                            os.link(source, shadow/filename)
+                        except OSError:
+                            shutil.copyfile(source, shadow/filename)
+                config = (job/"physics.ini").read_text(encoding="ascii").splitlines()
+                config[config.index("joint_solid=p2p0")] = "joint_solid=p1"
+                (shadow/"physics.ini").write_text("\n".join(config)+"\n", encoding="ascii")
+                other = self.command(logs, name+"_linear_cells", [*args, shadow], allow_failure=True)
+            linear = read_json(logs/(name+"_linear_cells.log"))
+            for field in ("accepted_segments", "completed_frames", "expected_frames", "end_s",
+                          "fluid_solid_hits", "solid_solid_hits"):
+                if row[field] != linear[field]:
+                    raise ValueError(f"Material and linear-cell geometry replay disagree on {field} in {job}")
+            code = code or other["exit_code"]
+        row["linear_collision_tet_failures"] = linear["tet_segment_failures"]
+        row["min_linear_collision_endpoint_det_F"] = linear["min_endpoint_det_F"]
+        row["min_linear_collision_segment_det_F"] = linear["min_segment_det_F"]
+        return code, row
+
     def prepare_prefix_review(self, run):
         """Build a separate portable review through the last certified outer boundary."""
         from ..metrics import measure
@@ -411,7 +468,9 @@ class Native(SolverAdapter):
         case = validate(bundle)
         if meta["status"] != "partial" or meta.get("failure_phase") != "solve" or fingerprint(case) != meta["case_sha256"]:
             raise ValueError("Prefix review requires an interrupted solve and its original input")
-        if (review/"summary.json").is_file():
+        cached = (review/"summary.json").is_file()
+        if cached and (case["physics"]["joint_solid"] != "p2p0" or
+                       "linear_collision_tet_failures" in read_json(review/"audit.json")):
             return review
         if self.check_available()["executable_sha256"] != meta["solver_version"]["executable_sha256"]:
             raise ValueError("Prefix replay requires the recorded solver executable")
@@ -428,15 +487,15 @@ class Native(SolverAdapter):
                 if not len(times):
                     break
                 label = "geometry_"+stage["name"]
-                cmd = self.command(staged, label, ["--audit-material-geometry", job/"input", job], allow_failure=True)
-                cert = read_json(staged/(label+".log"))
+                code, cert = self._geometry_replay(job, staged, label, case)
                 full = int(outer.sum()) == stage_steps(stage)
-                if (cmd["exit_code"] != int(not full) or cert["expected_frames"] != stage_steps(stage) or
+                if (code != int(not full) or cert["expected_frames"] != stage_steps(stage) or
                         cert["completed_frames"] != int(outer.sum()) or cert["accepted_segments"] < len(times) or
                         (full and cert["accepted_segments"] != len(times)) or
                         not times[-1]-1e-12 <= cert["end_s"] <= times[-1]+stage["dt_s"]+1e-12 or
                         (cert["accepted_segments"] == len(times) and not _close(cert["end_s"], times[-1])) or
-                        any(cert[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures")) or
+                        any(cert[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures",
+                                              "linear_collision_tet_failures")) or
                         cert.get("spawn_clearance_failures", 0)):
                     raise ValueError(f"Independent geometry replay failed for {job}")
                 clocks.append((times, outer))
@@ -452,10 +511,22 @@ class Native(SolverAdapter):
                          passed=True, full_window=False, stages=certificates,
                          fluid_solid_ccd_hits=sum(c["fluid_solid_hits"] for c in certificates),
                          solid_solid_ccd_hits=sum(c["solid_solid_hits"] for c in certificates),
-                         tet_inversion_failures=sum(c["tet_segment_failures"] for c in certificates))
+                         tet_inversion_failures=sum(c["tet_segment_failures"] for c in certificates),
+                         linear_collision_tet_failures=sum(c["linear_collision_tet_failures"] for c in certificates))
             if dynamic(case):
                 audit["spawn_clearance_failures"] = sum(c["spawn_clearance_failures"] for c in certificates)
             save_json(staged/"audit.json", audit)
+            if cached:
+                previous = read_json(review/"audit.json")["stages"]
+                def signature(rows):
+                    return [(r["stage"], r["reviewed_segments"], r["reviewed_end_s"]) for r in rows]
+                if signature(previous) != signature(certificates) or fingerprint(validate(review/"case_bundle")) != fingerprint(case):
+                    raise ValueError("Cached prefix does not match the re-audited input and clock")
+                for log in staged.glob("geometry_*"):
+                    shutil.copyfile(log, review/log.name)
+                save_json(review/"audit.json", audit)
+                measure(review)
+                return review
             self.export_standard_trajectory(bundle, work, staged, prefix_clocks=clocks)
             if measure(staged)["status"] != "partial":
                 raise ValueError("Prefix review must preserve the original unfinished physical window")
@@ -472,17 +543,18 @@ class Native(SolverAdapter):
         method = "native independent accepted-segment replay"
         for stage in m["stages"]:
             job = work / stage["name"]
-            cmd = self.command(job, "geometry_audit", ["--audit-material-geometry", job / "input", job], allow_failure=True)
-            raw = (job / "geometry_audit.log").read_bytes()
             try:
-                row = json.loads(raw)
-            except ValueError:
-                err = (job / "geometry_audit.err").read_text(encoding="utf-8", errors="replace")
-                return dict(method=method, passed=False, stages=[*results, dict(stage=stage["name"], error=err.strip() or "Invalid replay report")])
+                code, row = self._geometry_replay(job, job, "geometry_audit", m)
+            except (ValueError, OSError) as exc:
+                errors = [p.read_text(encoding="utf-8", errors="replace").strip()
+                          for p in job.glob("geometry_audit*.err")]
+                error = " ".join(filter(None, errors)) or str(exc)
+                return dict(method=method, passed=False, stages=[*results, dict(stage=stage["name"], error=error)])
             count, _ = _clock(job, stage)
-            passed &= (cmd["exit_code"] == 0 and row["completed_frames"] == stage_steps(stage) and
+            passed &= (code == 0 and row["completed_frames"] == stage_steps(stage) and
                        row["accepted_segments"] == len(count) and _close(row["end_s"], stage["duration_s"]) and
-                       not any(row[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures")))
+                       not any(row[k] for k in ("fluid_solid_hits", "solid_solid_hits", "tet_segment_failures",
+                                                "linear_collision_tet_failures")))
             if m["counts"]["liquid_slots"]:
                 try:
                     budget = _mass_audit(bundle, m, job, len(count), row)
@@ -498,6 +570,8 @@ class Native(SolverAdapter):
                     fluid_solid_ccd_hits=sum(r["fluid_solid_hits"] for r in results) if m["counts"]["liquid_slots"] and m["counts"]["surface_triangles"] else None,
                     solid_solid_ccd_hits=sum(r["solid_solid_hits"] for r in results) if m["counts"]["surface_triangles"] else None,
                     tet_inversion_failures=sum(r["tet_segment_failures"] for r in results) if has_tet else None,
+                    linear_collision_tet_failures=sum(r["linear_collision_tet_failures"] for r in results) if has_tet else None,
+                    min_linear_collision_segment_det_F=min(r["min_linear_collision_segment_det_F"] for r in results) if has_tet else None,
                     min_endpoint_det_F=min(r["min_endpoint_det_F"] for r in results) if has_tet else None,
                     min_segment_det_F=min(r["min_segment_det_F"] for r in results) if has_tet else None)
         if dynamic(m):

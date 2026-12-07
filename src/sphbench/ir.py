@@ -205,21 +205,25 @@ def _leaves(obj, prefix=""):
 
 def verify_controls(bundles, baseline, varied_fields, expected_invariants=()):
     """Compare every semantic leaf and actual binary payload before launching any solver."""
-    controls = {}
+    controls, domain = {}, {}
+    per_arm_invariants = isinstance(expected_invariants, dict)
     for bundle in bundles:
         m = validate(bundle)
         arm = m.pop("arm_id")
         if arm in controls:
             raise ValueError(f"Duplicate arm {arm}")
-        hashes = m.pop("hashes")
-        for key in expected_invariants:
-            m.setdefault("invariants", {})[key] = hashes[key]
+        domain[arm] = m.pop("hashes")
+        if not per_arm_invariants:
+            for key in expected_invariants:
+                m.setdefault("invariants", {})[key] = domain[arm][key]
         controls[arm] = dict(_leaves(m))
     reference = controls[baseline]
     known = set().union(*(c.keys() for c in controls.values()))
     per_arm = isinstance(varied_fields, dict)
     if per_arm and set(varied_fields) != set(controls) - {baseline}:
         raise ValueError("Provide control allowances for each non-baseline arm")
+    if per_arm_invariants and set(expected_invariants) != set(controls) - {baseline}:
+        raise ValueError("Provide domain invariants for each non-baseline arm")
     def expand(fields):
         allowed = set()
         for key in fields:
@@ -235,6 +239,10 @@ def verify_controls(bundles, baseline, varied_fields, expected_invariants=()):
         return allowed
     changes = {}
     for arm, candidate in controls.items():
+        if per_arm_invariants:
+            for key in expected_invariants.get(arm, ()):
+                if key not in domain[baseline] or domain[arm][key] != domain[baseline][key]:
+                    raise ValueError(f"Domain invariant differs in {arm}: {key}")
         allowed = expand(varied_fields.get(arm, []) if per_arm else varied_fields)
         diff = {k for k in reference.keys() | candidate.keys()
                 if k not in reference or k not in candidate or reference[k] != candidate[k]}
