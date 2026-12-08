@@ -222,3 +222,8 @@ python scripts/common/collect_native_diagnostics.py $review
 当 `sphandipc` 主求解器改动默认表面能参数或互斥截断时，请同步检查以下两处：
 - [catalog_defaults.py](../../src/sphbench/catalog_defaults.py) 与 [native.py](../../src/sphbench/adapters/native.py)：默认下发 `surface_support_ratio=3`、`surface_smoothing=0.05`、`surface_area_scale=4.67`、`repulsion_cutoff_ratio=0.80` 到 `physics.ini`，会覆盖求解器编译默认；
 - [drop_physics.py](../../src/sphbench/drop_physics.py)：自由滴中心球维里压差探针在 Python 侧重建压力、表面能与互斥键力，若求解器势函数或截断变动须同步校准。
+
+## 展示视频与离线渲染工具约定
+
+- **视频不进 Git**：`.gitignore` 忽略全部 `*.mp4`、`*.mov` 与 `*.gif`。跑出高质量展示视频后，可在本地报告目录（`docs/reports/...`）保留副本以便本地点击报告链接播放，同时建议拷贝一份到仓外统一目录（如 `../showcase_videos/`）方便后续汇总论文补充视频，不要向 `.gitignore` 追加视频白名单。
+- **离线渲染依赖放仓外**：Mitsuba 3、PyMCubes 与 OIDN 等大型渲染工具统一置于仓外目录（如 `../tools/`），通过 `PYTHONPATH` 与 `--oidn` 传给 `scripts/group4/` 中的渲染脚本，不要放进 `tmp/` 或提交入库。
