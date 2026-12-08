@@ -31,8 +31,7 @@
       "input.tets",
       "input.v_initial",
       "input.x_initial",
-      "input.x_ref",
-      "input.tet10"
+      "input.x_ref"
     ],
     "rigid_wettable_upper": [
       "counts.collision_tetrahedra",
@@ -52,8 +51,7 @@
       "input.tets",
       "input.v_initial",
       "input.x_initial",
-      "input.x_ref",
-      "input.tet10"
+      "input.x_ref"
     ],
     "no_wetting": [
       "input.surface_material"

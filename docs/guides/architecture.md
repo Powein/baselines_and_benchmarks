@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart TD
-    A["1. Asset & Geometry Layer<br/>assets/manifest.json + TetGen 预处理 / 程序化四面体<br/>(水密修复 / 归一化 / P1-P2 升阶 / 涂层分区 / SDF 流体采样)"] --> B
+    A["1. Asset & Geometry Layer<br/>assets/manifest.json + TetGen 预处理 / 程序化四面体<br/>(水密修复 / 归一化 / P1 细分 / 涂层分区 / SDF 流体采样)"] --> B
     B["2. Case & Suite Layer<br/>cases/ (SI 算例构造器) + suites/ (受控对比矩阵)<br/>单变量 diff 校验 + SHA-256 域指纹"] --> C
     C["3. Benchmark IR v2<br/>标准 SI 算例包: case.json + input/*.bin"] --> D1
     C --> D2
@@ -57,7 +57,7 @@ flowchart TD
       "normalize": { "rotate_xyz_deg": [0, 180, 0], "height_m": 0.020, "anchor": "bottom_center" },
       "variants": {
         "base": { "surface_faces": 1100, "max_volume_m3": 2e-10, "radius_edge_ratio": 1.6, "min_altitude_m": 1e-6, "element": "p1" },
-        "standard": { "surface_faces": 2200, "surface_voxel_m": 0.00040, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 1e-6, "element": "p2p0" }
+        "standard": { "surface_faces": 2200, "surface_voxel_m": 0.00040, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 1e-6, "element": "p1" }
       }
     }
   }
@@ -69,7 +69,7 @@ flowchart TD
 `bench assets prepare <id> --variant base|standard` 在隔离进程中执行 `trimesh` + `fast-simplification` + `pymeshfix` + `pymeshlab` + `tetgen` 管线，并将工具版本与产物哈希写入 `build_meta.json`：
 
 1. **修复与规范化**：去重去退化面、补洞、可选体素等值面重采样、各向同性重网格、法向朝外校验，按 `Y-up`（重力 `-Y`）缩放至目标米制高度并将底面中心对齐原点。
-2. **四面体化与升阶**：TetGen 生成质量约束 P1 单元；`p2p0` 变体共享六条边中点升阶为 10 节点宏元（顶点 `0..3` + 边中点 `01,02,03,12,13,23`），每宏元拆分 8 个正向碰撞子四面体。
+2. **四面体化与加密**：TetGen 生成质量约束 P1 单元。需要加密的算例可沿共享棱中点将一个线性单元细分为八个 P1 四面体。
 3. **质量门禁**（`src/sphbench/assets/geometry.py:quality`）：四面体体积严格为正（默认 `> 1e-15 m³`）、表面最小三角形高大于变体下限、四面体 mean ratio 默认不低于 `0.04`。
 
 ### 3.3 流体采样工具箱（`src/sphbench/assets/fluid_sampler.py`）
@@ -96,7 +96,6 @@ case_bundle/
     ├── surface.bin         # int64   (ns, 3)  碰撞外表面三角形
     ├── surface_material.bin# int64   (ns,)    逐面涂层编号（索引 physics.equilibrium_angles）
     ├── tets.bin            # int64   (nt, 4)  碰撞四面体
-    ├── tet10.bin           # int64   (nm, 10) 可选：仅 joint_solid="p2p0" 且 nt > 0 时存在（nt = 8*nm）
     ├── tet_young.bin       # float64 (nt,)    杨氏模量 (Pa)
     ├── tet_poisson.bin     # float64 (nt,)    泊松比
     ├── tet_density.bin     # float64 (nt,)    固体密度 (kg/m³)
@@ -192,7 +191,7 @@ runs/<suite_id>/<batch_id>/
 
 `standard_trajectory/` 的核心 NPY 字段：
 - 逐帧：`t_s (F,)`、`stage (F,)`、`outer (F,)`、`x (F, n, 3)`，以及可选 `v (F, n, 3)`、`rho (F, nf)`、`active_fluid (F, nf)`、`born_fluid (F, nf)`、`wall_force_N (F, ng, 3)`；
-- 静态：`x_ref`、`mass`、`fixed`、`body_id`、`tri`、`surface_material`、`tet`、可选 `tet10`。
+- 静态：`x_ref`、`mass`、`fixed`、`body_id`、`tri`、`surface_material`、`tet`。
 
 ---
 

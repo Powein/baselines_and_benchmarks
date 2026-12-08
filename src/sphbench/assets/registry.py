@@ -14,7 +14,7 @@ import trimesh
 from scipy.spatial.transform import Rotation
 
 from ..io import fingerprint, identifier, read_json, save_json, sha256
-from .geometry import elevate, exterior, positive, quality
+from .geometry import exterior, positive, quality
 
 
 class Registry:
@@ -162,17 +162,13 @@ def prepare_mesh(path, normalize, params):
     nodes = nodes * height
     cells = positive(nodes, cells)
     gate = dict(min_altitude_m=params["min_altitude_m"], min_mean_ratio=params.get("min_mean_ratio", .04))
-    quality(nodes, cells, **gate)
-    macro = np.empty((0, 10), dtype="<i8")
-    if params["element"] == "p2p0":
-        nodes, cells, macro = elevate(nodes, cells)
-    elif params["element"] != "p1":
-        raise ValueError("Unknown element")
-    return nodes, cells, macro, quality(nodes, cells, **gate)
+    if params["element"] != "p1":
+        raise ValueError("Expected a P1 asset recipe")
+    return nodes, cells, quality(nodes, cells, **gate)
 
 
 if __name__ == "__main__":
     recipe = read_json(sys.argv[1])
-    x, cells, macro, report = prepare_mesh(recipe["raw"], recipe["normalize"], recipe["params"])
-    np.savez(recipe["output"], x=x, tets=cells, tet10=macro, tri=exterior(cells))
+    x, cells, report = prepare_mesh(recipe["raw"], recipe["normalize"], recipe["params"])
+    np.savez(recipe["output"], x=x, tets=cells, tri=exterior(cells))
     save_json(Path("quality.json"), report)

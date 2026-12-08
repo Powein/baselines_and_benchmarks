@@ -26,11 +26,12 @@ def exterior(tets):
     return faces[first[freq == 1]]
 
 
-def elevate(x, tets):
+def subdivide(x, tets):
+    """Split each P1 tetrahedron into eight straight cells sharing edge midpoints."""
     edges, ids = np.unique(np.sort(tets[:, EDGES], axis=2).reshape(-1, 2), axis=0, return_inverse=True)
-    macro = np.column_stack((tets, len(x) + ids.reshape(-1, 6)))
+    nodes = np.column_stack((tets, len(x) + ids.reshape(-1, 6)))
     x = np.vstack((x, x[edges].mean(axis=1)))
-    return x, positive(x, macro[:, SUBTETS].reshape(-1, 4)), macro
+    return x, positive(x, nodes[:, SUBTETS].reshape(-1, 4))
 
 
 def box_tets(lo, hi, cells=(1, 1, 1)):

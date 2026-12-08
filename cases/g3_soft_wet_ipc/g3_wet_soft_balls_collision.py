@@ -4,8 +4,6 @@ from sphbench.catalog_defaults import scene
 def build_case(resolution):
     arms = {"thin_liquid": {}, "thick_liquid": {"physics.nu": 1e-3}, "dry": {"fluid": []},
             "no_wetting": {"physics.equilibrium_angles.0": 90.}}
-    # Replay the original curved-element experiment on the same nodal geometry.
-    arms.update({"p2_"+name: {**values, "physics.joint_solid": "p2p0"} for name, values in arms.items()})
     speed, radius, offset = .75, .003, .00425
     s = scene("g3_wet_soft_balls_collision", "Head-on collision of two freely translating film-coated gel balls",
               resolution, [.00040,.000215,.00019], [.00025,.00020,.00015], .018,

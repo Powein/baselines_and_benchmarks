@@ -36,14 +36,14 @@ def wall(name, shape, **fields):
 
 def armadillo(resolution, young_Pa, **pose):
     return dict(name="armadillo", kind="tet", shape="asset", asset="stanford_armadillo",
-                variant="base" if resolution == "base" else "standard", density_kg_m3=1050.,
+                variant="base" if resolution == "base" else "standard", p1_subcells=resolution == "fine", density_kg_m3=1050.,
                 young_Pa=young_Pa, poisson=.38, coating_id=1, fixed=False, **pose)
 
 
 def p1_coating_arms():
-    """Keep the standard asset and liquid clock, using the same macro cells at first order."""
-    return {"p1_hydrophilic": {"physics.joint_solid": "p1"},
-            "p1_hydrophobic": {"physics.joint_solid": "p1", "physics.equilibrium_angles.1": 135.}}
+    """Historical IDs for the two-arm coating suite on the same P1 mesh."""
+    return {"p1_hydrophilic": {},
+            "p1_hydrophobic": {"physics.equilibrium_angles.1": 135.}}
 
 
 def disk_capacity(dx, radius, duration, speed):

@@ -40,13 +40,13 @@
 
 ### Group 3 · 复杂软体湿接触与连续几何审计（3 个已实现）
 
-实际参数、14 条正式 CUDA 轨迹（0/0/0 独立审计）及 P1/P2 对比诊断见 [Group 3 正式报告](../reports/group3_soft_wet_ipc.md)。
+当前三个档位全部采用 P1；早期 14 条正式 CUDA 轨迹和历史诊断见 [Group 3 正式报告](../reports/group3_soft_wet_ipc.md)。
 
 | ID | 算例名 | 核心物理展示 | 实际几何与材料配置（SI） | 受控对照臂（`arms`） | 专属定量指标 |
 |---|---|---|---|---|---|
 | `g3_armadillo_water_jet` | 斜射流冲击软体 Armadillo | 亲水包裹拖拽 vs 疏水弹开，复杂软体受力挠度与 0/0/0 审计 | `stanford_armadillo`（高 20 mm，足底固定 2 mm，`E=3.6 kPa`，$\nu=0.38$，base 用 5,183 P1 四面体）+ 直径 3.2 mm、长 12 mm 有限水柱以 1.3 m/s 斜冲右肩，32 ms | `hydrophilic`（30°）、`hydrophobic`（135°）、`no_surface_tension`、`rigid_armadillo`、`dry_gravity`（另配 `_p1` 套件） | 耳/躯干最大位移、湿面积、近壁水量、峰值轴向拖力、总流体冲量与最小 $\det F$ |
 | `g3_armadillo_dip_lift` | 倒置软体 Armadillo 浸提挂滴 | 复杂凹凸盔甲与细指尖的出水断桥、残液滞留与黏度影响 | 倒置 `stanford_armadillo`（高 20 mm，背部夹持，`E=2.6 kPa`）浸入 22 × 16 mm 液池（深 6.4 mm），静置 8 ms 后以 0.18 m/s 提升 28.8 mm 再排液至 200 ms | `hydrophilic_water`（30°）、`hydrophobic`（135°）、`hydrophilic_viscous`（40× 黏度）、`dry_motion`、`rigid_lift`（另配 `_p1` 套件） | 首次全身离液时刻、最后观测断桥时刻、带出量、残液量、指端挂液、尖端下垂 |
-| `g3_wet_soft_balls_collision` | 包膜软球高速对撞 | 仅调液膜黏度观察反弹 vs 液桥粘住，撞击瞬间 0 穿模 0 翻转 | 两颗半径 3 mm 软球（标准档共 6,144 直边 P1 四面体，`E=3.2 kPa`，另保留同节点 P2 诊断套件）包覆 0.75 mm 液膜（22,820 粒），相对速度 1.5 m/s，18 ms | `thin_liquid`（0.01 Pa·s）、`thick_liquid`（1.0 Pa·s）、`dry`、`no_wetting`（90°）（另配 `_p2` 诊断套件） | 峰值压缩率、最小球心距、表皮间隙、相对分离速度、桥质量与自由恢复系数 |
+| `g3_wet_soft_balls_collision` | 包膜软球高速对撞 | 仅调液膜黏度观察反弹 vs 液桥粘住，撞击瞬间 0 穿模 0 翻转 | 两颗半径 3 mm 软球（标准档共 6,144 直边 P1 四面体，`E=3.2 kPa`）包覆 0.75 mm 液膜（22,820 粒），相对速度 1.5 m/s，18 ms | `thin_liquid`（0.01 Pa·s）、`thick_liquid`（1.0 Pa·s）、`dry`、`no_wetting`（90°） | 峰值压缩率、最小球心距、表皮间隙、相对分离速度、桥质量与自由恢复系数 |
 
 ---
 
@@ -89,7 +89,7 @@
 
 | `solver_id` | 对应方法 / 论文 | 表面张力 | 亲疏水润湿 | 大变形软体 | 无穿透 IPC/CCD | 原生发射/流出 | 粒子残液追踪 | 接入状态 |
 |---|---|---|---|---|---|---|---|---|
-| `sphipc_cuda` / `sphipc_cpu` | **SPHandIPC（内置）** | ✅（单步变分） | ✅（变形面积，参数 γ, θ） | ✅（三维 FEM P1 / P2-P0） | ✅（流固+固固 0/0/0） | ✅ | ✅ | 已内置 |
+| `sphipc_cuda` / `sphipc_cpu` | **SPHandIPC（内置）** | ✅（单步变分） | ✅（变形面积，参数 γ, θ） | ✅（三维 FEM P1） | ✅（流固+固固 0/0/0） | ✅ | ✅ | 已内置 |
 | `jeske23` | Jeske et al., ACM TOG 43(1), 2023/2024（SIGGRAPH 2024，SPlisHSPlasH） | ✅（隐式内聚） | ✅（刚壁黏附系数） | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件并完成实跑 |
 | `akinci13` | Akinci et al., ACM TOG 32(6), SIGGRAPH Asia 2013（SPlisHSPlasH） | ✅（显式内聚） | ✅（刚壁黏附） | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件并完成实跑 |
 | `sticky_ipc` | Fang et al., IEEE TVCG 30(8), 2024（Sticky IPC，PolyFEM） | ❌（纯固体黏附势） | ❌（无接触角/液量） | ✅（三维 FEM） | ✅（固固 IPC） | ❌ | ❌ | 计划复现接入（见实施方案） |

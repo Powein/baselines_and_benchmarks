@@ -32,9 +32,9 @@ Windows 可在 PowerShell 设置 `$env:SPHBENCH_RUNS_ROOT = 'D:\SPH\runs'`。在
 
 `assets/manifest.json` 固定了下载包及解包后网格的 SHA-256。`bench assets fetch <id>` 只提取登记的成员。也可以把原始网格放进 `raw/<id>/<file>`。`bench assets prepare <id> --variant base|standard` 在隔离的进程中处理表面，成功后发布缓存。`build_meta.json` 记录工具版本、输入和产物哈希、网格化参数和质量统计。比较运行使用完全相同的已验证缓存，跨机复建时可用产物哈希核对。
 
-预处理接受 PLY、OBJ、STL、OFF 和含三角表面的 MSH。管线执行减面、补洞、各向同性重网格、外法向检查、旋转和米制归一化。外壳底面中心落在原点，Y 轴向上。`standard` 扫描模型另做登记格距的零等值面重采样，细于该格距的表面特征可能被平滑。TetGen 生成质量约束 P1 单元，`base` 保存 P1，`standard` 共享六条边的中点形成 P2/P0。每个宏元对应八个正向碰撞子四面体。
+预处理接受 PLY、OBJ、STL、OFF 和含三角表面的 MSH。管线执行减面、补洞、各向同性重网格、外法向检查、旋转和米制归一化。外壳底面中心落在原点，Y 轴向上。`standard` 扫描模型另做登记格距的零等值面重采样，细于该格距的表面特征可能被平滑。TetGen 生成质量约束 P1 单元；所有档位均输出四节点直边单元。
 
-质量报告包括最小和最大体积、总体积、最短表面边、最小表面三角形高、四面体 mean ratio 的最小值及 5% 分位数。P1、P2 碰撞网格都要求单元体积大于 `1e-15 m³`，表面高大于变体登记的下限。mean ratio 在正四面体上为 1，默认下限为 0.04。`max_volume_m3` 是传给体网格器的目标值，报告中的最大体积是实测值。
+质量报告包括最小和最大体积、总体积、最短表面边、最小表面三角形高、四面体 mean ratio 的最小值及 5% 分位数。体网格都要求单元体积大于 `1e-15 m³`，表面高大于变体登记的下限。mean ratio 在正四面体上为 1，默认下限为 0.04。`max_volume_m3` 是传给体网格器的目标值，报告中的最大体积是实测值。
 
 `sphbench.assets.fluid_sampler` 的函数返回 `Samples(x, volume_m3)`。`particle_mass(rho)` 把液量均分到粒子。盒、球、Y 轴圆柱和抛物线半径液桥使用解析体积。网格填充与避障液池采用保留的格点数乘以 `dx³`。液膜按选面面积和厚度计量，按指定面外法向分层，并按全表面带符号距离裁剪。网格查询按批进行。只用于定义液体形状的封闭几何可写在 `sampling_surfaces` 中。
 
@@ -52,11 +52,11 @@ bench suite verify smoke
 bench suite run smoke --solvers sphipc_cpu sphipc_cuda --with-tets
 ```
 
-`case.json` 登记单位、材料、分组、涂层、驱动、时钟、相机、探针和每个二进制数组的 dtype、shape、SHA-256。`input/*.bin` 采用 C 行主序、小端、零基全局索引，液体槽位排在固体节点前。`tet10` 节点顺序是四角点及 `01,02,03,12,13,23` 六条边中点。`case build` 在本机 CPU 可执行文件存在时同时生成 `preflight.json`。每次原生运行都会重新检查初态净空与原生静息力，体检失败时保留报告并中止。
+`case.json` 登记单位、材料、分组、涂层、驱动、时钟、相机、探针和每个二进制数组的 dtype、shape、SHA-256。`input/*.bin` 采用 C 行主序、小端、零基全局索引，液体槽位排在固体节点前。每行 `tets` 是材料单元的四个角点。`case build` 在本机 CPU 可执行文件存在时同时生成 `preflight.json`。每次原生运行都会重新检查初态净空与原生静息力，体检失败时保留报告并中止。
 
 套件 JSON 声明 `baseline_arm`、`arms`、`solvers` 和 `varied_fields`。允许变化的路径精确到叶子，如 `physics.surface_tension` 或 `physics.equilibrium_angles.0`。所有臂先构包并逐文件验哈希，再比较输入数组、材料、驱动、机位等元数据。`expected_invariants` 可锁定独立的 `solids_sha256` 和 `initial_liquid_sha256`。每个求解器的二进制指纹也要在各臂之间保持一致。结果记录在 `runs/<suite>/<batch_id>/suite_manifest.json`。
 
-基准项目有独立 Git 历史。`suite_manifest.json` 与 `run_meta.json` 的 `benchmark_version` 记录框架提交、工作区状态和包版本。主求解器报告的提交和可执行文件哈希另存在 `solver_version`。首次短窗验收使用 19 个液体粒子、24 个 P2/P0 宏元和 192 个碰撞子单元。开启和关闭张力的 CPU/CUDA 四次运行均覆盖 2.5 ms、10 个接受段，独立流固 CCD、固固 CCD、翻转失败数均为 0。
+基准项目有独立 Git 历史。`suite_manifest.json` 与 `run_meta.json` 的 `benchmark_version` 记录框架提交、工作区状态和包版本。主求解器报告的提交和可执行文件哈希另存在 `solver_version`。冒烟例的软垫使用 192 个 P1 四面体。
 
 ## 读回实验结果
 
@@ -70,11 +70,11 @@ bench suite run smoke --solvers sphipc_cpu sphipc_cuda --with-tets
 | `x`、可选 `v` | `(F,n,3)`，位置和速度。原生速度来自初速及后向欧拉真实接受段的位移差分 |
 | 可选 `rho`、`active_fluid` | `(F,nf)`。原生初帧密度缺测为 NaN。静态池省略掩码时全活跃，动态池必须逐帧写掩码 |
 | `x_ref`、`mass`、`fixed`、`body_id` | 参考位置、节点质量、固定标志及分组 |
-| `tri`、`surface_material`、`tet`、可选 `tet10` | 外表面、逐面涂层、碰撞四面体和 P2/P0 宏元 |
+| `tri`、`surface_material`、`tet` | 外表面、逐面涂层、P1 四面体 |
 
 `bench measure <run>` 计算逐接受帧质量、速度、动能、密度和碰撞单元端点 det F。`summary.json` 同时汇总完成比例、独立审计和成本，缺测项为 `null`，汇总表中显示 `N/A`。`bench preview <run>` 重建多视角图板、MP4 与曲线。`bench compare <suite_batch>` 在所有运行共同覆盖的物理区间内使用同一世界坐标范围、比例和时钟。示意图对相邻帧作线性位置插值，出生或失活按存储端点生效。指标与 Review 使用真实存储帧。
 
-`bench export-review <run> --stride 2 --with-tets` 取每隔两个外层帧和最后一帧。二进制 PLY 保留活跃粒子的稳定 ID、速度分量、速度模和密度。OBJ 按实体与涂层分组，附 `coatings.mtl`。VTU 提供碰撞四面体的逐单元 `det_F`，P2 全域段证书另见 `audit.json`。在 ParaView 中打开 `solid_tet_*.vtu` 文件组，选择 `det_F` 着色并用 Clip 切剖面。在 Blender 中导入同编号 OBJ，在 Polyscope 中将同编号 PLY 作为点云读取。时间和单位见 `sequence_manifest.json`。
+`bench export-review <run> --stride 2 --with-tets` 取每隔两个外层帧和最后一帧。二进制 PLY 保留活跃粒子的稳定 ID、速度分量、速度模和密度。OBJ 按实体与涂层分组，附 `coatings.mtl`。VTU 提供碰撞四面体的逐单元 `det_F`，P1 全段正向性证书另见 `audit.json`。在 ParaView 中打开 `solid_tet_*.vtu` 文件组，选择 `det_F` 着色并用 Clip 切剖面。在 Blender 中导入同编号 OBJ，在 Polyscope 中将同编号 PLY 作为点云读取。时间和单位见 `sequence_manifest.json`。
 
 ## 接入外部求解器
 
@@ -105,13 +105,13 @@ bench suite run g2_stream_over_sphere --arms hydrophilic_30 hydrophobic_130 --so
 
 ### 刚性表面和分区材料
 
-Group 3 的体几何支持 `shape="sphere"`、`center`、`radius` 和每轴 `cells`，由共形立方网格映成球体并沿用 P2 提阶。四面体几何的 `rotate_xyz_deg` 顺序为相对世界 X、Y、Z 轴的角度，绕原点旋转后应用 `translate_m`。圆柱形液体可用 `axis` 指定轴向；`spherical_shell` 按 `inner_radius` 和 `outer_radius` 截取均匀体格点，液量由解析壳体积给出。
+Group 3 的体几何支持 `shape="sphere"`、`center`、`radius` 和每轴 `cells`，由共形立方网格映成球体并按需细分线性单元。四面体几何的 `rotate_xyz_deg` 顺序为相对世界 X、Y、Z 轴的角度，绕原点旋转后应用 `translate_m`。圆柱形液体可用 `axis` 指定轴向；`spherical_shell` 按 `inner_radius` 和 `outer_radius` 截取均匀体格点，液量由解析壳体积给出。
 
 带微米级三角面的浸液几何可在 `bath` 中指定 `mesh_units=true`。距离计算按中位网格边长归一化，返回值仍以米计量。原生运行前的闭表面净空复核也使用上述归一化。
 
 固体的 `fixed_bounds_m` 使用两个世界坐标角点选择夹具节点。在完成旋转和平移的参考姿态中，位于闭盒内的节点加入已有固定节点集合。可在阶段中通过 `prescribed_supports` 驱动夹具。[背部夹持的浸提算例](../../cases/g3_soft_wet_ipc/g3_armadillo_dip_lift.py)
 
-`p1_subcells=true` 可将同一组二次节点与八个直边子元作为 P1 体网格。该选项可用于同节点、同质量、同表皮下对照有限元插值。P2 的原生审计先认证曲边宏元，再用原始端点与同一可执行文件认证导出的直边子四面体。审计在任一认证失败时返回失败。阶段原始日志 `geometry_audit.log` 和 `geometry_audit_linear_cells.log` 分别给出两种读数，`audit.json` 中的 `linear_collision_tet_failures` 按失败接受段计数。[双球复现与坐标](../reports/group3_soft_wet_ipc.md#p2-宏元与直边子元的证书)
+`p1_subcells=true` 将每个四面体沿共享棱中点等分为八个直边 P1 单元，保持材料体积及平面表皮。`geometry_audit.log` 给出每条接受弦段的独立复核，`linear_collision_tet_failures` 与材料单元的正向性失败数一致。
 
 若同套件含干态与刚体，可按非基线臂分别填写 `expected_invariants`。例如干态锁定 `solids_sha256`，夹持所有固体节点的刚体臂锁定 `initial_liquid_sha256`。湿态的颗粒与固体编号在干态移除液体前缀后会平移，固体指纹对该平移保持不变。[浸提控制定义](../../suites/g3_armadillo_dip_lift.json)
 
@@ -119,7 +119,7 @@ Group 3 的体几何支持 `shape="sphere"`、`center`、`radius` 和每轴 `cel
 
 在 `solids` 中定义 `kind="wall"`。可用几何有水平有限 `plane`、`box`、开口矩形槽 `tank`、仅含侧壁的 `rim`、`sphere`、`cylinder`、开口圆杯 `cup`、带壁厚的 `tube`、锥帽靶柱 `cone_post`，以及给出 `vertices` 和零基局部 `faces` 的 `mesh`。回转几何默认沿 Y 轴，可用 `axis` 指定朝向。`cylinder_skin` 提取与软板相同的四面体外表面。壁节点全部固定，可以由 `prescribed_supports` 驱动，原生节点的占位质量遵循主仓约定。通用动能统计排除纯壁占位质量。
 
-`coating_id` 可为单一涂层编号或与本体表面三角形同序等长的编号列表，映射到 `physics.equilibrium_angles`。体单元材料在每个实体上设置，也可用 `material_regions` 覆盖。以下块选取参考单元中心位于给定闭盒内的区域，后列区域可覆盖前项。P2/P0 的八个碰撞子单元共享所属宏元的材料。节点质量由实际单元密度集成。
+`coating_id` 可为单一涂层编号或与本体表面三角形同序等长的编号列表，映射到 `physics.equilibrium_angles`。体单元材料在每个实体上设置，也可用 `material_regions` 覆盖。以下块选取参考单元中心位于给定闭盒内的区域，后列区域可覆盖前项。节点质量由实际单元密度集成。
 
 ```json
 {"material_regions": [{"bounds": [[0, -0.01, -0.01], [0.01, 0.01, 0.01]], "young_Pa": 180000, "density_kg_m3": 1300}]}

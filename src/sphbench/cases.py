@@ -7,7 +7,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 from .assets import fluid_sampler as fluid
-from .assets.geometry import box_tets, elevate, exterior, quality, sphere_tets, volumes
+from .assets.geometry import box_tets, exterior, quality, sphere_tets, subdivide, volumes
 from .assets.registry import Registry
 from .assets.walls import cylinder_tets, wall_mesh
 from .io import identifier, read_json
@@ -35,41 +35,34 @@ def description(paths, name, resolution="base"):
     return spec
 
 
-def solid_geometry(spec, element, registry):
+def solid_geometry(spec, registry):
     if spec["shape"] == "asset":
         folder = registry.prepare(spec["asset"], spec["variant"])
         with np.load(folder / "mesh.npz", allow_pickle=False) as mesh:
-            x, t, macro = mesh["x"], mesh["tets"], mesh["tet10"]
-        if len(macro) and element == "p1" and not spec.get("p1_subcells"):
-            corners, cells = np.unique(macro[:, :4], return_inverse=True)
-            x, t, macro = x[corners], cells.reshape(-1, 4), np.empty((0, 10), dtype=int)
+            if "tet10" in mesh and len(mesh["tet10"]):
+                raise ValueError("Expected a P1 asset, found archived quadratic connectivity")
+            x, t = mesh["x"], mesh["tets"]
     elif spec["shape"] == "tet_mesh":
         with np.load(spec["file"], allow_pickle=False) as mesh:
             x, t = mesh["x"], mesh["tets"]
         if (x.ndim != 2 or x.shape[1] != 3 or t.ndim != 2 or t.shape[1] != 4
                 or t.dtype.kind not in "iu" or np.any(t < 0) or np.any(t >= len(x))):
             raise ValueError("Expected local vertex coordinates and P1 tetrahedral indices")
-        macro = np.empty((0, 10), dtype=int)
     elif spec["shape"] == "box":
         x, t = box_tets(spec["lo"], spec["hi"], spec.get("cells", [1, 1, 1]))
-        macro = np.empty((0, 10), dtype=int)
     elif spec["shape"] == "cylinder":
         x, t = cylinder_tets(spec)
-        macro = np.empty((0, 10), dtype=int)
     elif spec["shape"] == "sphere":
         x, t = sphere_tets(spec["center"], spec["radius"], spec["cells"])
-        macro = np.empty((0, 10), dtype=int)
     else:
         raise ValueError(f"Unknown solid shape {spec['shape']}")
-    if (element == "p2p0" or spec.get("p1_subcells")) and not len(macro):
-        x, t, macro = elevate(x, t)
-    if element == "p1" and len(macro):
-        macro = np.empty((0, 10), dtype=int)
+    if spec.get("p1_subcells"):
+        x, t = subdivide(x, t)
     if "rotate_xyz_deg" in spec:
         x = Rotation.from_euler("xyz", spec["rotate_xyz_deg"], degrees=True).apply(x)
     x = x + np.asarray(spec.get("translate_m", [0, 0, 0]))
     quality(x, t)
-    return x, t, macro, exterior(t)
+    return x, t, exterior(t)
 
 
 def fluid_geometry(spec, dx, bodies):
@@ -122,9 +115,11 @@ def construct(paths, source, arm, resolution):
         node[key] = value
     parts, solid_parts, surfaces = [], [], {}
     element = physics["joint_solid"]
+    if element != "p1":
+        raise ValueError("Active case builders require joint_solid=p1")
     registry = Registry(paths)
     for s in spec.get("sampling_surfaces", []):
-        x, _, _, tri = solid_geometry(s, "p1", registry)
+        x, _, tri = solid_geometry(s, registry)
         vertices, local = np.unique(tri, return_inverse=True)
         surfaces[s["name"]] = trimesh.Trimesh(x[vertices], local.reshape(-1, 3), process=False)
     for s in spec["solids"]:
@@ -132,7 +127,7 @@ def construct(paths, source, arm, resolution):
             raise ValueError(f"Duplicate surface name {s['name']}")
         if s.get("kind", "tet") == "wall":
             if s["shape"] == "cylinder_skin":
-                x, _, _, tri = solid_geometry(dict(s, shape="cylinder"), element, registry)
+                x, _, tri = solid_geometry(dict(s, shape="cylinder"), registry)
                 vertices, local = np.unique(tri, return_inverse=True)
                 mesh = trimesh.Trimesh(x[vertices], local.reshape(-1, 3), process=False)
             else:
@@ -141,19 +136,19 @@ def construct(paths, source, arm, resolution):
                     s["coating_id"] = mesh.face_attributes["coating_id"]
             surfaces[s["name"]] = mesh
             solid_parts.append((s, "wall", mesh.vertices, np.ones(len(mesh.vertices)), np.ones(len(mesh.vertices), bool),
-                                np.empty((0, 4), int), np.empty((0, 10), int), mesh.faces))
+                                np.empty((0, 4), int), mesh.faces))
             continue
-        x, cells, macro, tri = solid_geometry(s, element, registry)
+        x, cells, tri = solid_geometry(s, registry)
         vertices, local = np.unique(tri, return_inverse=True)
         surfaces[s["name"]] = trimesh.Trimesh(x[vertices], local.reshape(-1, 3), process=False)
-        centers = x[macro[:, :4] if len(macro) else cells].mean(axis=1)
+        centers = x[cells].mean(axis=1)
         for name in ("density_kg_m3", "young_Pa", "poisson"):
             values = np.full(len(centers), s[name], dtype=float)
             for region in s.get("material_regions", []):
                 lo, hi = region["bounds"]
                 if name in region:
                     values[np.all((centers >= lo) & (centers <= hi), axis=1)] = region[name]
-            s[name] = np.repeat(values, 8) if len(macro) else values
+            s[name] = values
         masses = np.zeros(len(x))
         np.add.at(masses, cells.ravel(), np.repeat(s["density_kg_m3"] * volumes(x, cells) / 4, 4))
         fixed = np.full(len(x), s.get("fixed", False))
@@ -169,7 +164,7 @@ def construct(paths, source, arm, resolution):
             if not selected.any():
                 raise ValueError(f"Fixed-node bounds select no nodes of {s['name']}")
             fixed |= selected
-        solid_parts.append((s, "tet", x, masses, fixed, cells, macro, tri))
+        solid_parts.append((s, "tet", x, masses, fixed, cells, tri))
     dx = physics["diameter"]
     activity = []
     for s in spec["fluid"]:
@@ -184,17 +179,17 @@ def construct(paths, source, arm, resolution):
         mass = sample.particle_mass(s.get("density_kg_m3", physics["rho0"]))
         activity.append(np.full(n, s["shape"] != "reserve", dtype=bool))
         parts.append((s, "fluid", sample.x, np.full(n, mass), np.zeros(n), np.empty((0, 4), int),
-                      np.empty((0, 10), int), np.empty((0, 3), int)))
+                       np.empty((0, 3), int)))
     parts.extend(solid_parts)
     arrays, groups, start = {}, [], 0
-    for i, (s, kind, x, mass, fixed, cells, macro, tri) in enumerate(parts):
+    for i, (s, kind, x, mass, fixed, cells, tri) in enumerate(parts):
         n = len(x)
         g = dict(id=i, name=identifier(s["name"]), kind=kind, start=start, count=n)
         if kind == "tet":
             g["element"] = element
         groups.append(g)
         fields = dict(x_ref=x, x_initial=x, v_initial=np.broadcast_to(s.get("velocity_m_s", [0, 0, 0]), x.shape),
-                      mass=mass, fixed=fixed, body_id=np.full(n, i), tets=cells + start, tet10=macro + start,
+                       mass=mass, fixed=fixed, body_id=np.full(n, i), tets=cells + start,
                       surface=tri + start, surface_material=np.broadcast_to(s.get("coating_id", 0), (len(tri),)))
         for field, prop in (("young", "young_Pa"), ("density", "density_kg_m3"), ("poisson", "poisson")):
             fields["tet_" + field] = np.broadcast_to(s.get(prop, 0), (len(cells),))
@@ -202,8 +197,6 @@ def construct(paths, source, arm, resolution):
             arrays.setdefault(name, []).append(val)
         start += n
     arrays = {name: np.concatenate(parts) for name, parts in arrays.items()}
-    if not len(arrays["tet10"]):
-        del arrays["tet10"]
     nf = sum(g["count"] for g in groups if g["kind"] == "fluid")
     if "active_initial" in spec:
         arrays["active_initial"] = np.asarray(spec["active_initial"])
@@ -220,6 +213,6 @@ def construct(paths, source, arm, resolution):
         meta["external_baselines"] = spec["external_baselines"]
     meta.update(ir_version="2.0", units="SI", arm_id=identifier(arm), resolution=identifier(resolution), groups=groups,
                 counts=dict(nodes=start, liquid_slots=nf, initial_active_liquid=int(arrays.get("active_initial", np.ones(nf)).sum()),
-                            collision_tetrahedra=len(arrays["tets"]), fem_tetrahedra=len(arrays.get("tet10", arrays["tets"])),
+                             collision_tetrahedra=len(arrays["tets"]), fem_tetrahedra=len(arrays["tets"]),
                             surface_triangles=len(arrays["surface"])))
     return meta, arrays

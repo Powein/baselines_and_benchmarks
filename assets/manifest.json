@@ -12,7 +12,7 @@
       "normalize": {"rotate_xyz_deg": [0, 0, 0], "height_m": 0.018, "anchor": "bottom_center"},
       "variants": {
         "base": {"surface_faces": 600, "max_volume_m3": 2e-10, "radius_edge_ratio": 1.6, "min_altitude_m": 0.000002, "element": "p1"},
-        "standard": {"surface_faces": 1600, "surface_voxel_m": 0.00025, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p2p0"}
+        "standard": {"surface_faces": 1600, "surface_voxel_m": 0.00025, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p1"}
       }
     },
     "stanford_armadillo": {
@@ -25,7 +25,7 @@
       "normalize": {"rotate_xyz_deg": [0, 180, 0], "height_m": 0.020, "anchor": "bottom_center"},
       "variants": {
         "base": {"surface_faces": 1100, "max_volume_m3": 2e-10, "radius_edge_ratio": 1.6, "min_altitude_m": 0.000001, "element": "p1"},
-        "standard": {"surface_faces": 2200, "surface_voxel_m": 0.00040, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p2p0"}
+        "standard": {"surface_faces": 2200, "surface_voxel_m": 0.00040, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p1"}
       }
     }
   }

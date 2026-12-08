@@ -128,10 +128,10 @@ def test_refuses_incomplete_stage_and_duplicate_output(tmp_path):
         validate(b)
 
 
-def test_rejects_inconsistent_p2_connectivity_before_publishing(tmp_path):
+def test_rejects_archived_connectivity_before_publishing(tmp_path):
     p = Paths()
     m, a = construct(p, description(p, "smoke_drop"), "wet", "base")
-    a["tet10"][0, [4, 5]] = a["tet10"][0, [5, 4]]
+    a["tet10"] = np.zeros((1, 10), dtype=int)
     target = tmp_path / "invalid"
     with pytest.raises(ValueError, match="tet10"):
         write_bundle(target, m, a)

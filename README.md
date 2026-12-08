@@ -2,7 +2,7 @@
 
 `sphandipc_bench` 是面向 **SPH–FEM–IPC 湿接触与大变形流固耦合求解器** 的基准评测与对比平台，提供：
 
-- **SI 制受控算例库**（Group 1–4 及外部基线对照，共 20 个已登记算例、26 个受控套件）；
+- **SI 制受控算例库**（Group 1–4 及外部基线对照，共 20 个已登记算例、25 个受控套件，软体统一使用 P1 四面体）；
 - **求解器无关的 Benchmark IR v2** 与自动单变量受控核验（SHA-256 资产指纹 + 原生 `--contact-health` 初态体检）；
 - **统一求解器适配契约（`SolverAdapter`）**：内置 `sphipc_cpu` / `sphipc_cuda` 原生适配器，支持通过 Python entry points 接入外部基线（已含 SPlisHSPlasH 插件，支持 `jeske23` / `akinci13`）；
 - **逐段独立几何审计、物理测量探针、快速多视角预览与渲染导出**：一键生成 `fluid_*.ply` + 按材质分组的 `solid_*.obj` + `solid_tet_*.vtu` 序列，便于导入 Blender / Houdini / ParaView。

@@ -5,14 +5,14 @@ from pathlib import Path
 
 import numpy as np
 
-from .assets.geometry import EDGES, SUBTETS, volumes
+from .assets.geometry import volumes
 from .cases import construct, description
 from .io import fingerprint, identifier, read_json, save_json, sha256
 from .particles import validate_boundaries
 from .view_settings import validate_visualization
 
 DTYPES = {k: "<f8" for k in ("x_ref", "x_initial", "v_initial", "mass", "tet_young", "tet_poisson", "tet_density")}
-DTYPES.update({k: "<i8" for k in ("body_id", "surface", "surface_material", "tets", "tet10")})
+DTYPES.update({k: "<i8" for k in ("body_id", "surface", "surface_material", "tets")})
 DTYPES.update(fixed="|u1", active_initial="|u1")
 
 
@@ -31,10 +31,9 @@ def shapes(meta):
     n, nf, nt, ns = (c[k] for k in ("nodes", "liquid_slots", "collision_tetrahedra", "surface_triangles"))
     out = dict(x_ref=(n, 3), x_initial=(n, 3), v_initial=(n, 3), mass=(n,), fixed=(n,), body_id=(n,),
                surface=(ns, 3), surface_material=(ns,), tets=(nt, 4), tet_young=(nt,), tet_poisson=(nt,), tet_density=(nt,))
-    macro = meta["physics"].get("joint_solid") == "p2p0" and nt > 0
-    if macro:
-        out["tet10"] = (c["fem_tetrahedra"], 10)
-    if nt != c["fem_tetrahedra"] * (8 if macro else 1):
+    if meta["physics"].get("joint_solid", "p1") != "p1":
+        raise ValueError("Active benchmark inputs require P1 tetrahedra")
+    if nt != c["fem_tetrahedra"]:
         raise ValueError("Inconsistent FEM and collision cell counts")
     if "active_initial" in meta["input"]:
         out["active_initial"] = (nf,)
@@ -57,9 +56,9 @@ def domain_hashes(a, nf):
     for k in ("x_ref", "x_initial", "v_initial", "mass", "fixed"):
         liquid[k] = hashlib.sha256(np.ascontiguousarray(a[k][:nf])).hexdigest()
         solid[k] = hashlib.sha256(np.ascontiguousarray(a[k][nf:])).hexdigest()
-    for k in ("tets", "tet10", "surface", "surface_material", "tet_density", "tet_young", "tet_poisson"):
+    for k in ("tets", "surface", "surface_material", "tet_density", "tet_young", "tet_poisson"):
         if k in a:
-            values = a[k] - nf if k in ("tets", "tet10", "surface") else a[k]
+            values = a[k] - nf if k in ("tets", "surface") else a[k]
             solid[k] = hashlib.sha256(np.ascontiguousarray(values, dtype=DTYPES[k])).hexdigest()
     if "active_initial" in a:
         liquid["active_initial"] = hashlib.sha256(a["active_initial"]).hexdigest()
@@ -101,7 +100,7 @@ def validate(folder):
         start = end
     if start != n:
         raise ValueError("Missing node group")
-    for name in ("surface", "tets", "tet10"):
+    for name in ("surface", "tets"):
         if name in a:
             if np.any(a[name] < nf) or np.any(a[name] >= n):
                 raise ValueError(f"Invalid global solid indices: {name}")
@@ -117,16 +116,6 @@ def validate(folder):
         raise ValueError("Invalid elastic material")
     if np.any(volumes(a["x_ref"], a["tets"]) <= 0) or np.any(volumes(a["x_initial"], a["tets"]) <= 0):
         raise ValueError("Nonpositive rest or initial tetrahedral volume")
-    if "tet10" in a:
-        for start in range(0, len(a["tet10"]), 8192):
-            macro = a["tet10"][start:start + 8192]
-            children = macro[:, SUBTETS].reshape(-1, 4)
-            actual = a["tets"][start*8:start*8 + len(children)]
-            if not np.array_equal(np.sort(children, axis=1), np.sort(actual, axis=1)):
-                raise ValueError("tet10 edge order / collision children mismatch")
-            midpoints = a["x_ref"][macro[:, EDGES]].mean(axis=2)
-            if not np.allclose(midpoints, a["x_ref"][macro[:, 4:]], rtol=1e-12, atol=1e-14):
-                raise ValueError("Invalid P2 reference edge midpoints")
     if np.any(a["surface_material"] < 0) or np.any(a["surface_material"] >= len(m["physics"]["equilibrium_angles"])):
         raise ValueError("Unknown surface coating")
     if not m["stages"] or len({identifier(s["name"]) for s in m["stages"]}) != len(m["stages"]):
@@ -157,6 +146,8 @@ def write_bundle(target, meta, arrays):
         meta = dict(meta, input={})
         encoded = {}
         for name, values in arrays.items():
+            if name not in DTYPES:
+                raise ValueError(f"Unsupported IR array: {name}")
             if np.dtype(DTYPES[name]).kind in "iu" and np.asarray(values).dtype.kind not in "iub":
                 if not np.equal(values, np.floor(values)).all():
                     raise ValueError(f"Nonintegral values in {name}")

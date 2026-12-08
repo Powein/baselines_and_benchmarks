@@ -13,7 +13,7 @@
       "groups.0.count", "groups.0.element", "groups.0.kind", "groups.0.name",
       "groups.1.count", "groups.1.element", "groups.1.kind", "groups.1.name", "groups.1.start",
       "groups.2.count", "groups.2.id", "groups.2.kind", "groups.2.name", "groups.2.start",
-      "input.body_id", "input.fixed", "input.mass", "input.surface", "input.tets", "input.tet10",
+      "input.body_id", "input.fixed", "input.mass", "input.surface", "input.tets",
       "input.v_initial", "input.x_initial", "input.x_ref"
     ]
   },

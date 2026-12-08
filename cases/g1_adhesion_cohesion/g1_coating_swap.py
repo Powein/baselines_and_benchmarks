@@ -11,12 +11,11 @@ def build_case(resolution):
               {"coating_swap": {"bodies": ["lower", "upper", "rim"]}}, refine_dt=True)
     s["physics"].update(equilibrium_angles=[90.,40.,115.], surface_tension=.045, nu=4e-5, kappa=1e5)
     s["resolutions"][resolution]["dhat"] = .42*s["resolutions"][resolution]["diameter"]
-    s["physics"]["joint_solid"] = "p1" if resolution == "base" else "p2p0"
     rings = {"base": 2, "standard": 3, "fine": 4}[resolution]
     s["solids"] = [wall("lower", "plane", lo=[-.006,0,-.006], hi=[.006,0,.006], coating_id=1),
                    wall("rim", "rim", lo=[-.006,0,-.006], hi=[.006,.002,.006]),
                    dict(name="upper", kind="tet", shape="cylinder", radius=.005, height=.0015, center=[0,.00575,0],
-                        sections=24, rings=rings, layers=rings, fixed_above_y_m=.0065,
+                        sections=24, rings=rings, layers=rings, p1_subcells=resolution != "base", fixed_above_y_m=.0065,
                         density_kg_m3=1000., young_Pa=2800., poisson=.36, coating_id=2)]
     # The 58.94 µL trial retained a three-particle-wide bridge on the wettable upper plate.
     # Scaling both radii by 0.75 reduces weight relative to the wetting force at the contact perimeter.

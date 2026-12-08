@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "assets": {
+    "stanford_bunny": {
+      "source": "Stanford 3D Scanning Repository",
+      "terms": "https://graphics.stanford.edu/data/3Dscanrep/",
+      "url": "https://graphics.stanford.edu/pub/3Dscanrep/bunny.tar.gz",
+      "archive_sha256": "a5720bd96d158df403d153381b8411a727a1d73cff2f33dc9b212d6f75455b84",
+      "member": "bunny/reconstruction/bun_zipper.ply",
+      "file": "bun_zipper.ply",
+      "sha256": "b1acc63bece78444aa2e15bdcc72371a201279b98c6f5d4b74c993d02f0566fe",
+      "normalize": {"rotate_xyz_deg": [0, 0, 0], "height_m": 0.018, "anchor": "bottom_center"},
+      "variants": {
+        "base": {"surface_faces": 600, "max_volume_m3": 2e-10, "radius_edge_ratio": 1.6, "min_altitude_m": 0.000002, "element": "p1"},
+        "standard": {"surface_faces": 1600, "surface_voxel_m": 0.00025, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p2p0"}
+      }
+    },
+    "stanford_armadillo": {
+      "source": "Stanford 3D Scanning Repository",
+      "terms": "https://graphics.stanford.edu/data/3Dscanrep/",
+      "url": "https://graphics.stanford.edu/pub/3Dscanrep/armadillo/Armadillo.ply.gz",
+      "archive_sha256": "8b9b56cc36e66d54429b1e1e75bd89e833645bfe0dc7c1afd1205877a7356a3f",
+      "file": "Armadillo.ply",
+      "sha256": "483563fca686b66168e1e45339c50e71a5dc8a526a04a545a16b9237d5eaa023",
+      "normalize": {"rotate_xyz_deg": [0, 180, 0], "height_m": 0.020, "anchor": "bottom_center"},
+      "variants": {
+        "base": {"surface_faces": 1100, "max_volume_m3": 2e-10, "radius_edge_ratio": 1.6, "min_altitude_m": 0.000001, "element": "p1"},
+        "standard": {"surface_faces": 2200, "surface_voxel_m": 0.00040, "max_volume_m3": 8e-11, "radius_edge_ratio": 1.5, "min_altitude_m": 0.000001, "element": "p2p0"}
+      }
+    }
+  }
+}

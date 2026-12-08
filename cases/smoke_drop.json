@@ -5,11 +5,11 @@
   "arms": {"wet": {}, "no_tension": {"physics.surface_tension": 0.0}},
   "baseline_arm": "wet",
   "physics": {
-    "solver": "joint", "joint_solid": "p2p0", "rho0": 1000, "nu": 0.000001,
+    "solver": "joint", "joint_solid": "p1", "rho0": 1000, "nu": 0.000001,
     "bulk_modulus": 200000, "repulsion_modulus": 50000, "incremental_bulk_modulus": 0,
     "surface_tension": 0.072, "equilibrium_angles": [75.0], "surface_support_ratio": 3.0,
     "surface_smoothing": 0.05, "surface_area_scale": 4.67, "wetting_reference_area": false,
-    "p2_quadrature_theta": 0.25, "p2_orientation_activation": 0.05, "solid_contact_model": "material",
+    "solid_contact_model": "material",
     "dhat": 0.0006, "kappa": 10000000, "fluid_solid_pressure": 2560, "fluid_solid_activation": "wall_peak",
     "friction": 0.1, "friction_epsv": 0.01, "gravity": -9.81,
     "newton_tol": 0.00001, "max_newton": 80, "ccd_tol": 1e-9, "adaptive_cfl": false, "threads": 1
@@ -17,7 +17,7 @@
   "fluid": [{"name": "water", "shape": "sphere", "center": [0, 0.00315, 0], "radius": 0.003,
              "velocity_m_s": [0, -0.30, 0]}],
   "solids": [{"name": "pad", "shape": "box", "lo": [-0.006, -0.002, -0.005], "hi": [0.006, 0, 0.005],
-              "cells": [2, 1, 2], "fixed_below_y_m": -0.002, "young_Pa": 90000, "poisson": 0.32, "density_kg_m3": 1000}],
+              "cells": [2, 1, 2], "p1_subcells": true, "fixed_below_y_m": -0.002, "young_Pa": 90000, "poisson": 0.32, "density_kg_m3": 1000}],
   "preflight": {"min_fluid_clearance_m": 0.0006, "max_rest_force_N": 0.000001},
   "stages": [
     {"name": "approach", "duration_s": 0.001, "dt_s": 0.00025, "prescribed_supports": [], "applied_loads": []},

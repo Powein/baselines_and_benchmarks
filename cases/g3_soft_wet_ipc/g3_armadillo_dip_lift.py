@@ -11,7 +11,7 @@ def build_case(resolution):
               [.00080,.00047,.00041], [.001,.0002,.00016], .200,
               [[-.012,-.001,-.009],[.012,.055,.009]], arms,
               {"armadillo_lift": {"body": "armadillo", "level_y_m": level}})
-    s["physics"].update(joint_solid="p1" if resolution == "base" else "p2p0", equilibrium_angles=[90.,30.])
+    s["physics"].update(equilibrium_angles=[90.,30.])
     dx, dt = s["resolutions"][resolution]["diameter"], s["stages"][0]["dt_s"]
     s["solids"] = [armadillo(resolution, 2600., rotate_xyz_deg=[0,0,180], translate_m=[0,.0215,0],
                              fixed_bounds_m=[[-.002,.0075,-.007],[.002,.0105,-.0034]]),

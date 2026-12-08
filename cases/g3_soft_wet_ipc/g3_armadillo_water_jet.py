@@ -15,7 +15,7 @@ def build_case(resolution):
               [.00036, .00017, .000145], [.0004, .00025, .00020], .032,
               [[-.014,-.002,-.010],[.016,.031,.011]], arms,
               {"armadillo_jet": {"body": "armadillo", "axis": axis.tolist()}})
-    s["physics"].update(joint_solid="p1" if resolution == "base" else "p2p0", equilibrium_angles=[90., 30.])
+    s["physics"].update(equilibrium_angles=[90., 30.])
     s["solids"] = [armadillo(resolution, 3600., fixed_below_y_m=.002)]
     s["fluid"] = [dict(name="water", shape="cylinder", radius=.0016, height=length,
                        axis=axis.tolist(), center=(front-.5*length*axis).tolist(), velocity_m_s=(speed*axis).tolist())]

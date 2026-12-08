@@ -213,7 +213,7 @@ class Native(SolverAdapter):
         self.env.pop("SPHIPC_PAIRED_CLOCK", None)
 
     def capabilities(self):
-        return dict(fluid=True, elastic=True, p2p0=True, wetting=True, density=True, velocities=True,
+        return dict(fluid=True, elastic=True, p2p0=False, wetting=True, density=True, velocities=True,
                     native_audit=True, prescribed_supports=True, applied_loads=True, emitter_outflow=True,
                     peak_vram=self.backend == "cuda")
 
@@ -425,38 +425,14 @@ class Native(SolverAdapter):
                                      activity="native endpoint mask and birth events" if pool else "all slots active",
                                      wall_force_N="sum of IPC barrier and wall exchange reactions grouped by face body, initial NaN"))
 
-    def _geometry_replay(self, job, logs, name, case):
+    def _geometry_replay(self, job, logs, name):
         args = ["--audit-material-geometry", job/"input"]
         primary = self.command(logs, name, [*args, job], allow_failure=True)
         row = read_json(logs/(name+".log"))
         code = primary["exit_code"]
-        linear = row
-        if case["physics"]["joint_solid"] == "p2p0" and case["counts"]["collision_tetrahedra"]:
-            # The native P2 certificate bounds the curved macro map. The eight straight
-            # collision/VTU cells interpolate it differently and need their own certificate.
-            with tempfile.TemporaryDirectory(dir=job) as folder:
-                shadow = Path(folder)
-                for filename in ("adapter.txt", "accepted_x.f64", "accepted_trace.csv", "outer_frames.csv",
-                                 "accepted_active.u8", "particle_events.csv", "emitters.txt", "outflows.txt"):
-                    source = job/filename
-                    if source.is_file():
-                        try:
-                            os.link(source, shadow/filename)
-                        except OSError:
-                            shutil.copyfile(source, shadow/filename)
-                config = (job/"physics.ini").read_text(encoding="ascii").splitlines()
-                config[config.index("joint_solid=p2p0")] = "joint_solid=p1"
-                (shadow/"physics.ini").write_text("\n".join(config)+"\n", encoding="ascii")
-                other = self.command(logs, name+"_linear_cells", [*args, shadow], allow_failure=True)
-            linear = read_json(logs/(name+"_linear_cells.log"))
-            for field in ("accepted_segments", "completed_frames", "expected_frames", "end_s",
-                          "fluid_solid_hits", "solid_solid_hits"):
-                if row[field] != linear[field]:
-                    raise ValueError(f"Material and linear-cell geometry replay disagree on {field} in {job}")
-            code = code or other["exit_code"]
-        row["linear_collision_tet_failures"] = linear["tet_segment_failures"]
-        row["min_linear_collision_endpoint_det_F"] = linear["min_endpoint_det_F"]
-        row["min_linear_collision_segment_det_F"] = linear["min_segment_det_F"]
+        row["linear_collision_tet_failures"] = row["tet_segment_failures"]
+        row["min_linear_collision_endpoint_det_F"] = row["min_endpoint_det_F"]
+        row["min_linear_collision_segment_det_F"] = row["min_segment_det_F"]
         return code, row
 
     def prepare_prefix_review(self, run):
@@ -469,8 +445,7 @@ class Native(SolverAdapter):
         if meta["status"] != "partial" or meta.get("failure_phase") != "solve" or fingerprint(case) != meta["case_sha256"]:
             raise ValueError("Prefix review requires an interrupted solve and its original input")
         cached = (review/"summary.json").is_file()
-        if cached and (case["physics"]["joint_solid"] != "p2p0" or
-                       "linear_collision_tet_failures" in read_json(review/"audit.json")):
+        if cached:
             return review
         if self.check_available()["executable_sha256"] != meta["solver_version"]["executable_sha256"]:
             raise ValueError("Prefix replay requires the recorded solver executable")
@@ -487,7 +462,7 @@ class Native(SolverAdapter):
                 if not len(times):
                     break
                 label = "geometry_"+stage["name"]
-                code, cert = self._geometry_replay(job, staged, label, case)
+                code, cert = self._geometry_replay(job, staged, label)
                 full = int(outer.sum()) == stage_steps(stage)
                 if (code != int(not full) or cert["expected_frames"] != stage_steps(stage) or
                         cert["completed_frames"] != int(outer.sum()) or cert["accepted_segments"] < len(times) or
@@ -544,7 +519,7 @@ class Native(SolverAdapter):
         for stage in m["stages"]:
             job = work / stage["name"]
             try:
-                code, row = self._geometry_replay(job, job, "geometry_audit", m)
+                code, row = self._geometry_replay(job, job, "geometry_audit")
             except (ValueError, OSError) as exc:
                 errors = [p.read_text(encoding="utf-8", errors="replace").strip()
                           for p in job.glob("geometry_audit*.err")]

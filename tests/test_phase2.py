@@ -87,7 +87,8 @@ def test_per_face_wall_and_region_materials(tmp_path):
     np.testing.assert_array_equal(a["surface_material"][-2:], [0,1])
     assert set(a["tet_density"]) == {1000.,1300.}
     assert set(a["tet_young"]) == {90000.,180000.}
-    assert np.ptp(a["tet_density"].reshape(-1,8),axis=1).max() == 0
+    centers = a["x_ref"][a["tets"]].mean(axis=1)
+    np.testing.assert_array_equal(a["tet_density"], np.where(centers[:, 0] >= 0, 1300., 1000.))
 
 
 def test_group_catalog_and_resolution_dependent_slot_ranges(tmp_path):
