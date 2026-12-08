@@ -96,5 +96,5 @@ sphandipc_bench/
 ### 正式报告与性能实测
 - 实验报告：[Group 1](docs/reports/group1_adhesion_cohesion.md) · [Group 2](docs/reports/group2_mesoscale_fluid.md) · [Group 3](docs/reports/group3_soft_wet_ipc.md) · [Group 4 海绵 V1](docs/reports/group4_sponge_squeeze_v1.md) · [Group 4 海绵 V2](docs/reports/group4_sponge_squeeze_v2.md)
 - 外部基线：[Jeske23 搭建与验证](docs/reports/baseline_jeske23_setup.md) · [双向物性对齐](docs/reports/baseline_jeske23_alignment.md) · [长窗对照研究](docs/reports/baseline_jeske23_long_window.md)
-- CUDA 性能：[2026-12-04 整理回归](docs/reports/perf_cuda_20261204/cleanup_regression.md)（[第一轮](docs/reports/perf_cuda_20261204/round1/README.md) · [第二轮](docs/reports/perf_cuda_20261204/round2/README.md)）· [2026-12-05 湿接触软体加速](docs/reports/perf_cuda_20261205/README.md)
+- CUDA 性能：[2026-12-09 P1 海绵与双软球的配对短窗](docs/reports/perf_cuda_p1_20261209/README.md) · [2026-12-05 湿接触软体加速](docs/reports/perf_cuda_20261205/README.md) · [2026-12-04 整理回归](docs/reports/perf_cuda_20261204/cleanup_regression.md)（[第一轮](docs/reports/perf_cuda_20261204/round1/README.md) · [第二轮](docs/reports/perf_cuda_20261204/round2/README.md)）
 - 历史归档：[早期物理门控与本机台账](docs/archive/README.md)
