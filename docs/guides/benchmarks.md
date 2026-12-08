@@ -81,17 +81,31 @@
 
 ## 3. 图形学基线能力矩阵与 `SolverAdapter` 契约
 
+> 外部基线的具体复现接入方案、内部消融配置、分辨率加密对照与验收清单见 [外部基线复现与受控消融实施方案](baseline_and_ablation_plan.md)。
+
 ### 3.1 求解器与外部基线能力对比
+
+#### 计划实跑对照的求解器与外部基线
 
 | `solver_id` | 对应方法 / 论文 | 表面张力 | 亲疏水润湿 | 大变形软体 | 无穿透 IPC/CCD | 原生发射/流出 | 粒子残液追踪 | 接入状态 |
 |---|---|---|---|---|---|---|---|---|
-| `sphipc_cuda` / `sphipc_cpu` | **SPHandIPC（内置）** | ✅ | ✅ | ✅（P1 / P2-P0） | ✅ | ✅ | ✅ | 已内置 |
-| `jeske23` | Jeske et al., TOG 2023（SPlisHSPlasH） | ✅ | ✅ | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件 |
-| `akinci13` | Akinci et al., TOG 2013（SPlisHSPlasH） | ✅ | ✅ | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件 |
-| `cps_xie23` | Xie et al., SIGGRAPH 2023（CPS） | ❌ | ❌ | ✅（P1） | ✅ | 视实现 | ✅（无润湿） | 待按需接入 |
-| `sticky_ipc` | Fang et al., SIGGRAPH 2023（Sticky IPC） | ❌（等效黏附） | ❌ | ✅ | ✅ | ❌ | ❌ | 待按需接入 |
-| `probst24` | Probst & Teschner, TOG 2024 | ✅ | ✅ | 粒子弹性 | ❌ | ✅ | ✅ | 待按需接入 |
-| `liu22` | Liu et al., TOG 2022 | ✅ | ✅ | ✅（软体/壳） | ❌ | ❌ | ❌（接触线） | 待按需接入 |
+| `sphipc_cuda` / `sphipc_cpu` | **SPHandIPC（内置）** | ✅（单步变分） | ✅（变形面积，参数 γ, θ） | ✅（三维 FEM P1 / P2-P0） | ✅（流固+固固 0/0/0） | ✅ | ✅ | 已内置 |
+| `jeske23` | Jeske et al., ACM TOG 43(1), 2023/2024（SIGGRAPH 2024，SPlisHSPlasH） | ✅（隐式内聚） | ✅（刚壁黏附系数） | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件并完成实跑 |
+| `akinci13` | Akinci et al., ACM TOG 32(6), SIGGRAPH Asia 2013（SPlisHSPlasH） | ✅（显式内聚） | ✅（刚壁黏附） | ❌（刚壁） | ❌ | ✅ | ✅ | 已接入插件并完成实跑 |
+| `sticky_ipc` | Fang et al., IEEE TVCG 30(8), 2024（Sticky IPC，PolyFEM） | ❌（纯固体黏附势） | ❌（无接触角/液量） | ✅（三维 FEM） | ✅（固固 IPC） | ❌ | ❌ | 计划复现接入（见实施方案） |
+| `peridyno_liu26` | Liu et al., ACM SIGGRAPH 2026（PeriDyno 非局部单步变分流体） | ✅（自由面单步变分） | ❌（自由面纯流体） | ❌ | ❌ | 视配置 | ✅（仅自由面） | 计划复现接入（见实施方案） |
+| `cps_xie23` | Xie et al., ACM TOG 42(4), SIGGRAPH 2023（CPS，本地已复现仓库） | ❌ | ❌ | ✅（三维 FEM） | ✅（接触代理时间分裂） | 视实现 | ✅（无润湿） | 计划接入本地仓库（见实施方案） |
+
+#### 其他高相关文献（用于论文讨论与差异化对比，暂不纳入实跑基线）
+
+| 对应方法 / 论文 | 表面张力与润湿 | 固体与耦合特征 | 几何无穿透保证 | 暂不实跑原因 |
+|---|---|---|---|---|
+| Probst & Teschner, ACM TOG 44(1), 2024/2025（SIGGRAPH 2025） | ✅ 统一隐式 SPH 压力+表面张力+边界库仑摩擦 | Fig. 22 耦合 Peer18 粒子线性弹性海绵（边界粒子） | ❌ 无 IPC/CCD 与翻转保证 | 无官方公开代码 |
+| Sun et al., IEEE TVCG 32(7), 2026（arXiv:2505.12539） | ✅ 欧拉 level-set 表面张力（无参数化涂层 θ） | 低维薄壳与细杆单步优化 | ✅ 隐式液面-壳/杆屏障（非体积四面体） | 无官方公开代码且面向低维壳杆 |
+| Ruan et al. (SIGGRAPH 2021) / Liu et al. (SIGGRAPH Asia 2022) | ✅ 显式薄液膜 / 网格水平集三相接触线与接触角 | Ruan21 刚体；Liu22 含弹性体与毛细折纸 | ❌ 无流固/固固 IPC 防自穿 | 无官方公开代码，欧拉+接触线网格体系 |
+| Böttcher et al. (SIGGRAPH Asia 2025, TOG) / Li et al. (SIGGRAPH Asia 2025, PEC) | ✅ 多孔介质内部毛细吸附 / REV 润湿 | 粒子弹性（含饱和软化/膨胀） | ❌ 允许流固粒子重叠渗透 | 物理范式不同（多孔连续介质渗流 vs 不可渗透显式孔壁） |
+| Li et al., SIGGRAPH 2024（Dynamic Duo FEM-MPM） / BFEMP (CMAME 2022) | ❌ 无表面张力与亲疏水润湿 | FEM + MPM（IMEX 时间分裂） | ✅ IPC 接触屏障 | 无表面张力/润湿，已有 CPS 与内部 γ=0 对标 |
+| Xu et al., ACM TOG 2026（Dynamic Capillary Bonds） | ✅ 颗粒间动态毛细键 | 沙-水-气颗粒混合物（非连续 FEM 软体） | ❌ 无 FEM/IPC | in press 无公开代码且面向颗粒沙土 |
 
 > **公平对照原则**：
 > 1. 若某外部基线不具备某项物理能力（例如无流体粒子或无显式密度场），须在 `capabilities()` 中声明为 `false`，汇总表显示 `N/A`，不得以 `0` 冒充。

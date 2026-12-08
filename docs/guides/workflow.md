@@ -12,7 +12,9 @@
 | `SPHBENCH_SOLVER_ROOT` | `<root>/../sphandipc` |
 | `SPHBENCH_SPHIPC_CPU` | 主仓 `build/sphipc_benchmark_cpu[.exe]` |
 | `SPHBENCH_SPHIPC_CUDA` | 主仓 `build/sphipc_next[.exe]`，显式传 `--backend cuda` |
-| `SPHBENCH_SPLISHSPLASH_PYTHON` | 选装基线插件使用的解释器，默认当前 Python。可指向仓外独立环境。[安装、实跑和参数映射](../reports/baseline_jeske23_setup.md) |
+| `SPHBENCH_SPLISHSPLASH_PYTHON` | 选装 SPlisHSPlasH 基线插件使用的解释器，默认当前 Python。可指向仓外独立环境。[安装、实跑和参数映射](../reports/baseline_jeske23_setup.md) |
+| `SPHBENCH_POLYFEM_BIN` / `SPHBENCH_POLYFEM_PYTHON` | 计划接入的 PolyFEM（Sticky IPC）插件路径，优先指向独立二进制 `PolyFEM_bin`，备选 conda `polyfempy` 解释器。[复现与消融方案](baseline_and_ablation_plan.md) |
+| `SPHBENCH_PERIDYNO_BIN` / `SPHBENCH_CPS_BIN` | 计划接入的 PeriDyno（Liu et al. 2026）与本地已复现 CPS（Xie et al. 2023）插件可执行文件或入口脚本路径。[复现与消融方案](baseline_and_ablation_plan.md) |
 
 也可在项目根创建本机的 `local_paths.json`。键名取上述变量去掉 `SPHBENCH_` 后的小写形式。环境变量优先，配置里的相对路径以项目根为基准。示例适用于使用大盘挂载点的 Linux 主机。
 

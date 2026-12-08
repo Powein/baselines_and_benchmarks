@@ -88,6 +88,7 @@ sphandipc_bench/
 ### 核心指南（推荐接手顺序）
 - [运行与扩展手册](docs/guides/workflow.md) — 安装路径、命令行用法、新增算例/探针、导出 Blender/ParaView Review 序列、接入外部求解器
 - [算例总目录与基线契约](docs/guides/benchmarks.md) — Group 1–4 算例清单（区分已实现与规划中）、受控变量规范与 `SolverAdapter` 接口
+- [外部基线复现与受控消融实施方案](docs/guides/baseline_and_ablation_plan.md) — 4 组外部基线插件接入规格、对比算例空位、内部消融开关、分辨率加密与验收清单
 - [系统架构与 Benchmark IR v2](docs/guides/architecture.md) — 六层架构、资产预处理门禁、IR v2 二进制数组与运行目录规范
 - [原生粒子发射与流出接口](docs/guides/emitter_outflow_spec.md) — 固定槽位动态粒子池、`emitters.txt` / `outflows.txt` 协议与审计规则
 - [脚本目录索引](scripts/README.md) — 通用诊断与专题后处理/渲染脚本分类说明
