@@ -188,7 +188,7 @@ $verified = & $bench suite verify jeske_fluid_chain --solvers jeske23 sphipc_cud
 以下命令使用上述完整套件输出重建本报告的材料。索引脚本对每个 MP4 解码至末帧，核对帧数、帧率和时钟，并从完整轨迹重新计算尾窗统计。Git 保存图板、表格、播放时钟和哈希。MP4、逐帧轨迹及原始日志按仓库惯例保存于本机。
 
 ```powershell
-$evidence = 'docs/jeske23_results'
+$evidence = 'docs/reports/jeske23_results'
 & $bench compare $sphere --out "$evidence/covered_sphere"
 & $bench compare $chain --out "$evidence/fluid_chain"
 & $bench compare $bell --out "$evidence/water_bell"

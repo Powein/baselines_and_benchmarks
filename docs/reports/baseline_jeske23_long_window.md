@@ -132,7 +132,7 @@ CUDA 独立重放核对每个接受段的流固 CCD、固固 CCD 与四面体连
 $bench = '.\.venv\Scripts\bench.exe'
 $python = '.\.venv\Scripts\python.exe'
 $runRoot = 'runs/jeske23_long_window'
-$out = 'docs/jeske23_long_window'
+$out = 'docs/reports/jeske23_long_window'
 $env:OMP_NUM_THREADS = '4'
 $env:OPENBLAS_NUM_THREADS = '1'
 

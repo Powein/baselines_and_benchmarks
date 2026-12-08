@@ -180,7 +180,7 @@ foreach ($arm in 'balanced','balanced_g28_nu200','momentum_g28_nu200','momentum_
 
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
-$evidence = 'docs/jeske23_alignment'
+$evidence = 'docs/reports/jeske23_alignment'
 & $python scripts/jeske23/measure_jeske_alignment.py --from-index "$evidence/run_index.json" --out tmp/alignment_replay
 foreach ($name in 'sphere_bilateral','bell_bilateral','bell_viscosity','bell_damping') {
     $dir = Join-Path $evidence $name

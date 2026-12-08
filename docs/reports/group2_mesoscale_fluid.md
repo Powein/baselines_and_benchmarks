@@ -155,7 +155,7 @@ bench suite run g2_water_bell --resolution standard --arms standard_bell --solve
 在保有原始轨迹的本机，可按归档清单重绘同一组完整臂。例如水钟使用下列命令。
 
 ```powershell
-$gallery = (Resolve-Path docs/group2_mesoscale/g2_water_bell).Path
+$gallery = (Resolve-Path docs/reports/group2_mesoscale/g2_water_bell).Path
 $index = Get-Content (Join-Path $gallery comparison_manifest.json) -Raw | ConvertFrom-Json
 $suite = Join-Path $gallery $index.suite
 $runs = @($index.runs | ForEach-Object { Join-Path $gallery $_.path })

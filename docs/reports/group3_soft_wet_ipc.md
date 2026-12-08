@@ -106,7 +106,7 @@ Armadillo 的 base 和标准网格分别有 1,332、21,362 个固体节点，标
 已有轨迹可直接重绘。下面以双球为例从对比清单取相对路径，对稀膜基线重新导出带四面体的 Review。射流和浸提取景时刻分别为 0.032 和 0.200 s。
 
 ```powershell
-$out = Resolve-Path docs/group3_soft_wet_ipc/g3_wet_soft_balls_collision
+$out = Resolve-Path docs/reports/group3_soft_wet_ipc/g3_wet_soft_balls_collision
 $group = Get-Content (Join-Path $out comparison_manifest.json) -Raw | ConvertFrom-Json
 $arms = @($group.runs | ForEach-Object { Join-Path $out $_.path })
 .\.venv\Scripts\bench compare (Join-Path $out $group.suite) --runs @arms --out $out --all-keyframe-views --detail-time-s .018
