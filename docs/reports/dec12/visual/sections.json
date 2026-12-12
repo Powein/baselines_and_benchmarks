@@ -1,0 +1,122 @@
+{
+  "sha256": "8d3b6d0f6ddb101e197498b1cdf4f9e29714bf21d1219168195ac346601c3bfa",
+  "panels": [
+    {
+      "suite": "g3_elastocapillary_clumping",
+      "run": "20261211T230625Z_a5ac37e0",
+      "arm": "hydrophilic",
+      "index": 0,
+      "time_s": 0.0,
+      "bounds_xy_mm": [
+        -2.65,
+        2.65,
+        -4.65,
+        -0.55
+      ]
+    },
+    {
+      "suite": "g3_elastocapillary_clumping",
+      "run": "20261211T230625Z_a5ac37e0",
+      "arm": "hydrophilic",
+      "index": 40,
+      "time_s": 0.01599999999999999,
+      "bounds_xy_mm": [
+        -2.65,
+        2.65,
+        -4.65,
+        -0.55
+      ]
+    },
+    {
+      "suite": "g3_elastocapillary_clumping",
+      "run": "20261211T230625Z_a5ac37e0",
+      "arm": "hydrophilic",
+      "index": 250,
+      "time_s": 0.09999999999999962,
+      "bounds_xy_mm": [
+        -2.65,
+        2.65,
+        -4.65,
+        -0.55
+      ]
+    },
+    {
+      "suite": "g3_dam_baffle",
+      "run": "20261211T232255Z_72e5af14",
+      "arm": "soft",
+      "index": 56,
+      "time_s": 0.11200000000000009,
+      "bounds_xy_mm": [
+        -30,
+        30,
+        4,
+        50
+      ]
+    },
+    {
+      "suite": "g3_dam_baffle",
+      "run": "20261211T232347Z_3bb1944f",
+      "arm": "large_dt",
+      "index": 29,
+      "time_s": 0.11200000000000007,
+      "bounds_xy_mm": [
+        -30,
+        30,
+        4,
+        50
+      ]
+    },
+    {
+      "suite": "g3_dam_baffle",
+      "run": "20261211T232802Z_a6fab58c",
+      "arm": "rigid",
+      "index": 56,
+      "time_s": 0.11200000000000009,
+      "bounds_xy_mm": [
+        -30,
+        30,
+        4,
+        50
+      ]
+    },
+    {
+      "suite": "g3_drop_impact",
+      "run": "20261211T232530Z_966305fa",
+      "arm": "rigid_repellent",
+      "index": 224,
+      "time_s": 0.02800000000000002,
+      "bounds_xy_mm": [
+        -4.55,
+        4.55,
+        -2.25,
+        4.75
+      ]
+    },
+    {
+      "suite": "g3_drop_impact",
+      "run": "20261211T232630Z_9f861457",
+      "arm": "soft_repellent",
+      "index": 224,
+      "time_s": 0.02800000000000002,
+      "bounds_xy_mm": [
+        -4.55,
+        4.55,
+        -2.25,
+        4.75
+      ]
+    },
+    {
+      "suite": "g3_drop_impact",
+      "run": "20261212T000242Z_d066bcb8",
+      "arm": "rigid_wettable",
+      "index": 224,
+      "time_s": 0.02800000000000002,
+      "bounds_xy_mm": [
+        -4.55,
+        4.55,
+        -2.25,
+        4.75
+      ]
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-# Group 1 · 基础表面张力与润湿机理 CUDA 对照（现行基线）
+# Group 1 · 基础表面张力与润湿机理 CUDA 对照（历史基线）
+
+> 本报告使用 1 g 涂层互换和 60 ms 毛细管。12 月 3 日收口复测对应基准仓 `c47db9a`、求解器 `f0f0111`。现行默认值已改为零重力互换和 320 ms 毛细管，见[协议变更](../guides/benchmarks.md#实验协议与历史结果)及[新结果](extended_groups.md)。
 
 **5 个套件、18 个正式 base 臂全部跑满 36–130 ms，0 次超时。** 与 Phase 2R-1 的相同输入相比，原生求解合计从 **274.71 分钟降至 45.41 分钟（6.05×）**，17 个臂提速。拒步从 **182 降至 2**。22 个原生阶段、2,328 个接受段的独立轨迹审计均为流固穿透 0、固固相交 0、四面体反转 0。所有臂的活跃液体质量漂移和单粒子质量变化均为零。[Phase 2R-1 原报告](../archive/phase2r1_group1_baseline.md) · [18 臂完整数值](group1_adhesion_cohesion/arms.csv) · [墙钟对照图](group1_adhesion_cohesion/wall_time.png)
 

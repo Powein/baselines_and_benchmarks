@@ -1,0 +1,781 @@
+{
+  "runs": [
+    {
+      "case": "jeske_water_bell",
+      "resolution": "base",
+      "arm": "extended_high",
+      "solver": "jeske23",
+      "run_id": "20261211T230237Z_ab265731",
+      "dx_m": 0.0011999999731779098,
+      "wall_s": 24.43699999999808,
+      "peak_ram_mib": 78.75,
+      "sha256": "69e225cfdc7ed7c4663dfd06ff4d264b1e3ff02eb280ad5ae75c2384d96d0145",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "metrics_sha256": "76a07ece32abe3a3de6901b7eb867f65b3bc225a7fa5b058b40b3da3b11210f0",
+      "tail_frames": 57,
+      "tail_detections": 57,
+      "spans_s": [
+        [
+          0.24839999999999998,
+          0.33599999999999997
+        ]
+      ],
+      "native": {
+        "material": {
+          "surfaceTension": 12000.0,
+          "surfaceTensionBoundary": 0.0,
+          "surfaceTensionViscosity": 0.05000000074505806,
+          "surfaceTensionViscosityBoundary": 0.0,
+          "surfaceTensionIterations": 0,
+          "surfaceTensionMaxIter": 100,
+          "surfaceTensionMaxError": 0.0010000000474974513,
+          "surfaceTensionXSPH": 0.0
+        },
+        "pressure_settings": {
+          "iterations": 0,
+          "minIterations": 2,
+          "maxIterations": 100,
+          "maxError": 0.05000000074505806,
+          "iterationsV": 0,
+          "maxIterationsV": 100,
+          "maxErrorV": 0.10000000149011612,
+          "enableDivergenceSolver": true
+        },
+        "viscosity_method": 0,
+        "nozzle_speeds_m_s": [
+          0.6173346641421319,
+          0.8826653358578683
+        ],
+        "kernel": 4,
+        "grad_kernel": 4,
+        "rest_mass_kg": 1.7279997928999362e-06,
+        "native_counts": {
+          "native_steps": 2240,
+          "observed_births": 29049,
+          "allocated_by_emitters": 29049,
+          "reuse_candidates_consumed": 0
+        },
+        "iterations": {
+          "iterations": {
+            "mean": 5.4973214285714285,
+            "max": 9,
+            "at_limit": 0
+          },
+          "iterationsV": {
+            "mean": 1.0651785714285715,
+            "max": 4,
+            "at_limit": 0
+          },
+          "surfaceTensionIterations": {
+            "mean": 0.18928571428571428,
+            "max": 2,
+            "at_limit": 0
+          }
+        },
+        "logger_warnings_errors": [],
+        "stderr_bytes": 0,
+        "native_files_sha256": {
+          "effective.json": "3628c54444c3398845d0a337e72d7951cba4929547291c0829d07dca70cd09f2",
+          "scene.json": "c73e74bf1a59ccc7eb9e14cd904997ddb611b98857ef81c39035273933bebaf0",
+          "driver.json": "eabea6645f179628fb1ad7eaab3128e56e07db4719056f30d664e5f762aaa359",
+          "stdout.log": "845bcedbb8c7ade5e04c98eb7c5dd74e68c174582140ae4b8b3f8b3bc0799a22",
+          "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_counts.json": "d43bc6b4ce2460e60202e52440f58c314ca8152e5680f3ae1030a259ffbe70cb",
+          "iterations.csv": "0cdb977c44b06509a60486dd18c72dc159f392d65d0c100f5d3cbc50655a8213"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 11937,
+          "actual": 11937,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 17112,
+          "actual": 17112,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        }
+      ],
+      "endpoint_ledger": {
+        "endpoints": 281,
+        "particle_mass_kg": 1.7279997928999362e-06,
+        "births": 29049,
+        "exited": 0,
+        "peak": 29049,
+        "reentries": 0,
+        "returning_serials": 0,
+        "first_reentry_s": null,
+        "final": 29049,
+        "mass_error_kg": 0.0,
+        "nozzle_interior_samples": 0,
+        "max_depth_in_wall_m": 0.0
+      }
+    },
+    {
+      "case": "jeske_water_bell",
+      "resolution": "base",
+      "arm": "extended_high",
+      "solver": "sphipc_cuda",
+      "run_id": "20261212T020717Z_dc0a29fe",
+      "dx_m": 0.0011999999731779098,
+      "wall_s": 1005.7810000000027,
+      "peak_ram_mib": 350.6328125,
+      "sha256": "69e225cfdc7ed7c4663dfd06ff4d264b1e3ff02eb280ad5ae75c2384d96d0145",
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "worker_sha256": null,
+      "metrics_sha256": "53ceedd11f17db9b773ecc9b3eab84ec18729f6efb3f9df1e0f9e26425af2c21",
+      "tail_frames": 57,
+      "tail_detections": 57,
+      "spans_s": [
+        [
+          0.2280000000000009,
+          0.3359999999999995
+        ]
+      ],
+      "native": {
+        "physics_ini": {
+          "solver": "joint",
+          "joint_solid": "p1",
+          "rho0": "1000.0",
+          "nu": "0.0001",
+          "bulk_modulus": "200000.0",
+          "repulsion_modulus": "50000.0",
+          "incremental_bulk_modulus": "0.0",
+          "surface_tension": "0.22",
+          "equilibrium_angles": "[90.0]",
+          "surface_support_ratio": "3.0",
+          "surface_smoothing": "0.05",
+          "surface_deficit_deadzone": "0.0",
+          "repulsion_cutoff_ratio": "0.8",
+          "surface_area_scale": "4.67",
+          "wetting_reference_area": "false",
+          "solid_contact_model": "material",
+          "kappa": "10000000.0",
+          "fluid_solid_pressure": "2560.0",
+          "fluid_solid_activation": "wall_peak",
+          "friction": "0.0",
+          "friction_epsv": "0.01",
+          "gravity": "-9.81",
+          "newton_tol": "1e-05",
+          "max_newton": "80",
+          "ccd_tol": "1e-09",
+          "adaptive_cfl": "false",
+          "threads": "1",
+          "diameter": "0.0011999999731779098",
+          "dhat": "0.0003599999919533729",
+          "dt": "0.0012",
+          "steps": "280"
+        },
+        "audit": {
+          "stage": "advance",
+          "accepted_segments": 281,
+          "expected_segments": 281,
+          "completed_frames": 280,
+          "expected_frames": 280,
+          "end_s": 0.3359999999999995,
+          "fluid_solid_hits": 0,
+          "solid_solid_hits": 0,
+          "tet_segment_failures": 0,
+          "min_endpoint_det_F": 1,
+          "min_segment_det_F": 1,
+          "spawned_particles": 28745,
+          "despawned_particles": 0,
+          "max_active_particles": 28745,
+          "spawn_clearance_failures": 0,
+          "linear_collision_tet_failures": 0,
+          "min_linear_collision_endpoint_det_F": 1,
+          "min_linear_collision_segment_det_F": 1,
+          "initial_kg": 0,
+          "final_kg": 0.049671356669242356,
+          "spawned_kg": 0.049671356669242356,
+          "despawned_kg": 0,
+          "max_particle_change_kg": 0,
+          "upper_aabb_exits": 0,
+          "mass_balance_error_kg": 3.348016308635238e-14,
+          "mass_budget_passed": true
+        },
+        "accepted_newton_total": 12110,
+        "accepted_newton_median": 44.0,
+        "accepted_newton_max": 76,
+        "joint_linearizations_all_attempts": 12190,
+        "rejections": 1,
+        "max_true_linear_residual": 0.049914078236119645,
+        "native_files_sha256": {
+          "physics.ini": "dc98c29b9e5655c68793386e45602bb3bd1737b5c0150dd4cf92a0ebc5d83cd5",
+          "emitters.txt": "53bfc5ae90e5dc1d6f8c683ecacba673308b75be048aeffa5c3cd7e92cb2da3b",
+          "particle_events.csv": "d1574d66387e99383bcb720c1e41761b2ec5efd9661ffc96d5e6756d8a2bd4cb",
+          "steps.csv": "026fc3faaba9d559fa77be8f752a13dd5d00de2e694b7dc37e634c4a8cd644a7",
+          "rejections.csv": "1e648b0185f7a49e2ff164a8e0b29b2ff24f2d1c4ccfea7905d5ba38f0c79087",
+          "segments.csv": "280376685d041fa299b5ded7e11505c3e51d58a8dede8b9e2e4ea28fa8cf8bc9",
+          "linear_solves.csv": "6503ae975531f441124850833790b34a728def786d0a8571a08fd2d82be2e0bb"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 11937,
+          "actual": 11807,
+          "short_layers": 36,
+          "empty_layers": 0,
+          "first_short_s": 0.011999999999999999,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 17043,
+          "actual": 16938,
+          "short_layers": 53,
+          "empty_layers": 0,
+          "first_short_s": 0.018,
+          "first_empty_s": null
+        }
+      ],
+      "peak_vram_mib": 3466.7678995132446,
+      "rejections": [
+        {
+          "outer_frame": "101",
+          "last_segment": "100",
+          "time_start_s": "0.1200000000000003",
+          "attempt_end_s": "0.12120000000000031",
+          "splits": "0",
+          "reason": "Newton iteration cap: velocity_step=5.24474e-02, gradient_norm=3.81397e-09, last_alpha=1.00000e+00"
+        }
+      ]
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "resolution": "base",
+      "arm": "extended",
+      "solver": "jeske23",
+      "run_id": "20261211T230159Z_8b9788f6",
+      "dx_m": 0.0008500000000000001,
+      "wall_s": 16.375,
+      "peak_ram_mib": 67.96875,
+      "sha256": "1e32302843d09141ad97a6c595ce91b657b729da995e9356f68474f2b06e44a2",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "metrics_sha256": "8b93ebed37ebb31fdd6142c2918848a203d4f3087179fd99225691a69660cc9e",
+      "tail_frames": 65,
+      "tail_detections": 0,
+      "spans_s": [],
+      "native": {
+        "material": {
+          "surfaceTension": 9000.0,
+          "surfaceTensionBoundary": 0.0,
+          "surfaceTensionViscosity": 0.007499999832361937,
+          "surfaceTensionViscosityBoundary": 0.0,
+          "surfaceTensionIterations": 0,
+          "surfaceTensionMaxIter": 100,
+          "surfaceTensionMaxError": 9.999999747378752e-05,
+          "surfaceTensionXSPH": 0.0
+        },
+        "pressure_settings": {
+          "iterations": 0,
+          "minIterations": 2,
+          "maxIterations": 100,
+          "maxError": 0.05000000074505806,
+          "iterationsV": 0,
+          "maxIterationsV": 100,
+          "maxErrorV": 0.009999999776482582,
+          "enableDivergenceSolver": true
+        },
+        "viscosity_method": 0,
+        "nozzle_speeds_m_s": [
+          0.6,
+          0.6
+        ],
+        "kernel": 4,
+        "grad_kernel": 4,
+        "rest_mass_kg": 6.141250117798336e-07,
+        "native_counts": {
+          "native_steps": 1600,
+          "observed_births": 21114,
+          "allocated_by_emitters": 19443,
+          "reuse_candidates_consumed": 1671
+        },
+        "iterations": {
+          "iterations": {
+            "mean": 6.514375,
+            "max": 12,
+            "at_limit": 0
+          },
+          "iterationsV": {
+            "mean": 3.79375,
+            "max": 20,
+            "at_limit": 0
+          },
+          "surfaceTensionIterations": {
+            "mean": 1.0225,
+            "max": 2,
+            "at_limit": 0
+          }
+        },
+        "logger_warnings_errors": [],
+        "stderr_bytes": 0,
+        "native_files_sha256": {
+          "effective.json": "a7007c4bbeb4a7d330ce33849c2079302368a12b68c4b8c94772ac2c60a1a799",
+          "scene.json": "f942084e165c40e46c24077457f17dfde3bdeedb95fccf13584b0124f92d3cda",
+          "driver.json": "baca9b171c0e4e54e099e8950d0f17675ee0bb594080ea4aaf4f698d7633a774",
+          "stdout.log": "0ee069d4a14f75874c4d575d51000092e2ccf23d8c902ce530ea82b11cfba586",
+          "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_counts.json": "eab4076b2b695c4d343a6edb5ec1e6bf51d92f97811da90fda5cf430dae320a3",
+          "iterations.csv": "06d46926f42e1c53981dc82ff944bc43ce91b87be4ac21f8bff487cad113a830"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 10557,
+          "actual": 10557,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 10557,
+          "actual": 10557,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        }
+      ],
+      "endpoint_ledger": {
+        "endpoints": 321,
+        "particle_mass_kg": 6.141250117798336e-07,
+        "births": 21114,
+        "exited": 3397,
+        "peak": 19417,
+        "reentries": 0,
+        "returning_serials": 0,
+        "first_reentry_s": null,
+        "final": 17717,
+        "mass_error_kg": 0.0,
+        "nozzle_interior_samples": 0,
+        "max_depth_in_wall_m": 0.0
+      }
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "resolution": "standard",
+      "arm": "extended",
+      "solver": "jeske23",
+      "run_id": "20261211T230337Z_2225b09e",
+      "dx_m": 0.0005884615384615385,
+      "wall_s": 60.06300000000192,
+      "peak_ram_mib": 104.734375,
+      "sha256": "8b724800f6ec539711a5328bdd29dbb0c5c4db29d41c60d205382cbb3128552b",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "metrics_sha256": "64effbeb021441203963de9def30c24aaadc7aa8f97810127d7d5272d902fad7",
+      "tail_frames": 97,
+      "tail_detections": 64,
+      "spans_s": [
+        [
+          0.09899999999999999,
+          0.1638
+        ],
+        [
+          0.18764999999999998,
+          0.216
+        ]
+      ],
+      "native": {
+        "material": {
+          "surfaceTension": 9000.0,
+          "surfaceTensionBoundary": 0.0,
+          "surfaceTensionViscosity": 0.007499999832361937,
+          "surfaceTensionViscosityBoundary": 0.0,
+          "surfaceTensionIterations": 0,
+          "surfaceTensionMaxIter": 100,
+          "surfaceTensionMaxError": 9.999999747378752e-05,
+          "surfaceTensionXSPH": 0.0
+        },
+        "pressure_settings": {
+          "iterations": 0,
+          "minIterations": 2,
+          "maxIterations": 100,
+          "maxError": 0.05000000074505806,
+          "iterationsV": 0,
+          "maxIterationsV": 100,
+          "maxErrorV": 0.009999999776482582,
+          "enableDivergenceSolver": true
+        },
+        "viscosity_method": 0,
+        "nozzle_speeds_m_s": [
+          0.6,
+          0.6
+        ],
+        "kernel": 4,
+        "grad_kernel": 4,
+        "rest_mass_kg": 2.0377657085191457e-07,
+        "native_counts": {
+          "native_steps": 1440,
+          "observed_births": 60554,
+          "allocated_by_emitters": 53940,
+          "reuse_candidates_consumed": 6614
+        },
+        "iterations": {
+          "iterations": {
+            "mean": 15.545833333333333,
+            "max": 18,
+            "at_limit": 0
+          },
+          "iterationsV": {
+            "mean": 9.896527777777777,
+            "max": 21,
+            "at_limit": 0
+          },
+          "surfaceTensionIterations": {
+            "mean": 2.4145833333333333,
+            "max": 4,
+            "at_limit": 0
+          }
+        },
+        "logger_warnings_errors": [],
+        "stderr_bytes": 0,
+        "native_files_sha256": {
+          "effective.json": "2b6de7ceb538a65b6c4d449fa5fefdcafbde2d139f69f35e87c28663ed00ca40",
+          "scene.json": "61fb7d53aca99879f254524a4615b7acbe751746eb1bf6ccb555838633251a33",
+          "driver.json": "c67b3c58c8f3f82b89e7677fb400969080ff29a9102ecac65a0cb73f4eb929d4",
+          "stdout.log": "4bd56145502d3e115d567d6130b89da1c4d31d3b341ce944e051096b199a6355",
+          "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_counts.json": "a2d8a462a8cd86852b70fc122d40b5f81558ef360b15238d9bc7451db9d9d3a0",
+          "iterations.csv": "dea7479eeb082873b28d7339e4ac2eeb173df89bb3feb9bcb592d922bc363b44"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 30277,
+          "actual": 30277,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 30277,
+          "actual": 30277,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        }
+      ],
+      "endpoint_ledger": {
+        "endpoints": 481,
+        "particle_mass_kg": 2.0377657085191457e-07,
+        "births": 60554,
+        "exited": 13932,
+        "peak": 53895,
+        "reentries": 0,
+        "returning_serials": 0,
+        "first_reentry_s": null,
+        "final": 46622,
+        "mass_error_kg": 0.0,
+        "nozzle_interior_samples": 0,
+        "max_depth_in_wall_m": 0.0
+      }
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "resolution": "standard",
+      "arm": "extended",
+      "solver": "sphipc_cuda",
+      "run_id": "20261212T011659Z_62b81f88",
+      "dx_m": 0.0005884615384615385,
+      "wall_s": 2957.2969999999987,
+      "peak_ram_mib": 549.2734375,
+      "sha256": "8b724800f6ec539711a5328bdd29dbb0c5c4db29d41c60d205382cbb3128552b",
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "worker_sha256": null,
+      "metrics_sha256": "c586313e8aa4406c3ae70f3c6bb64021d45678e7dcf1aaa923ae74b697f0355c",
+      "tail_frames": 97,
+      "tail_detections": 97,
+      "spans_s": [
+        [
+          0.1521000000000011,
+          0.21600000000000194
+        ]
+      ],
+      "native": {
+        "physics_ini": {
+          "solver": "joint",
+          "joint_solid": "p1",
+          "rho0": "1000.0",
+          "nu": "1e-06",
+          "bulk_modulus": "200000.0",
+          "repulsion_modulus": "50000.0",
+          "incremental_bulk_modulus": "0.0",
+          "surface_tension": "0.072",
+          "equilibrium_angles": "[90.0]",
+          "surface_support_ratio": "3.0",
+          "surface_smoothing": "0.05",
+          "surface_deficit_deadzone": "0.0",
+          "repulsion_cutoff_ratio": "0.8",
+          "surface_area_scale": "4.67",
+          "wetting_reference_area": "false",
+          "solid_contact_model": "material",
+          "kappa": "10000000.0",
+          "fluid_solid_pressure": "2560.0",
+          "fluid_solid_activation": "wall_peak",
+          "friction": "0.0",
+          "friction_epsv": "0.01",
+          "gravity": "-9.81",
+          "newton_tol": "1e-05",
+          "max_newton": "80",
+          "ccd_tol": "1e-09",
+          "adaptive_cfl": "false",
+          "threads": "1",
+          "diameter": "0.0005884615384615385",
+          "dhat": "0.00017653846153846154",
+          "dt": "0.00045",
+          "steps": "480"
+        },
+        "audit": {
+          "stage": "advance",
+          "accepted_segments": 481,
+          "expected_segments": 481,
+          "completed_frames": 480,
+          "expected_frames": 480,
+          "end_s": 0.21600000000000194,
+          "fluid_solid_hits": 0,
+          "solid_solid_hits": 0,
+          "tet_segment_failures": 0,
+          "min_endpoint_det_F": 1,
+          "min_segment_det_F": 1,
+          "spawned_particles": 57169,
+          "despawned_particles": 11306,
+          "max_active_particles": 49706,
+          "spawn_clearance_failures": 0,
+          "linear_collision_tet_failures": 0,
+          "min_linear_collision_endpoint_det_F": 1,
+          "min_linear_collision_segment_det_F": 1,
+          "initial_kg": 0,
+          "final_kg": 0.009345804844732648,
+          "spawned_kg": 0.011649702748800405,
+          "despawned_kg": 0.0023038979040731723,
+          "max_particle_change_kg": 0,
+          "upper_aabb_exits": 0,
+          "mass_balance_error_kg": 4.2223169405275485e-15,
+          "mass_budget_passed": true
+        },
+        "accepted_newton_total": 14918,
+        "accepted_newton_median": 30.0,
+        "accepted_newton_max": 68,
+        "joint_linearizations_all_attempts": 14998,
+        "rejections": 1,
+        "max_true_linear_residual": 0.049966224211836566,
+        "native_files_sha256": {
+          "physics.ini": "f6fd36d3330abf047bc19887bae0fe4b7d1e274cdcbd6cd69167b5bc9332e79f",
+          "emitters.txt": "dcf2d0700f1a72341e6baf7745fd60a05f13948d850295b049b333630be604e1",
+          "particle_events.csv": "7538ec67bebba32f840704bd9736a6fb0400e9aa08966b940c1a1a879bd5cf9a",
+          "steps.csv": "53c07f2841216d133818d537e7096b9017a2e7e85f98652bb9bd9710b075eb0c",
+          "rejections.csv": "f03be90a3969c8605db9ce628144ab4a6afdd8bbf09eb09491bd334cbcd7b8bb",
+          "segments.csv": "c0804a119c696710f0e01b0bd50b1ab6eaddef1adec2d78f93f533b00ba93ca2",
+          "linear_solves.csv": "b954dce08b2c251ddbe7a43495bb9b387054ecbed51eb0b4a16e25a08d8ae225"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 30140,
+          "actual": 28616,
+          "short_layers": 142,
+          "empty_layers": 0,
+          "first_short_s": 0.0049499999999999995,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 30140,
+          "actual": 28553,
+          "short_layers": 151,
+          "empty_layers": 0,
+          "first_short_s": 0.0049499999999999995,
+          "first_empty_s": null
+        }
+      ],
+      "peak_vram_mib": 6575.757743835449,
+      "rejections": [
+        {
+          "outer_frame": "224",
+          "last_segment": "223",
+          "time_start_s": "0.10035000000000041",
+          "attempt_end_s": "0.10080000000000042",
+          "splits": "0",
+          "reason": "Newton iteration cap: velocity_step=2.98597e-02, gradient_norm=2.30229e-12, last_alpha=1.00000e+00"
+        }
+      ]
+    },
+    {
+      "case": "jeske_fluid_chain",
+      "resolution": "fine",
+      "arm": "extended",
+      "solver": "jeske23",
+      "run_id": "20261211T230715Z_f1df2e9f",
+      "dx_m": 0.00045000000000000004,
+      "wall_s": 206.63999999999942,
+      "peak_ram_mib": 167.8828125,
+      "sha256": "3450ec702395daabfc2041be191ad39eb54252a492cb12b234a8f37b9e7b266d",
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "worker_sha256": "7b4a05fa883d00f50bff2203e71251ab852181ce11608c4f0f8e2abfecd79c77",
+      "metrics_sha256": "3607c967dfc45298b9dbbf0c2ae6be8d98730522939160e1b101031095ec0682",
+      "tail_frames": 129,
+      "tail_detections": 36,
+      "spans_s": [
+        [
+          0.1285875,
+          0.14377500000000001
+        ],
+        [
+          0.14445,
+          0.1447875
+        ],
+        [
+          0.1454625,
+          0.1458
+        ],
+        [
+          0.14850000000000002,
+          0.159975
+        ],
+        [
+          0.162,
+          0.162
+        ],
+        [
+          0.16267500000000001,
+          0.17955000000000002
+        ],
+        [
+          0.2109375,
+          0.2109375
+        ],
+        [
+          0.2116125,
+          0.21600000000000003
+        ]
+      ],
+      "native": {
+        "material": {
+          "surfaceTension": 9000.0,
+          "surfaceTensionBoundary": 0.0,
+          "surfaceTensionViscosity": 0.007499999832361937,
+          "surfaceTensionViscosityBoundary": 0.0,
+          "surfaceTensionIterations": 0,
+          "surfaceTensionMaxIter": 100,
+          "surfaceTensionMaxError": 9.999999747378752e-05,
+          "surfaceTensionXSPH": 0.0
+        },
+        "pressure_settings": {
+          "iterations": 0,
+          "minIterations": 2,
+          "maxIterations": 100,
+          "maxError": 0.05000000074505806,
+          "iterationsV": 0,
+          "maxIterationsV": 100,
+          "maxErrorV": 0.009999999776482582,
+          "enableDivergenceSolver": true
+        },
+        "viscosity_method": 0,
+        "nozzle_speeds_m_s": [
+          0.6,
+          0.6
+        ],
+        "kernel": 4,
+        "grad_kernel": 4,
+        "rest_mass_kg": 9.112500432820525e-08,
+        "native_counts": {
+          "native_steps": 1920,
+          "observed_births": 129600,
+          "allocated_by_emitters": 109925,
+          "reuse_candidates_consumed": 19675
+        },
+        "iterations": {
+          "iterations": {
+            "mean": 19.490625,
+            "max": 22,
+            "at_limit": 0
+          },
+          "iterationsV": {
+            "mean": 12.272916666666667,
+            "max": 21,
+            "at_limit": 0
+          },
+          "surfaceTensionIterations": {
+            "mean": 2.8661458333333334,
+            "max": 4,
+            "at_limit": 0
+          }
+        },
+        "logger_warnings_errors": [],
+        "stderr_bytes": 0,
+        "native_files_sha256": {
+          "effective.json": "51d4e0914658fd3c6a7b00a7f16c383eda268936af87edb3d1e7f0ed33b0372a",
+          "scene.json": "4b7c994978d0a43f44863c074a1b57d454adae48a4ea62d37b08d6db4d4b6c26",
+          "driver.json": "86c95e59fadac93b88a70bc80f638a6ed0040aa0856ba6882b3626ea0ed6d2c5",
+          "stdout.log": "b8310632a54b4f5f97057854531b4b1c26bb47ea6c4e3f7e6c139f19ed382f58",
+          "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_counts.json": "d0e7027aa7bb76ebc519aa01935cd0907b6ace17ddd7ef2066d151f9eecb7b3a",
+          "iterations.csv": "5999430d73f9515f3a8c3877b3896e3abfffab9d462d448dfedaebdf8e3c71c5"
+        }
+      },
+      "ports": [
+        {
+          "port": 1,
+          "due": 64800,
+          "actual": 64800,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        },
+        {
+          "port": 2,
+          "due": 64800,
+          "actual": 64800,
+          "short_layers": 0,
+          "empty_layers": 0,
+          "first_short_s": null,
+          "first_empty_s": null
+        }
+      ],
+      "endpoint_ledger": {
+        "endpoints": 641,
+        "particle_mass_kg": 9.112500432820525e-08,
+        "births": 129600,
+        "exited": 37146,
+        "peak": 109808,
+        "reentries": 400,
+        "returning_serials": 328,
+        "first_reentry_s": 0.20047500000000001,
+        "final": 92854,
+        "mass_error_kg": 0.0,
+        "nozzle_interior_samples": 0,
+        "max_depth_in_wall_m": 0.0
+      }
+    }
+  ],
+  "sha256": {
+    "endpoints.csv": "98b99cb6dd27d3e3d088117fb3b703eb4ac4018182c414ec640956919ec5d868",
+    "windows.png": "103ccaec599c1051ea7fd3933d75c8e455b4e1f3452f06d019b4af642404fbd4",
+    "particles.png": "d8f6509fdffc29a3972bce1c0ab776cec8dcd7825d95b397c91a0e80d574477d",
+    "jeske_fluid_chain_sections.png": "10764fa202c783864e2a7781556fd99c2d691ef6b882eabef3b5bdf774bbaec1",
+    "jeske_water_bell_sections.png": "f562839c6e1e492e28820d0e06ca8e3c45c8a840679e3747a4daaa462b6e5392",
+    "sections.csv": "35f8eb21cbfd1ad4fd2eab483751ebdb00878d59d86128fc0c755a77ee5bb0a6"
+  }
+}

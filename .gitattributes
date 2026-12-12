@@ -1,2 +1,15 @@
 * text=auto eol=lf
 cases/external_refs/jeske23/*.json -text -whitespace
+
+# These published digests cover the original bytes, including the line endings.
+# Preserve the snapshots without disabling text diffs or normalizing older reports.
+[attr]evidence -text !eol whitespace=cr-at-eol
+docs/reports/dec12/**/curves.csv evidence
+docs/reports/dec12/**/comparison_table.csv evidence
+docs/reports/extended_jeske/*.csv evidence
+docs/reports/baseline_sticky_ipc/calibrated/validation.* evidence
+docs/reports/baseline_sticky_ipc/strips.* evidence
+docs/reports/baseline_bridge_reference/dwell.* evidence
+
+# The Probst run index pins this adapter's bytes, including the final blank line.
+plugins/probst/sphbench_probst/__init__.py whitespace=-blank-at-eof

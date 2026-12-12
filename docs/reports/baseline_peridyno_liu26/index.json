@@ -1,0 +1,310 @@
+{
+  "batches": {
+    "base": "20261212T022525Z_c533c720",
+    "standard": "20261212T023027Z_079bae2a"
+  },
+  "inputs": {
+    "base/standard": "9b2d614490c5ce62932eab9254a6c8d6d1b8405dbec025779612f513d8977ee0",
+    "base": {
+      "solids_sha256": "4c32f889c3b232c7910214cfd1d4b2ef29d120ae717d778e82b190e23847c232",
+      "initial_liquid_sha256": "321ebc045d5178ff81e6d20ed422d658d85facd898cffd1ed2f1925de1f2ef46"
+    },
+    "base/no_surface_tension": "4eef9e91bcab9770a917ed612779162b469ce7529d95daf5372ea8fdec98bc8d",
+    "standard/standard": "3f041a9705dd61c717c2a3ad38b7dcb9f09700fc395dba1ed831f76e71989597",
+    "standard": {
+      "solids_sha256": "4c32f889c3b232c7910214cfd1d4b2ef29d120ae717d778e82b190e23847c232",
+      "initial_liquid_sha256": "12ddbc58724f184783c9e1c6427e750d8983536e6454d2eb336d24c5e15f16d6"
+    },
+    "standard/no_surface_tension": "230120d50fd36470496b38f3f023211e70e77e74474eae353a61617a7bd1c90a"
+  },
+  "binaries": {
+    "sphipc_cuda": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+    "peridyno_liu26": "8547f80e4548dca535a5671a9042489ca2a76289e11b26f899125042a707e4fa"
+  },
+  "runs": [
+    {
+      "resolution": "base",
+      "solver": "sphipc_cuda",
+      "arm": "standard",
+      "peridyno_gamma": null,
+      "id": "20261212T022526Z_7401f939",
+      "particles": 1000,
+      "outer_frames": 144,
+      "peak_rho_over_rho0": 1.0145742752658855,
+      "final_sphericity": 0.9972482573942933,
+      "wall_time_s": 16.110000000000582,
+      "peak_ram_mib": 145.09375,
+      "peak_vram_mib": 109.92311477661133,
+      "source": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "adapter_sha256": null,
+      "profile": null,
+      "sha256": {
+        "metrics.csv": "1673acd2959c5c23a9c4a7ace5bfcc6c6810172f07414b6d84ef1ced936bfe97",
+        "summary.json": "1fb885c75c5ba16a06c39d9c0d1d1cca25d77bc73c90b4e5bd2a3c6c2d4e90f6",
+        "audit.json": "7c8dff4344f82b9a22307755bdf3c9dbdeebc8df87fc3f9ae7802dcb57e0f548"
+      }
+    },
+    {
+      "resolution": "base",
+      "solver": "peridyno_liu26",
+      "arm": "standard",
+      "peridyno_gamma": 6,
+      "id": "20261212T022600Z_47ac4b23",
+      "particles": 1000,
+      "outer_frames": 144,
+      "peak_rho_over_rho0": 1.0097986450195313,
+      "final_sphericity": 0.9772617098772288,
+      "wall_time_s": 1.639999999999418,
+      "peak_ram_mib": 116.5234375,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 6,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "c117b1b6b53db94fcb785d67bbe93e1da598126a78a6817b5446d2be3b837ae5",
+        "summary.json": "3d813e709de485a10c49ccb47127ca83e0fd1ddcbd307f480c361b175cadb7ce",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    },
+    {
+      "resolution": "base",
+      "solver": "sphipc_cuda",
+      "arm": "no_surface_tension",
+      "peridyno_gamma": null,
+      "id": "20261212T022617Z_3028c871",
+      "particles": 1000,
+      "outer_frames": 144,
+      "peak_rho_over_rho0": 0.9999724660910437,
+      "final_sphericity": 0.8059959770082353,
+      "wall_time_s": 3.0460000000020955,
+      "peak_ram_mib": 142.1484375,
+      "peak_vram_mib": 19.253768920898438,
+      "source": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "adapter_sha256": null,
+      "profile": null,
+      "sha256": {
+        "metrics.csv": "fa4b5f1ee31dd612ce52a656860f992999faa3ac68b47b35e49bafc82a3f1a82",
+        "summary.json": "c37b48d7b1af6a25b02be721b5c9348133b23248bd8916c4b1f2d64432dc8cf4",
+        "audit.json": "7c8dff4344f82b9a22307755bdf3c9dbdeebc8df87fc3f9ae7802dcb57e0f548"
+      }
+    },
+    {
+      "resolution": "base",
+      "solver": "peridyno_liu26",
+      "arm": "no_surface_tension",
+      "peridyno_gamma": 0.0,
+      "id": "20261212T022637Z_4ce82c1b",
+      "particles": 1000,
+      "outer_frames": 144,
+      "peak_rho_over_rho0": 1.0000484008789063,
+      "final_sphericity": 0.8069044492966332,
+      "wall_time_s": 2.2969999999986612,
+      "peak_ram_mib": 116.546875,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 6,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "7db3e7c8757b2b063f99b27f2a00563b9d46726059c4a8fb1eebb266fb58eb3d",
+        "summary.json": "01a7ff18d754d60306207ffc185f9f7564f3466ecc1601c08d55837db09b8a0f",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    },
+    {
+      "resolution": "standard",
+      "solver": "sphipc_cuda",
+      "arm": "standard",
+      "peridyno_gamma": null,
+      "id": "20261212T023030Z_a554e72c",
+      "particles": 4096,
+      "outer_frames": 288,
+      "peak_rho_over_rho0": 1.0221380064629186,
+      "final_sphericity": 0.998724831821462,
+      "wall_time_s": 58.796000000002095,
+      "peak_ram_mib": 164.81640625,
+      "peak_vram_mib": 514.1452026367188,
+      "source": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "adapter_sha256": null,
+      "profile": null,
+      "sha256": {
+        "metrics.csv": "80aea1447cb633288531804c4060d3a50a0110fb38c1ec5a05474a6a9d644a05",
+        "summary.json": "97ee4e77bd7faf2f7f468aa55a367cae364f41de356bc766cbcda88002abfe5c",
+        "audit.json": "095567f2818c633abf4ac1cba64592eb12a2763b2662996f71242ef46a2dfd62"
+      }
+    },
+    {
+      "resolution": "standard",
+      "solver": "peridyno_liu26",
+      "arm": "standard",
+      "peridyno_gamma": 6,
+      "id": "20261212T022628Z_bba7185d",
+      "particles": 4096,
+      "outer_frames": 288,
+      "peak_rho_over_rho0": 1.0025779418945313,
+      "final_sphericity": 0.890065014265891,
+      "wall_time_s": 4.4689999999973224,
+      "peak_ram_mib": 116.63671875,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 6,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "757a7e0ffd00c5df66fac0413f84e7edb4a629aedac73e82dc248c6ef4400ca6",
+        "summary.json": "bfa8fa07a61e99572bde7fd759a5b907244a9f8e54f1edad1fa43c827968f97d",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    },
+    {
+      "resolution": "standard",
+      "solver": "sphipc_cuda",
+      "arm": "no_surface_tension",
+      "peridyno_gamma": null,
+      "id": "20261212T023157Z_b06830d1",
+      "particles": 4096,
+      "outer_frames": 288,
+      "peak_rho_over_rho0": 0.9999724660910438,
+      "final_sphericity": 0.8059959770082354,
+      "wall_time_s": 11.98399999999674,
+      "peak_ram_mib": 157.79296875,
+      "peak_vram_mib": 86.46261596679688,
+      "source": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "adapter_sha256": null,
+      "profile": null,
+      "sha256": {
+        "metrics.csv": "ccd4f0fbabffebdb56723ac2501e3e19a760823978d8cf339ba992868dc8d97e",
+        "summary.json": "bd0040d417813dfc19e37094809ef233423f7aa0b6556a2a1343087b0d1f7c15",
+        "audit.json": "095567f2818c633abf4ac1cba64592eb12a2763b2662996f71242ef46a2dfd62"
+      }
+    },
+    {
+      "resolution": "standard",
+      "solver": "peridyno_liu26",
+      "arm": "no_surface_tension",
+      "peridyno_gamma": 0.0,
+      "id": "20261212T022637Z_81e55e0b",
+      "particles": 4096,
+      "outer_frames": 288,
+      "peak_rho_over_rho0": 1.0000007934570312,
+      "final_sphericity": 0.8147755191830421,
+      "wall_time_s": 4.546999999998661,
+      "peak_ram_mib": 116.63671875,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 6,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "33d781beb31df8e80a419cb22c297d29deceb7c68d66a96ce31f17c1d483d34f",
+        "summary.json": "320115fedbc1d105ff645ac591fda9079d1e7da6b45df828e3d062982a00daed",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    },
+    {
+      "resolution": "base",
+      "solver": "peridyno_liu26",
+      "arm": "standard",
+      "peridyno_gamma": 2000,
+      "id": "20261212T022722Z_b3caf26e",
+      "particles": 1000,
+      "outer_frames": 144,
+      "peak_rho_over_rho0": 1.6728973388671875,
+      "final_sphericity": 0.9977854509516382,
+      "wall_time_s": 2.264999999999418,
+      "peak_ram_mib": 116.546875,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 2000,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "09e78339da4747d101328f2f3e5a15f9e941b09c9dd6f75be959f0b21fef4315",
+        "summary.json": "c9f76a889fcef723dd9ed38ea4f2013cae036e993853e0ab18ce29eb0401b56a",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    },
+    {
+      "resolution": "standard",
+      "solver": "peridyno_liu26",
+      "arm": "standard",
+      "peridyno_gamma": 2000,
+      "id": "20261212T022646Z_ca18c4ab",
+      "particles": 4096,
+      "outer_frames": 288,
+      "peak_rho_over_rho0": 1.1825814208984375,
+      "final_sphericity": 0.9990262991388351,
+      "wall_time_s": 4.875,
+      "peak_ram_mib": 116.66796875,
+      "peak_vram_mib": null,
+      "source": "f4397b9c02a9941649c8bde0063f6abd294e82bd",
+      "adapter_sha256": "f1f2ecbf7ee0e513034d11b5b62da45bac247ef39d3a869e76d0b39461cba62d",
+      "profile": {
+        "length_m": 0.05,
+        "time_s": 1,
+        "iterations": 20,
+        "kappa": 1,
+        "lambda": 0.2,
+        "mu": 0,
+        "gamma": 2000,
+        "reference_surface_tension_N_m": 0.072,
+        "reference_nu_m2_s": 1e-06
+      },
+      "sha256": {
+        "metrics.csv": "2b501abe2c681383454e7c1b74e9cb80cb4bf8827ea02c49deda63d0e430b174",
+        "summary.json": "ae5d69ff702f1f00e4fe4a7d4389bcb9a5566f66c278cfc47598f51e6e01fc01",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0"
+      }
+    }
+  ],
+  "video_sha256": {
+    "base": "d6cf11e901e0951775c1cbeb2e4015511fc88c1e6ebb1d9ed4beca683dc70e09",
+    "standard": "598b735f00085fbea076e7725c8ca4c84e24b767245a0ef5403ae9ff09aec6ed"
+  }
+}

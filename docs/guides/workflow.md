@@ -13,8 +13,11 @@
 | `SPHBENCH_SPHIPC_CPU` | 主仓 `build/sphipc_benchmark_cpu[.exe]` |
 | `SPHBENCH_SPHIPC_CUDA` | 主仓 `build/sphipc_next[.exe]`，显式传 `--backend cuda` |
 | `SPHBENCH_SPLISHSPLASH_PYTHON` | 选装 SPlisHSPlasH 基线插件使用的解释器，默认当前 Python。可指向仓外独立环境。[安装、实跑和参数映射](../reports/baseline_jeske23_setup.md) |
-| `SPHBENCH_POLYFEM_BIN` / `SPHBENCH_POLYFEM_PYTHON` | 计划接入的 PolyFEM（Sticky IPC）插件路径，优先指向独立二进制 `PolyFEM_bin`，备选 conda `polyfempy` 解释器。[复现与消融方案](baseline_and_ablation_plan.md) |
-| `SPHBENCH_PERIDYNO_BIN` / `SPHBENCH_CPS_BIN` | 计划接入的 PeriDyno（Liu et al. 2026）与本地已复现 CPS（Xie et al. 2023）插件可执行文件或入口脚本路径。[复现与消融方案](baseline_and_ablation_plan.md) |
+| `SPHBENCH_STICKY_PYTHON` | [Sticky IPC 法向黏附子集](../reports/baseline_sticky_ipc.md) 使用含 IPC Toolkit 的独立 Python。 |
+| `SPHBENCH_PERIDYNO_BIN` / `SPHBENCH_PERIDYNO_PROFILE` | [PeriDyno 自由面 CUDA 驱动及原生参数文件](../reports/baseline_peridyno_liu26.md)。IR 显式提供参数时优先使用 IR。 |
+| `SPHBENCH_CPS_BIN` / `SPHBENCH_CPS_REPO` | [CPS 独立构建](../reports/baseline_cps_xie23.md) 的程序和源码目录。默认使用 `../baselines/cps-xie23/build/sphipc_next_host[.exe]`，另需当前 CPU 程序独立复核几何。 |
+| `SPHBENCH_QIAO_BIN` | [Qiao 静滴](../reports/baseline_qiao26.md)的 FP64 CUDA 程序，默认 `../baselines/qiao26/qiao[.exe]`。当前 CPU 程序独立回放每个显式校正端点。 |
+| `SPHBENCH_PROBST_BIN` / `SPHBENCH_PROBST_THREADS` / `SPHBENCH_PROBST_SUBSTEPS` | [Probst 单相压力与张力](../reports/baseline_probst24.md)的 CPU 程序、线程数与每外帧子步数。 |
 
 也可在项目根创建本机的 `local_paths.json`。键名取上述变量去掉 `SPHBENCH_` 后的小写形式。环境变量优先，配置里的相对路径以项目根为基准。示例适用于使用大盘挂载点的 Linux 主机。
 
@@ -87,7 +90,7 @@ my_baseline = "my_package.adapter:MySolver"
 
 `check_available` 返回可序列化的版本/设备信息，依赖缺失时抛出具体异常。`run` 保留原生文件，并写 `cost.json`。`export_standard_trajectory` 调用 `write_trajectory`，传入帧数和生成 `Frame` 的迭代器。声明可用的 `fluid`、`velocities`、`density`、`peak_vram` 等能力，并给出相应实测字段。内置默认审计仅计算线性四面体端点 det F，连续段 CCD 和翻转计数留空。具备独立审计的基线覆写 `run_audit`。失败或超时可通过 `last_accepted_time` 报告最后接受时刻。
 
-## Phase 2 算例入口与验证窗口
+## 算例入口与验证窗口
 
 `bench case list` 递归发现 `cases/` 下的 JSON 和 Python 文件，文件名是唯一算例 ID。Python 构造器定义 `build_case(resolution)`，返回与 JSON 相同的字典。构造器在本地执行，可以用 Python 生成几何或计算池容量。注册的算例代码应来自可信工作区。现成示例见 [静滴](../../cases/g1_adhesion_cohesion/g1_sessile_drop.py) 和 [双喷口](../../cases/g2_mesoscale_fluid/g2_colliding_jets.py)。
 
@@ -151,7 +154,7 @@ CPU 和显式 CUDA 适配器均声明 `emitter_outflow=true`。动态输入的�
 
 ### 添加测量探针
 
-`case["probes"]` 是“插件名 → 参数字典”。框架每个真实接受帧调用一次插件。返回同名数值列，缺测用 `None`。逐帧列写入 `metrics.csv`，末帧值带 `final_` 前缀进入 `summary.json`。可在 `probe.summary` 登记事件时间或用 `probe.peak` 维护峰值。所有标量进入比较表。探针通过 `frame.active_fluid` 和 `probe.fluid(frame)` 选择活跃粒子，`probe.state` 仅在本次测量内存活。内置实现见 [Group 1](../../src/sphbench/probes_group1.py)、[Group 2](../../src/sphbench/probes_group2.py)、[Group 3](../../src/sphbench/probes_group3.py) 和 [Group 4](../../src/sphbench/probes_group4.py)。
+`case["probes"]` 是“插件名 → 参数字典”。框架每个真实接受帧调用一次插件。返回同名数值列，缺测用 `None`。逐帧列写入 `metrics.csv`，末帧值带 `final_` 前缀进入 `summary.json`。可在 `probe.summary` 登记事件时间或用 `probe.peak` 维护峰值。所有标量进入比较表。探针通过 `frame.active_fluid` 和 `probe.fluid(frame)` 选择活跃粒子，`probe.state` 仅在本次测量内存活。内置实现见 [Group 1](../../src/sphbench/probes_group1.py)、[Group 2](../../src/sphbench/probes_group2.py)、[Group 3](../../src/sphbench/probes_group3.py)、[Group 4](../../src/sphbench/probes_group4.py)、[自由面](../../src/sphbench/probes_free_surface.py)和[软体简例](../../src/sphbench/probes_soft_cases.py)。
 
 ```python
 def drop_top(probe, frame, options):
@@ -170,11 +173,9 @@ drop_top = "my_package.metrics:drop_top"
 
 跨臂标量可以用函数属性 `drop_top.compare = compare_function` 补充。`compare_function(summaries, options)` 接收本批次的汇总行和探针参数，可为比较表追加派生列。涂层对换用它按求解器、分辨率、上板类型配对，检查两臂的断桥证据后计算上板转移率差。
 
-Group 1 的完整窗口与最新 CUDA 复测见 [Group 1 正式报告](../reports/group1_adhesion_cohesion.md)。
-
 ## Group 1 完整 CUDA 对照与本地影片
 
-`bench run` 默认使用 `sphipc_cuda`。Group 1 的五个套件都以 CUDA 为登记后端。省略 `--window-s` 即可执行算例的完整驱动时钟。已完成的独立运行可以直接和同分辨率的已体检套件配对。下面的 PowerShell 示例同时给出一次连续套件运行和独立运行的归档方式。
+`bench run` 默认使用 `sphipc_cuda`，省略 `--window-s` 即执行当前登记的完整时钟。复查[历史实验](../reports/group1_adhesion_cohesion.md)前先核对[输入协议](benchmarks.md#实验协议与历史结果)，尤其是涂层互换的重力和毛细管的离散。下面的 PowerShell 示例同时给出一次连续套件运行和独立运行的归档方式。
 
 ```powershell
 bench suite run g1_cube_to_sphere --arms standard no_surface_tension
@@ -187,9 +188,33 @@ bench preview $on --out (Join-Path $review baseline)
 python scripts/common/collect_native_diagnostics.py $review
 ```
 
-`compare` 核验每个归档输入的 SHA-256、基线臂、求解器二进制一致性和完整状态。目标目录直接包含 `comparison_side_by_side.mp4`、六时刻图板、曲线、CSV、`comparison_manifest.json` 与 `playback.json`。后者给出视频每一帧的物理时刻、相机和色彩模式。诊断脚本复制逐阶段原始步表、计时、拒步原因和外层帧对应表，并输出可检索的 `native_diagnostics.csv`。固定质量算例在每个阶段将原生质量报告与输入液体质量独立比对，并检查单粒子质量变化为零。
+`compare` 核验每个归档输入的 SHA-256、基线臂、求解器二进制一致性和完整状态。目标目录直接包含 `comparison_side_by_side.mp4`、关键帧图板、曲线、CSV、`comparison_manifest.json` 与 `playback.json`。后者给出视频每一帧的物理时刻、相机和色彩模式。诊断脚本复制逐阶段原始步表、计时、拒步原因和外层帧对应表，并输出可检索的 `native_diagnostics.csv`。固定质量算例在每个阶段将原生质量报告与输入液体质量独立比对，并检查单粒子质量变化为零。
 
-`bench compare --all-keyframe-views` 将影片配置的各个视角也排入静态图板，便于核对整场外形与同一时刻的中心剖面。
+`bench compare --all-keyframe-views` 将影片配置的各个视角也排入静态图板。未指定 `comparison_views` 时，图板使用所有 `views`。逐接受帧原值保存在 `metrics.csv`，Markdown 表和 CSV 表均保留未舍入的标量。
+
+当离散的卫星滴把主体挤得过小时，可给 `bench compare` 或下方归档脚本加 `--fixed-bounds`，按首臂的 `visualization.bounds_m` 统一固定图板与视频取景。框外粒子仍参与测量和 Review 导出。`playback.json` 记录实际取景范围与该选项。默认沿用算例的 `fit_active` 设置。
+
+已有独立运行时，可用以下流程一次归档。输入来自同一批次的 `bundles`，全部运行目录位于该批次下。脚本检查原生逐段审计与质量账，按同窗比较，合并各臂完整指标时序，导出含四面体的 Review 并记录 SHA-256。外部适配器不具备的原生诊断留空。显式选择部分轨迹时，比较清单和索引通过 `omitted_arms` 与 `omitted_solvers` 记录未纳入的臂和求解器。省略 `--remeasure` 将沿用既有测量。Windows 上用较短的运行根目录，给长算例名和深层检查点留出路径空间。
+
+```powershell
+$name = 'g1_oscillating_drop'
+$batch = bench suite verify $name --runs-root runs/s
+$spec = (Get-Content (Join-Path $batch suite_manifest.json) -Raw | ConvertFrom-Json).definition
+$runs = foreach ($arm in $spec.arms) {
+    foreach ($solver in $spec.solvers) {
+        bench run (Join-Path $batch "bundles/$arm") --solver $solver --no-preview --runs-root $batch
+    }
+}
+python scripts/common/archive_comparison.py $batch @runs --target (Join-Path $batch compact) --remeasure
+```
+
+### 证据文件与交付核验
+
+输入指纹 `case_sha256` 按 IR 的规范化 JSON 计算，并包含各输入数组的字节哈希。文件字段（例如 `curves_sha256` 和 `gallery_sha256`）按**实际字节**计算 SHA-256，换行也参与校验。新归档的 JSON、曲线和对比表使用 UTF-8、LF。已有索引引用的历史快照由 [Git 属性](../../.gitattributes)保留原字节。新增报告时，先确认文件在 Git 转换前后字节相同，保留原始运行指纹。
+
+[交付核验工具](../../scripts/common/verify_delivery.py)支持两种检查。`--inputs-only` 在临时目录用当前代码重建输入，对照已发布的逐臂指纹和三档受控差异指纹，不依赖原始轨迹。提供运行目录时，工具从套件索引、原始运行目录和三档构包索引重算 `runs.csv`、`verification.csv` 和 `totals.json`。它按已归档的套件定义复核受控差异，按接受段检查已有审计与迭代记录，并核对 Review 文件、时钟和视频帧数。目录名以 `_pilot` 结尾的比较只做核验。默认逐字段比较已发布表格，指定 `--out` 时将重算结果写入新目录。详见[完整命令与数据依赖](../reports/dec12.md#如何复查)。
+
+液体 `shape="ellipsoid"` 需要三个以 m 计的正半轴 `semiaxes` 和质心 `center`。按等间距直角格点截取，单粒质量由解析椭球体积均分。自由滴的 `oscillating_drop` 约定初始长轴沿 X。
 
 ### 壁面与喷口
 
@@ -199,7 +224,7 @@ python scripts/common/collect_native_diagnostics.py $review
 
 ### 视角、颜色与指标标注
 
-`bench compare <suite> --all-keyframe-views --detail-time-s <秒>` 可在并排关键帧及影片之外生成 `comparison_detail.png`。近景使用每个臂在同一外步端点的真实几何，根据各臂所有四面体的合并包围盒统一取景，在各个配置视角显示相同的物理尺度。`playback.json` 记录其取景范围和时刻。
+`bench compare <suite> --all-keyframe-views --detail-time-s <秒>` 可在并排关键帧及影片之外生成 `comparison_detail.png`。近景使用每个臂在同一外步端点的真实几何，根据各臂所有四面体的合并包围盒统一取景，在各个配置视角显示相同的物理尺度。`playback.json` 记录其取景范围和时刻。归档脚本也接受 `--detail-time-s`，例如包膜软球可取 `0.006` 看压扁过程。对于两个宽高比都至少为 3 的长条视角，影片把每臂的两个投影放在同一行，保留长窗分离所需的水平空间。
 
 ```json
 {

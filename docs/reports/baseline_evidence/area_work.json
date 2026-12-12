@@ -1,0 +1,623 @@
+{
+  "solver": {
+    "version": "0.1.0",
+    "git_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+    "source_state": "clean",
+    "model": "joint_operator_reference",
+    "backend": "cpu",
+    "precision": "double",
+    "build_type": "Release",
+    "compiler": "GNU 16.2.0",
+    "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1"
+  },
+  "physics": {
+    "diameter": 0.001,
+    "rho0": 1000.0,
+    "surface_tension": 0.072,
+    "surface_support_ratio": 3.0,
+    "nu": 1e-06,
+    "bulk_modulus": 200000.0,
+    "repulsion_modulus": 50000.0,
+    "gravity": 0.0,
+    "solid_contact_model": "material",
+    "friction": 0.0,
+    "dhat": 0.0003,
+    "dt": 0.0001,
+    "steps": 50
+  },
+  "wall_size_xyz_m": [
+    0.002,
+    0.001,
+    0.002
+  ],
+  "wall_tetrahedra": 6,
+  "wall_young_Pa": 3000.0,
+  "wall_poisson": 0.35,
+  "wall_density_kg_m3": 1000.0,
+  "separation_speed_m_s": 0.2,
+  "fd_step_stretch": 1e-05,
+  "scope": "Prescribed stretch with stationary fluid. No free DOFs or eligible solid-solid pairs.",
+  "coating": "Only top triangles use angle_deg. Other faces remain at 90 degrees.",
+  "force": "Positive Q assists stretch. Initial force from frozen gradient. Later forces from negative actuator load differences against 90 degrees, (right - left)/2.",
+  "work": "Trapezoidal integral of Q over clamp separation. Check against E_wet(1) - E_wet(lambda).",
+  "fixtures": [
+    {
+      "width_dx": 4,
+      "particles": 32,
+      "input_sha256": "6aef903a6611fc5652a2f9bcd1df7314de4701d621cd764bf39d907233b44647",
+      "arms": [
+        {
+          "area": "current",
+          "angle_deg": 90,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 0.0
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            }
+          ]
+        },
+        {
+          "area": "current",
+          "angle_deg": 60,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 1.5402176062329076e-15
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": -1.4344807081732673e-07,
+              "Q_N": 7.094595983388453e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": 7.094595983388453e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": -1.7851365892471194e-07,
+              "Q_N": 6.900401364349574e-05,
+              "work_J": 3.5065462157710816e-08,
+              "frozen_Q_N": 6.900401364349563e-05,
+              "gradient_error_N": 1.0842021724855044e-19,
+              "work_error_J": 1.2594967439816723e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": -2.11993060477381e-07,
+              "Q_N": 6.429772389542347e-05,
+              "work_J": 6.854461769031488e-08,
+              "frozen_Q_N": 6.429772389542337e-05,
+              "gradient_error_N": 3.3881317890172014e-19,
+              "work_error_J": 3.719697394033211e-13
+            }
+          ]
+        },
+        {
+          "area": "current",
+          "angle_deg": 120,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 8.784341526749118e-16
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 1.4344807081732665e-07,
+              "Q_N": -7.094595983388448e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": -7.094595983388448e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 1.7851365892471186e-07,
+              "Q_N": -6.900401364349541e-05,
+              "work_J": -3.506546215771079e-08,
+              "frozen_Q_N": -6.900401364349559e-05,
+              "gradient_error_N": 2.981555974335137e-19,
+              "work_error_J": 1.2594967442463701e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 2.1199306047738088e-07,
+              "Q_N": -6.429772389542326e-05,
+              "work_J": -6.854461769031484e-08,
+              "frozen_Q_N": -6.429772389542331e-05,
+              "gradient_error_N": 6.776263578034403e-20,
+              "work_error_J": 3.719697393900862e-13
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 90,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 0.0
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 60,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 1.6388088531615191e-15
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": -1.4344807081732673e-07,
+              "Q_N": -7.780755747788406e-07,
+              "work_J": 0.0,
+              "frozen_Q_N": -7.780755747788406e-07,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": -1.4281092713976954e-07,
+              "Q_N": -1.9211599411112423e-06,
+              "work_J": -6.372041072204048e-10,
+              "frozen_Q_N": -1.9211599411113253e-06,
+              "gradient_error_N": 1.9397054492123478e-19,
+              "work_error_J": 6.042966321553363e-14
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": -1.4132870698492067e-07,
+              "Q_N": -4.244419731357779e-06,
+              "work_J": -2.1195183690335215e-09,
+              "frozen_Q_N": -4.244419731357986e-06,
+              "gradient_error_N": 2.0752307207730358e-19,
+              "work_error_J": 1.5453662746946203e-13
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 120,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 1.6388097001944664e-15
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 1.4344807081732665e-07,
+              "Q_N": 7.780755747788402e-07,
+              "work_J": 0.0,
+              "frozen_Q_N": 7.780755747788402e-07,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 1.4281092713976946e-07,
+              "Q_N": 1.921159941111459e-06,
+              "work_J": 6.372041072204186e-10,
+              "frozen_Q_N": 1.9211599411113245e-06,
+              "gradient_error_N": 2.4098087349384845e-19,
+              "work_error_J": 6.04296632293889e-14
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 1.413287069849206e-07,
+              "Q_N": 4.244419731357996e-06,
+              "work_J": 2.119518369033537e-09,
+              "frozen_Q_N": 4.244419731357983e-06,
+              "gradient_error_N": 2.303929616531697e-19,
+              "work_error_J": 1.5453662748517846e-13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width_dx": 2,
+      "particles": 8,
+      "input_sha256": "2c4f01082ccaef418864324f4b2bff0a5d72bdfe29e5ee0d861c6dc28a1f8407",
+      "arms": [
+        {
+          "area": "current",
+          "angle_deg": 90,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 0.0
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            }
+          ]
+        },
+        {
+          "area": "current",
+          "angle_deg": 60,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 5.26012542442604e-16
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": -6.593764126287356e-08,
+              "Q_N": 1.732947790715243e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": 1.732947790715243e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": -7.237490841058228e-08,
+              "Q_N": 8.680445059821304e-06,
+              "work_J": 6.43737145953382e-09,
+              "frozen_Q_N": 8.680445059821189e-06,
+              "gradient_error_N": 1.1689054672109345e-19,
+              "work_error_J": 1.043118251086727e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": -7.49715807980078e-08,
+              "Q_N": 2.130323194788567e-06,
+              "work_J": 9.034212021703502e-09,
+              "frozen_Q_N": 2.1303231947887438e-06,
+              "gradient_error_N": 1.7957098481791167e-19,
+              "work_error_J": 2.7248656927106443e-13
+            }
+          ]
+        },
+        {
+          "area": "current",
+          "angle_deg": 120,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 5.260227068379711e-16
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 6.593764126287352e-08,
+              "Q_N": -1.732947790715242e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": -1.732947790715242e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 7.237490841058224e-08,
+              "Q_N": -8.680445059821087e-06,
+              "work_J": -6.437371459533802e-09,
+              "frozen_Q_N": -8.680445059821179e-06,
+              "gradient_error_N": 9.317362419797304e-20,
+              "work_error_J": 1.0431182509047473e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 7.497158079800776e-08,
+              "Q_N": -2.130323194789001e-06,
+              "work_J": -9.034212021703495e-09,
+              "frozen_Q_N": -2.1303231947887387e-06,
+              "gradient_error_N": 2.685094442796132e-19,
+              "work_error_J": 2.72486569264447e-13
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 90,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 0.0
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 0.0,
+              "Q_N": 0.0,
+              "work_J": 0.0,
+              "frozen_Q_N": 0.0,
+              "gradient_error_N": 0.0,
+              "work_error_J": 0.0
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 60,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 9.617212083125326e-17
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": -6.593764126287356e-08,
+              "Q_N": -1.5639342724284357e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": -1.5639342724284357e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": -5.7899926728465816e-08,
+              "Q_N": -1.6215614643529195e-05,
+              "work_J": -8.037595531771497e-09,
+              "frozen_Q_N": -1.6215614643529378e-05,
+              "gradient_error_N": 1.8295911660692887e-19,
+              "work_error_J": 1.1900263625096546e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": -4.9981053865338537e-08,
+              "Q_N": -1.5240135825253954e-05,
+              "work_J": -1.595638096361328e-08,
+              "frozen_Q_N": -1.5240135825253683e-05,
+              "gradient_error_N": 2.744386749103933e-19,
+              "work_error_J": 2.0643392174678973e-13
+            }
+          ]
+        },
+        {
+          "area": "reference",
+          "angle_deg": 120,
+          "audit": {
+            "accepted_segments": 50,
+            "expected_segments": 50,
+            "completed_frames": 50,
+            "expected_frames": 50,
+            "end_s": 0.005,
+            "fluid_solid_hits": 0,
+            "solid_solid_hits": 0,
+            "tet_segment_failures": 0,
+            "min_endpoint_det_F": 1.0099999999999998,
+            "min_segment_det_F": 0.9999999999999997,
+            "min_vertical_clearance_m": 0.0005,
+            "midpoint_fd_error_N": 2.616145960889632e-16
+          },
+          "probes": [
+            {
+              "stretch": 1.0,
+              "energy_J": 6.593764126287352e-08,
+              "Q_N": 1.5639342724284347e-05,
+              "work_J": 0.0,
+              "frozen_Q_N": 1.5639342724284347e-05,
+              "gradient_error_N": null,
+              "work_error_J": 0.0
+            },
+            {
+              "stretch": 1.25,
+              "energy_J": 5.789992672846579e-08,
+              "Q_N": 1.6215614643529412e-05,
+              "work_J": 8.037595531771502e-09,
+              "frozen_Q_N": 1.621561464352937e-05,
+              "gradient_error_N": 4.404571325722362e-20,
+              "work_error_J": 1.1900263623276749e-13
+            },
+            {
+              "stretch": 1.5,
+              "energy_J": 4.9981053865338504e-08,
+              "Q_N": 1.5240135825253303e-05,
+              "work_J": 1.5956380963613287e-08,
+              "frozen_Q_N": 1.5240135825253676e-05,
+              "gradient_error_N": 5.844527336054672e-19,
+              "work_error_J": 2.0643392173355484e-13
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

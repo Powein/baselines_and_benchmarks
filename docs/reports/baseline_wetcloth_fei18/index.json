@@ -1,0 +1,314 @@
+{
+  "schema": "wetcloth_native_v1",
+  "scene": "assets/general_examples/impermeable_small.xml",
+  "xml_lf_sha256": "7776c84d9663b54d6dbae1dd22af2c663ba84e3bfa950a99bddb71994035a8e7",
+  "source": "https://github.com/raymondyfei/libwetcloth",
+  "ir_equivalent": false,
+  "paper": "https://doi.org/10.1145/3197517.3201392",
+  "center_indices": [
+    4949,
+    4950,
+    5049,
+    5050
+  ],
+  "arms": {
+    "native": {
+      "arm": "native",
+      "revision": "b43993d775a0f9e3a9e32611f26936f2528fac37",
+      "tbb_revision": "a00cc3b8b5fb4d8115e9de56bf713157073ed68c",
+      "steps": 640,
+      "threads": 12,
+      "exe_sha256": "5c0cd0ed2ae491474c482a20b08bf182bc60331e00e91665d9559c06d7ad0803",
+      "tbb_sha256": "e0df4bc28687267d1a1ccaf763bc7542d11138f9baf3d1e5c5d2ffaf08b34dd7",
+      "hashes": {
+        "scene.xml": "ed618d8ebd216cb097ddf145228cd5038c8d836f9dd7122090ffccef1d7673e5",
+        "trace.bin": "21247266185f223f97072b9268da0a2f00e44a392e9e0d453d7686435af81782",
+        "solver.log": "7c26bdf349b963ff1495c6db089dff20a8f8989e9af24c98bd9a5e67158274c5"
+      },
+      "initial_cloth_sha256": "1fa5706b0a49108e46eac4096595050d063d8d6370a8387c15692f546f39f5c1",
+      "initial_fluid_sha256": "7bba53ab3ccf248d35c84070febc1af7faae39a915f7d7eef8d904fb9357d036",
+      "settings": {
+        "dt_s": 0.0002,
+        "dx_cm": 0.288,
+        "faces": 19602.0,
+        "theta_rad": 1.5707963268,
+        "solid_fraction": 0.99,
+        "sigma_dyn_cm": 72.0,
+        "surface_tension": 0.0,
+        "drag": 1.0,
+        "solve_solid": 1.0,
+        "pressure_on_solid": 1.0,
+        "capture_rate": 1.0,
+        "threads": 12.0
+      },
+      "diagnostics": {
+        "substeps": 640,
+        "solid_pcr_records": 640,
+        "max_pcr_iterations": 114,
+        "pcr_over_printed_relative_target": 0,
+        "max_pcr_relative_residual": 9.99999e-07,
+        "amg_pcg_records": 640
+      },
+      "initial": {
+        "arm": "native",
+        "step": 0,
+        "time_ms": 0.0,
+        "free_particles": 9566,
+        "free_ml": 8.141034338372148,
+        "cloth_ul": 0.0,
+        "total_ml": 8.141034338372148,
+        "center_down_mm": -0.0,
+        "max_down_mm": -0.0,
+        "free_y_mm": 57.60849260741289,
+        "free_vy_mm_s": 0.0
+      },
+      "final": {
+        "arm": "native",
+        "step": 640,
+        "time_ms": 128.0,
+        "free_particles": 9566,
+        "free_ml": 8.141034342950913,
+        "cloth_ul": 0.0,
+        "total_ml": 8.141034342950913,
+        "center_down_mm": 17.71929472520132,
+        "max_down_mm": 17.72189504785749,
+        "free_y_mm": -10.171002046314223,
+        "free_vy_mm_s": -314.13332108112246
+      },
+      "max_abs_volume_drift_ml": 4.578765810947516e-09,
+      "min_vertex_liquid_ml": -5.763385835447388e-22,
+      "max_cloth_ul": 0.0
+    },
+    "wet": {
+      "arm": "wet",
+      "revision": "b43993d775a0f9e3a9e32611f26936f2528fac37",
+      "tbb_revision": "a00cc3b8b5fb4d8115e9de56bf713157073ed68c",
+      "steps": 640,
+      "threads": 12,
+      "exe_sha256": "5c0cd0ed2ae491474c482a20b08bf182bc60331e00e91665d9559c06d7ad0803",
+      "tbb_sha256": "e0df4bc28687267d1a1ccaf763bc7542d11138f9baf3d1e5c5d2ffaf08b34dd7",
+      "hashes": {
+        "scene.xml": "f195b353f6d8c3fefe13ef6f415455499242b48bda13b060a792da0689ecba8b",
+        "trace.bin": "53d911d3719bc65df2278fe11eaf0a29ccb67eff217297adacd5f727a193256d",
+        "solver.log": "505a8ccf4f55f9cb94452f7b8b6570b6d5e1f10ed133a9765655a4b43fbb5dff"
+      },
+      "initial_cloth_sha256": "1fa5706b0a49108e46eac4096595050d063d8d6370a8387c15692f546f39f5c1",
+      "initial_fluid_sha256": "7bba53ab3ccf248d35c84070febc1af7faae39a915f7d7eef8d904fb9357d036",
+      "settings": {
+        "dt_s": 0.0002,
+        "dx_cm": 0.288,
+        "faces": 19602.0,
+        "theta_rad": 0.7120943348136864,
+        "solid_fraction": 0.99,
+        "sigma_dyn_cm": 72.0,
+        "surface_tension": 0.0,
+        "drag": 1.0,
+        "solve_solid": 1.0,
+        "pressure_on_solid": 1.0,
+        "capture_rate": 1.0,
+        "threads": 12.0
+      },
+      "diagnostics": {
+        "substeps": 640,
+        "solid_pcr_records": 640,
+        "max_pcr_iterations": 115,
+        "pcr_over_printed_relative_target": 0,
+        "max_pcr_relative_residual": 9.99999e-07,
+        "amg_pcg_records": 640
+      },
+      "initial": {
+        "arm": "wet",
+        "step": 0,
+        "time_ms": 0.0,
+        "free_particles": 9566,
+        "free_ml": 8.141034338372148,
+        "cloth_ul": 0.0,
+        "total_ml": 8.141034338372148,
+        "center_down_mm": -0.0,
+        "max_down_mm": -0.0,
+        "free_y_mm": 57.60849260741289,
+        "free_vy_mm_s": 0.0
+      },
+      "final": {
+        "arm": "wet",
+        "step": 640,
+        "time_ms": 128.0,
+        "free_particles": 9566,
+        "free_ml": 8.13217857972572,
+        "cloth_ul": 8.855758645877087,
+        "total_ml": 8.141034338371597,
+        "center_down_mm": 27.02710107083487,
+        "max_down_mm": 27.232918609316023,
+        "free_y_mm": -17.930751087949567,
+        "free_vy_mm_s": -938.101948703997
+      },
+      "max_abs_volume_drift_ml": 7.673861546209082e-13,
+      "min_vertex_liquid_ml": 0.0,
+      "max_cloth_ul": 8.855758645877087
+    },
+    "dry": {
+      "arm": "dry",
+      "revision": "b43993d775a0f9e3a9e32611f26936f2528fac37",
+      "tbb_revision": "a00cc3b8b5fb4d8115e9de56bf713157073ed68c",
+      "steps": 640,
+      "threads": 12,
+      "exe_sha256": "5c0cd0ed2ae491474c482a20b08bf182bc60331e00e91665d9559c06d7ad0803",
+      "tbb_sha256": "e0df4bc28687267d1a1ccaf763bc7542d11138f9baf3d1e5c5d2ffaf08b34dd7",
+      "hashes": {
+        "scene.xml": "4e9fb9e48ec07df572dda04cbb0169534d4ca739970731e01c6cfd386a9558ac",
+        "trace.bin": "af796ce18bd81899618276fc2383d9c8091c2f1dbb5c9d9bf2a5af46be2bffb3",
+        "solver.log": "4f26c827983be6da463a639bb8fb228c12d2fd7f9064d251ff317d86f5560968"
+      },
+      "initial_cloth_sha256": "1fa5706b0a49108e46eac4096595050d063d8d6370a8387c15692f546f39f5c1",
+      "initial_fluid_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "settings": {
+        "dt_s": 0.0002,
+        "dx_cm": 0.288,
+        "faces": 19602.0,
+        "theta_rad": 1.5707963268,
+        "solid_fraction": 0.99,
+        "sigma_dyn_cm": 72.0,
+        "surface_tension": 0.0,
+        "drag": 1.0,
+        "solve_solid": 1.0,
+        "pressure_on_solid": 1.0,
+        "capture_rate": 1.0,
+        "threads": 12.0
+      },
+      "diagnostics": {
+        "substeps": 640,
+        "solid_pcr_records": 640,
+        "max_pcr_iterations": 102,
+        "pcr_over_printed_relative_target": 0,
+        "max_pcr_relative_residual": 9.99999e-07,
+        "amg_pcg_records": 0
+      },
+      "initial": {
+        "arm": "dry",
+        "step": 0,
+        "time_ms": 0.0,
+        "free_particles": 0,
+        "free_ml": 0.0,
+        "cloth_ul": 0.0,
+        "total_ml": 0.0,
+        "center_down_mm": -0.0,
+        "max_down_mm": -0.0,
+        "free_y_mm": null,
+        "free_vy_mm_s": null
+      },
+      "final": {
+        "arm": "dry",
+        "step": 640,
+        "time_ms": 128.0,
+        "free_particles": 0,
+        "free_ml": 0.0,
+        "cloth_ul": 0.0,
+        "total_ml": 0.0,
+        "center_down_mm": 7.959671140432276,
+        "max_down_mm": 7.959679859912583,
+        "free_y_mm": null,
+        "free_vy_mm_s": null
+      },
+      "max_abs_volume_drift_ml": 0.0,
+      "min_vertex_liquid_ml": 0.0,
+      "max_cloth_ul": 0.0
+    },
+    "repeat": {
+      "arm": "repeat",
+      "revision": "b43993d775a0f9e3a9e32611f26936f2528fac37",
+      "tbb_revision": "a00cc3b8b5fb4d8115e9de56bf713157073ed68c",
+      "steps": 640,
+      "threads": 12,
+      "exe_sha256": "5c0cd0ed2ae491474c482a20b08bf182bc60331e00e91665d9559c06d7ad0803",
+      "tbb_sha256": "e0df4bc28687267d1a1ccaf763bc7542d11138f9baf3d1e5c5d2ffaf08b34dd7",
+      "hashes": {
+        "scene.xml": "ed618d8ebd216cb097ddf145228cd5038c8d836f9dd7122090ffccef1d7673e5",
+        "trace.bin": "54bdb7cff3cfeccef6465528ae2a2839fd28cf68aa8a5b98a497a48a8cfda8fd",
+        "solver.log": "42d5722f7109d23c1856f2027a0159861ef987591065c76b48186c386f268d38"
+      },
+      "initial_cloth_sha256": "1fa5706b0a49108e46eac4096595050d063d8d6370a8387c15692f546f39f5c1",
+      "initial_fluid_sha256": "7bba53ab3ccf248d35c84070febc1af7faae39a915f7d7eef8d904fb9357d036",
+      "settings": {
+        "dt_s": 0.0002,
+        "dx_cm": 0.288,
+        "faces": 19602.0,
+        "theta_rad": 1.5707963268,
+        "solid_fraction": 0.99,
+        "sigma_dyn_cm": 72.0,
+        "surface_tension": 0.0,
+        "drag": 1.0,
+        "solve_solid": 1.0,
+        "pressure_on_solid": 1.0,
+        "capture_rate": 1.0,
+        "threads": 12.0
+      },
+      "diagnostics": {
+        "substeps": 640,
+        "solid_pcr_records": 640,
+        "max_pcr_iterations": 114,
+        "pcr_over_printed_relative_target": 0,
+        "max_pcr_relative_residual": 9.99999e-07,
+        "amg_pcg_records": 640
+      },
+      "initial": {
+        "arm": "repeat",
+        "step": 0,
+        "time_ms": 0.0,
+        "free_particles": 9566,
+        "free_ml": 8.141034338372148,
+        "cloth_ul": 0.0,
+        "total_ml": 8.141034338372148,
+        "center_down_mm": -0.0,
+        "max_down_mm": -0.0,
+        "free_y_mm": 57.60849260741289,
+        "free_vy_mm_s": 0.0
+      },
+      "final": {
+        "arm": "repeat",
+        "step": 640,
+        "time_ms": 128.0,
+        "free_particles": 9566,
+        "free_ml": 8.141034342951066,
+        "cloth_ul": 0.0,
+        "total_ml": 8.141034342951066,
+        "center_down_mm": 17.719294617851652,
+        "max_down_mm": 17.72189494065101,
+        "free_y_mm": -10.171001971898095,
+        "free_vy_mm_s": -314.13331639914156
+      },
+      "max_abs_volume_drift_ml": 4.5789185776357044e-09,
+      "min_vertex_liquid_ml": -5.763385851325726e-22,
+      "max_cloth_ul": 0.0
+    }
+  },
+  "deltas": {
+    "native_minus_dry_center_down_mm": {
+      "final": 9.759623584769043,
+      "max_abs": 9.759623584769043
+    },
+    "wet_minus_native_center_down_mm": {
+      "final": 9.307806345633551,
+      "max_abs": 9.307806345633551
+    },
+    "wet_minus_native_cloth_ul": {
+      "final": 8.855758645877087,
+      "max_abs": 8.855758645877087
+    },
+    "wet_minus_native_free_y_mm": {
+      "final": -7.759749041635343,
+      "max_abs": 7.759749041635343
+    },
+    "repeat_minus_native_center_down_mm": {
+      "final": -1.0734966693348724e-07,
+      "max_abs": 1.0734966693348724e-07
+    },
+    "repeat_minus_native_cloth_ul": {
+      "final": 0.0,
+      "max_abs": 2.3569313414513265e-26
+    },
+    "repeat_minus_native_free_y_mm": {
+      "final": 7.4416128370558e-08,
+      "max_abs": 7.4416128370558e-08
+    }
+  }
+}

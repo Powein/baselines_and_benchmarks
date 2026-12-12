@@ -1,0 +1,107 @@
+[
+  {
+    "label": "Joint · dry",
+    "solver": "sphipc_cpu",
+    "arm": "dry",
+    "run_id": "20261212T022649Z_9d5562bc",
+    "resolution": "base",
+    "hashes": {
+      "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+      "initial_liquid_sha256": "abe1fbc1a02ef6cf018390151fca0f39ee9571d3acfab2af77726e5de42c40ad"
+    },
+    "case_sha256": "31893ecc3d6a62d7233752ad8bc94e15850d8115cc534e793991f13b9953ca7c",
+    "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+    "worker_sha256": null,
+    "accepted_segments": 240,
+    "outer_steps": 240,
+    "bisection_rejections": 0,
+    "min_segment_det_F": 0.6859385648815701,
+    "solid_solid_ccd_hits": 0,
+    "tet_inversion_failures": 0,
+    "fluid_solid_ccd_hits": null
+  },
+  {
+    "label": "Sticky IPC · εc = 0",
+    "solver": "sticky_ipc",
+    "arm": "eps_0p0",
+    "run_id": "20261212T023500Z_a162a23d",
+    "resolution": "base",
+    "hashes": {
+      "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+      "initial_liquid_sha256": "abe1fbc1a02ef6cf018390151fca0f39ee9571d3acfab2af77726e5de42c40ad"
+    },
+    "case_sha256": "b19598dbd03580621524c669e727163c5bcb81a9430562b0ed6c868a3e1daf47",
+    "executable_sha256": "f707e471416a1d71a2a89b6afb65e31eacaed3267725050d52e25b43aabb9b51",
+    "worker_sha256": "64d0f36ce8f4cdabacaf3e6a84f0beb53bd63fe6cdba3cd26f40973d6a999315",
+    "accepted_segments": 241,
+    "outer_steps": 240,
+    "bisection_rejections": 1,
+    "min_segment_det_F": 0.6975827927661971,
+    "solid_solid_ccd_hits": 0,
+    "tet_inversion_failures": 0,
+    "fluid_solid_ccd_hits": null
+  },
+  {
+    "label": "Sticky IPC · εc = 0.01",
+    "solver": "sticky_ipc",
+    "arm": "eps_0p01",
+    "run_id": "20261212T023532Z_0bb2862e",
+    "resolution": "base",
+    "hashes": {
+      "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+      "initial_liquid_sha256": "abe1fbc1a02ef6cf018390151fca0f39ee9571d3acfab2af77726e5de42c40ad"
+    },
+    "case_sha256": "3902821e13939e850efb7f28616e0d2dd4b1847937b57709f8795766188addad",
+    "executable_sha256": "f707e471416a1d71a2a89b6afb65e31eacaed3267725050d52e25b43aabb9b51",
+    "worker_sha256": "64d0f36ce8f4cdabacaf3e6a84f0beb53bd63fe6cdba3cd26f40973d6a999315",
+    "accepted_segments": 244,
+    "outer_steps": 240,
+    "bisection_rejections": 4,
+    "min_segment_det_F": 0.6967294562963026,
+    "solid_solid_ccd_hits": 0,
+    "tet_inversion_failures": 0,
+    "fluid_solid_ccd_hits": null
+  },
+  {
+    "label": "Sticky IPC · εc = 0.025",
+    "solver": "sticky_ipc",
+    "arm": "eps_0p025",
+    "run_id": "20261212T023622Z_2606c7b3",
+    "resolution": "base",
+    "hashes": {
+      "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+      "initial_liquid_sha256": "abe1fbc1a02ef6cf018390151fca0f39ee9571d3acfab2af77726e5de42c40ad"
+    },
+    "case_sha256": "a19e9ced38fa9f3c3bbc219736cef602fdcbd8a7596289572e541719d2039982",
+    "executable_sha256": "f707e471416a1d71a2a89b6afb65e31eacaed3267725050d52e25b43aabb9b51",
+    "worker_sha256": "64d0f36ce8f4cdabacaf3e6a84f0beb53bd63fe6cdba3cd26f40973d6a999315",
+    "accepted_segments": 241,
+    "outer_steps": 240,
+    "bisection_rejections": 1,
+    "min_segment_det_F": 0.6916031041967191,
+    "solid_solid_ccd_hits": 0,
+    "tet_inversion_failures": 0,
+    "fluid_solid_ccd_hits": null
+  },
+  {
+    "label": "Sticky IPC · εc = 0.05",
+    "solver": "sticky_ipc",
+    "arm": "eps_0p05",
+    "run_id": "20261212T023707Z_37ff8e84",
+    "resolution": "base",
+    "hashes": {
+      "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+      "initial_liquid_sha256": "abe1fbc1a02ef6cf018390151fca0f39ee9571d3acfab2af77726e5de42c40ad"
+    },
+    "case_sha256": "090cd694f2cb26617945a18415de89226ff983b42e3edc053722dee71336217c",
+    "executable_sha256": "f707e471416a1d71a2a89b6afb65e31eacaed3267725050d52e25b43aabb9b51",
+    "worker_sha256": "64d0f36ce8f4cdabacaf3e6a84f0beb53bd63fe6cdba3cd26f40973d6a999315",
+    "accepted_segments": 243,
+    "outer_steps": 240,
+    "bisection_rejections": 3,
+    "min_segment_det_F": 0.6990346824216002,
+    "solid_solid_ccd_hits": 0,
+    "tet_inversion_failures": 0,
+    "fluid_solid_ccd_hits": null
+  }
+]

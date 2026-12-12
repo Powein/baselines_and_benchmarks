@@ -1,0 +1,35 @@
+{
+  "fps": 30,
+  "frames": 1943,
+  "first_frame": {
+    "Opening": 0,
+    "Rebound fit": 101,
+    "Separation": 283,
+    "Fit check": 587,
+    "Strip motion": 717,
+    "Pause test": 1121,
+    "Return forces": 1620,
+    "Film controls": 1798
+  },
+  "sources": {
+    "dry": "20261212T035512Z_9a5898cb",
+    "no_wetting": "20261212T031805Z_60965127",
+    "thin_liquid": "20261212T022429Z_09130fc2",
+    "thick_liquid": "20261212T040317Z_42458936",
+    "sticky": "20261212T061600Z_5302beb7",
+    "sheet": "20261212T062206Z_b21af222",
+    "film": "20261211T230625Z_a5ac37e0",
+    "brief": "20261212T065418Z_65c61502",
+    "held": "20261212T065418Z_c0bbf92e"
+  },
+  "reports": {
+    "validation.json": "64392f4d4f2292833e3eb921d5af538ddec80c372cca20c17075c55fca247ddd",
+    "validation.csv": "b32befdfada8be737d3a5b43300e807ee771e707f11fc63d6fd045173bce8a95",
+    "strips.json": "496002c18849d4d2391e4bfab6a6a4e471ba044ef6febf88ff3492570b2f39fd",
+    "strips.csv": "26bf8370ebccb8d86910f16f2d4f19485fb52998d1d550e31daf71e3d48212be",
+    "dwell.json": "b5f982f2ad729af40e19c9bd731bbd41b1eac84c92e77a7b8be281263beb0ecb",
+    "dwell.csv": "c1c0286cb0e24d96d5fa6efcc6c5733bf1b60ca089d753baf99138020d594abe"
+  },
+  "render_revision": "917a99bbf0b2",
+  "movie_sha256": "bf0e87a06269a272dd1de03f800786d9bce066ebb11452002155d26a7b36390a"
+}

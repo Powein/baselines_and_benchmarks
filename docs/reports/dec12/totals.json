@@ -1,0 +1,26 @@
+{
+  "official": 56,
+  "cuda": 54,
+  "jeske": 2,
+  "cuda_exe_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+  "cuda_wall_s": 22634.28100000001,
+  "jeske_wall_s": 84.5,
+  "cuda_peak_mib": 6575.757743835449,
+  "peak_suite": "jeske_chain_extended",
+  "peak_arm": "extended",
+  "cuda_accepted": 25619,
+  "cuda_rejected": 51,
+  "cuda_newton": 222877,
+  "cuda_max_newton": 80,
+  "cuda_max_mass_error_kg": 3.348016308635238e-14,
+  "reviews": 26384,
+  "emitters": 7,
+  "fixed": 44,
+  "dry": 3,
+  "review_files": {
+    "ply": 26384,
+    "obj": 22540,
+    "vtu": 12852
+  },
+  "movie_frames": 1709
+}

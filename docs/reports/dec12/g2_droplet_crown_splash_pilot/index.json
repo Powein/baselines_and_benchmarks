@@ -1,0 +1,114 @@
+{
+  "suite": "g2_droplet_crown_splash",
+  "resolution": "base",
+  "batch_id": "20261211T233555Z_1f778f97",
+  "preflight": {
+    "standard_water": true,
+    "low_gamma": true,
+    "no_surface_tension": true,
+    "high_viscosity": true
+  },
+  "verified_sha256": "68ae3f88a8e469e13271eb1daee8e1d68501cef6f92678267387af1a4fa829e5",
+  "omitted_arms": [
+    "no_surface_tension",
+    "high_viscosity"
+  ],
+  "runs": [
+    {
+      "arm": "standard_water",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 8384,
+        "liquid_slots": 8255,
+        "initial_active_liquid": 8255,
+        "collision_tetrahedra": 0,
+        "fem_tetrahedra": 0,
+        "surface_triangles": 192
+      },
+      "case_sha256": "edde5bf19af5942f6f0605dc21c960b5759b8167e6123afc04a0d4ecdd32909e",
+      "inputs": {
+        "solids_sha256": "a653ca7e4963ba0dec55f6f449672653ed0ac50f5f558332a74fe31afb52036d",
+        "initial_liquid_sha256": "b1534aa126465669a3f40ccbd75685a1af03e25cc981f4f31bdb572851e1f503"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 2906,
+      "newton_median": 8.0,
+      "newton_max": 20,
+      "accepted": 336,
+      "rejected": 0,
+      "run": "single/g2_droplet_crown_splash/standard_water/sphipc_cuda/base/20261211T233559Z_c778fd35",
+      "review_frames": 337,
+      "sha256": {
+        "metrics.csv": "5769bc021ffa6277ab528ed353bbd07435a1790f2c8b9a4c056011dd73b7b31b",
+        "summary.json": "b7da8a5a1af8c704e5748329b0a9e8876f809ce9235119941ed5dfc2fc017776",
+        "audit.json": "f4bc13795bb032988fc1d2f06588ad71f26d5bfbc3d9f7df84914f29c6b815f4",
+        "cost.json": "87b1a602940143cc94f67c1bbd76538f0ad94a46d42f03b676651c9e209d0717",
+        "standard_trajectory/index.json": "dfc6446c049b33bb9bd5499ee748d5806912177dae7abdd0e95ac49d027242ab",
+        "review_seq/sequence_manifest.json": "6c02d671380212084908b793f329fce81a6507ce25e081ec4e7d99cdc2e06f38"
+      }
+    },
+    {
+      "arm": "low_gamma",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 8384,
+        "liquid_slots": 8255,
+        "initial_active_liquid": 8255,
+        "collision_tetrahedra": 0,
+        "fem_tetrahedra": 0,
+        "surface_triangles": 192
+      },
+      "case_sha256": "2abf732911ed2155bbe8ea0a911eb351180674aa25d6089e727fe168b579744b",
+      "inputs": {
+        "solids_sha256": "a653ca7e4963ba0dec55f6f449672653ed0ac50f5f558332a74fe31afb52036d",
+        "initial_liquid_sha256": "b1534aa126465669a3f40ccbd75685a1af03e25cc981f4f31bdb572851e1f503"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 2868,
+      "newton_median": 8.0,
+      "newton_max": 24,
+      "accepted": 336,
+      "rejected": 0,
+      "run": "single/g2_droplet_crown_splash/low_gamma/sphipc_cuda/base/20261211T235053Z_1c71c20d",
+      "review_frames": 337,
+      "sha256": {
+        "metrics.csv": "516794b1dbecc6d016ad5d72f5909f2c8cd099216a7cf16f54172a4596747506",
+        "summary.json": "102bdb7a09e483d3bbea8c15beb859095ef2ee7b71d0dd54a61bfd9d57630753",
+        "audit.json": "f4bc13795bb032988fc1d2f06588ad71f26d5bfbc3d9f7df84914f29c6b815f4",
+        "cost.json": "d1f5ebd490087c49b2dc01165bc9980bde993dc20a0597d111a0e42babbc5ec6",
+        "standard_trajectory/index.json": "f72f5d7ff50e6b92b38f8f3f9c5d864019d7b85d3ba039c6fe1799dad62c5a59",
+        "review_seq/sequence_manifest.json": "6c02d671380212084908b793f329fce81a6507ce25e081ec4e7d99cdc2e06f38"
+      }
+    }
+  ],
+  "gallery_sha256": {
+    "comparison_curves.png": "57c6450a237c8c642d400d46974cad2ee1f4c4e71c989b545b3ae0c6f84db4d8",
+    "comparison_keyframes.png": "c6dddea29a3625fd0827bf86eae5207b9e090c98361420dc12da5ce1aba3d0c4",
+    "comparison_table.csv": "964a0c50e8fc3d2825735e0059e77a0130578b20909dac611740a277453f9b1c",
+    "comparison_table.md": "6d96f6f4229131d21c89eaedd3722d7722f6506bb2239e9ddf21b2f05fbd2ede",
+    "comparison_side_by_side.mp4": "081b439073d017afd524c584774d9b0299c2fa8cf7004fc739c3ff6800681366",
+    "playback.json": "5737fc4b37350a0f0c39c823cddc18ee76410c2d1ece044f4ba11906099232db"
+  },
+  "curves_sha256": "1497ca0785f6df93bbb63cd1d782766a222bf22c9e82610e9be2e8186d5396df",
+  "omitted_solvers": []
+}

@@ -1,0 +1,57 @@
+{
+  "crown": {
+    "standard_water": {
+      "final_below": 5319,
+      "below_without_prior_rim": 0,
+      "downward_crossings": 5321,
+      "unique_slots": 5320,
+      "inside_floor_disk": 0,
+      "min_crossing_radius_mm": 10.586650448961882,
+      "first_crossing_s": 0.04023192196557572
+    },
+    "low_gamma": {
+      "final_below": 6246,
+      "below_without_prior_rim": 0,
+      "downward_crossings": 6246,
+      "unique_slots": 6246,
+      "inside_floor_disk": 0,
+      "min_crossing_radius_mm": 10.597138552709932,
+      "first_crossing_s": 0.07032718172949254
+    },
+    "no_surface_tension": {
+      "final_below": 531,
+      "below_without_prior_rim": 0,
+      "downward_crossings": 531,
+      "unique_slots": 531,
+      "inside_floor_disk": 0,
+      "min_crossing_radius_mm": 10.65863611676601,
+      "first_crossing_s": 0.05795755868492748
+    },
+    "high_viscosity": {
+      "final_below": 0,
+      "below_without_prior_rim": 0,
+      "downward_crossings": 0,
+      "unique_slots": 0,
+      "inside_floor_disk": 0,
+      "min_crossing_radius_mm": null,
+      "first_crossing_s": null
+    }
+  },
+  "impact": {
+    "frame": 223,
+    "time_s": 0.02787500000000002,
+    "side_overlap": 152,
+    "min_abs_depth_mm": 5.236343805598954,
+    "inside_at_frame": 0,
+    "inside_over_all_frames": 0,
+    "total_endpoints": 577
+  },
+  "batches": [
+    "20261211T235930Z_68a57fc6",
+    "20261211T232519Z_83cbdd73"
+  ],
+  "sha256": {
+    "crown_radial.png": "a1d13b555010d544d6f8039f0ec95097d213a7a2c5d06919b2127b14fcaed888",
+    "pad_views.png": "1295ce08cead417d6ce8333e83078254108b9c25b4c5689958dd7bb0be4acf84"
+  }
+}

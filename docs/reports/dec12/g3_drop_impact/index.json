@@ -1,0 +1,242 @@
+{
+  "suite": "g3_drop_impact",
+  "resolution": "base",
+  "batch_id": "20261211T232519Z_83cbdd73",
+  "preflight": {
+    "rigid_repellent": true,
+    "rigid_wettable": true,
+    "rigid_neutral": true,
+    "no_surface_tension": true,
+    "soft_repellent": true
+  },
+  "verified_sha256": "10e02e3b95160a7e6b3d756c2bfcd2b9fe2a00e7391f95ef439280e048de610d",
+  "omitted_arms": [],
+  "runs": [
+    {
+      "arm": "rigid_repellent",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 3109,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 10368,
+        "fem_tetrahedra": 10368,
+        "surface_triangles": 1728
+      },
+      "case_sha256": "2016d19a34573fc5299beadaffc5ecfcc5cc98af23f6b76572eb4deeecdd6bfd",
+      "inputs": {
+        "solids_sha256": "873a5b5093e62e30a96b3e571d6dead7736f09a028aad23f63508e52d2e233eb",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 3107,
+      "newton_median": 5.0,
+      "newton_max": 15,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/rigid_repellent/sphipc_cuda/base/20261211T232530Z_966305fa",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "2ce10e37c1e94088b3774044e0cd229248bc58467346b6ba4283e0c813e9e11f",
+        "summary.json": "32c4b5bd970abf23c40f383c8152f2bfd518dc42d51a9098d4067054008554dd",
+        "audit.json": "b5df3dc2628054e8427bc89ebb41257c623ab6f79b2ddbfefabbbbccc6fd653a",
+        "cost.json": "96d605b8d3411dde953d690fc07f0e2b74fd46575c393f5c7e0f9db40f1eb54b",
+        "standard_trajectory/index.json": "529a7f3d9adeddcf6989ec04e852ecd15df8c2401b57f9631e0d6328a0125d46",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    },
+    {
+      "arm": "rigid_wettable",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 3109,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 10368,
+        "fem_tetrahedra": 10368,
+        "surface_triangles": 1728
+      },
+      "case_sha256": "aa5b74b06204a64f40b97194677e801207b0a0032348236bbb18a3f3d9b6e894",
+      "inputs": {
+        "solids_sha256": "873a5b5093e62e30a96b3e571d6dead7736f09a028aad23f63508e52d2e233eb",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 2860,
+      "newton_median": 4.0,
+      "newton_max": 44,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/rigid_wettable/sphipc_cuda/base/20261212T000242Z_d066bcb8",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "05cd6a43180d9a00eeacaaedd39bfb148d3f834e4f316e9e69dc2a5a8a382a62",
+        "summary.json": "6657cbecee8bacaa6e0fe2be1c27eeec4c3018e035a295f6ce9c40f39432985f",
+        "audit.json": "b5df3dc2628054e8427bc89ebb41257c623ab6f79b2ddbfefabbbbccc6fd653a",
+        "cost.json": "7399ce7512e225827eae2d4f66193106895483b0c915b9bc6a25da99b5996990",
+        "standard_trajectory/index.json": "2a9e87f4f8a1bbdfbe21af000bbc0ca876fe29e82846fea4598f1fb239fc7da4",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    },
+    {
+      "arm": "rigid_neutral",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 3109,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 10368,
+        "fem_tetrahedra": 10368,
+        "surface_triangles": 1728
+      },
+      "case_sha256": "3fd4e2836c0b259f1ef841e5b772b65b00808aac1b5a23c023282d6024988994",
+      "inputs": {
+        "solids_sha256": "873a5b5093e62e30a96b3e571d6dead7736f09a028aad23f63508e52d2e233eb",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 3210,
+      "newton_median": 5.0,
+      "newton_max": 47,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/rigid_neutral/sphipc_cuda/base/20261212T000558Z_d039a269",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "8801b2d5353b0f7b883093bd7c4529ac084ce0da0f00c2a5f093a2acd5e7dae5",
+        "summary.json": "be5e9a39127a3718763f25d237a0cfeec35c273436346e307295a4162152a545",
+        "audit.json": "b5df3dc2628054e8427bc89ebb41257c623ab6f79b2ddbfefabbbbccc6fd653a",
+        "cost.json": "85545b9b354de29b7c1cd8cd7b3090712bf6f37b22673049a4ed25d53ef56556",
+        "standard_trajectory/index.json": "a66863410598820f38acdffe48ba5ad5ff97b744fe99cee7b5f2a60e11e2a48c",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    },
+    {
+      "arm": "no_surface_tension",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 3109,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 10368,
+        "fem_tetrahedra": 10368,
+        "surface_triangles": 1728
+      },
+      "case_sha256": "af58f841f8f6cdac5bd7c7599983a2051f80ec0c75076f8f828581357eeb0f69",
+      "inputs": {
+        "solids_sha256": "873a5b5093e62e30a96b3e571d6dead7736f09a028aad23f63508e52d2e233eb",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 2562,
+      "newton_median": 4.0,
+      "newton_max": 13,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/no_surface_tension/sphipc_cuda/base/20261212T000708Z_b38b2b3c",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "6ac2828d62c2124627a2785b4f88ed23343d7487daa57c370d44d9a75d346ecb",
+        "summary.json": "72fe40a8c3ec046181f98344f73f377fbe9a8b623c47dd886bf3809e259c2af4",
+        "audit.json": "b5df3dc2628054e8427bc89ebb41257c623ab6f79b2ddbfefabbbbccc6fd653a",
+        "cost.json": "b7a70746e4044b60bb5daa02fa79ae879025db4b19a4f092afe7644a8a944acd",
+        "standard_trajectory/index.json": "3bd698b44184b807cb61485d0d2d8600e19b5650df33cecfb02f8d4648449d40",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    },
+    {
+      "arm": "soft_repellent",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 3109,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 10368,
+        "fem_tetrahedra": 10368,
+        "surface_triangles": 1728
+      },
+      "case_sha256": "dd46c34aa7020347773936f391c8e3142478bd215b6dd7e5083cf5b0b062a324",
+      "inputs": {
+        "solids_sha256": "96280c1cea20064f7d7f01cd17396c9c50b6b06640ba68588567c6d5d0c9850e",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 2930,
+      "newton_median": 5.0,
+      "newton_max": 11,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/soft_repellent/sphipc_cuda/base/20261211T232630Z_9f861457",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "76750d7560e93945dadcc43d4e1ddbdd8448095194bd19c388b2d07039c4c729",
+        "summary.json": "be6fdff515565e52f70c740af3ab69c13218b751d936738d36bdca1fb57b86b7",
+        "audit.json": "3fbfbbf3c5909bdcd00d316a645409ce81b1005ac0057b2f958f147a222d3721",
+        "cost.json": "dc793bbccbe165c04aa0b3de00eb8748b35f7be4c944025eaee2632e06d07082",
+        "standard_trajectory/index.json": "1f10d1b5874cce0fc2e5e6db4f95dc03c83aa8bb698c60bbf6778ec5aa2f9893",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    }
+  ],
+  "gallery_sha256": {
+    "comparison_curves.png": "54603f02b084db597ec85bb3b5ec3f15053c174169d8b291abdc8b45b8fec325",
+    "comparison_keyframes.png": "2e30d468d3fd73b37be58d3cf6bc50e03bcddb76ee02a74a96de47dab1cff27f",
+    "comparison_table.csv": "b9b53745800605fe1b4b53dfc14c5380b7e93e6c8575cfcf2f6f30404d5a937e",
+    "comparison_table.md": "ee874ba7c2a9576a0ad627904b1c7eca607f49a23af25a5be1ff4aaa5bf33e5f",
+    "comparison_side_by_side.mp4": "22130a92a86a03e82c00fa5b3578431a2ca89cbc83bf7d58607292b1870e791d",
+    "playback.json": "edde776d9367d57adfbc9ff62559bbf88549b0ef9b3d65080151301c9edd23ae"
+  },
+  "curves_sha256": "b5a6cbb95317abcb85b608514fa3e511e3f7695b9656315753915c9f4c80c60d",
+  "repellent_curves_sha256": "bbe705a93fc7a333bd8b067c5fbd06f4ee70442f8c39c26f1226f6be47b7536a",
+  "omitted_solvers": []
+}

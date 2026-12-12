@@ -1,0 +1,95 @@
+{
+  "suite": "jeske_chain_extended",
+  "resolution": "standard",
+  "batch_id": "20261211T230335Z_2f498ba9",
+  "preflight": {
+    "extended": true
+  },
+  "verified_sha256": "8142030e09a319d8e1618b812bed08c2927f2d5de7b0b0db00ed5e229f9dd30b",
+  "omitted_arms": [],
+  "omitted_solvers": [],
+  "runs": [
+    {
+      "arm": "extended",
+      "solver": "jeske23",
+      "counts": {
+        "nodes": 61152,
+        "liquid_slots": 60828,
+        "initial_active_liquid": 0,
+        "collision_tetrahedra": 0,
+        "fem_tetrahedra": 0,
+        "surface_triangles": 640
+      },
+      "case_sha256": "8b724800f6ec539711a5328bdd29dbb0c5c4db29d41c60d205382cbb3128552b",
+      "inputs": {
+        "solids_sha256": "f00f5b66e832d17ec76ff7e4e1edbd2688d777611df21726517b767305da0894",
+        "initial_liquid_sha256": "1f4a2d6ad38b754955b06c9ca28c9d458de6840b7796cd6fafdde9f9576ea734"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "4f32a69a3668935890f4d5b34d6d786110ffbd60f1c2638b0891c3a8ca4cec32",
+      "run": "single/jeske_fluid_chain/extended/jeske23/standard/20261211T230337Z_2225b09e",
+      "review_frames": 481,
+      "sha256": {
+        "metrics.csv": "64effbeb021441203963de9def30c24aaadc7aa8f97810127d7d5272d902fad7",
+        "summary.json": "f1d296aa81ad76581c1dc9c11f336a386d70cf5d69b2b473e39dfed8a2b1bb65",
+        "audit.json": "168920f8e6321650d25193ec2943288bdfa260d8282e46a21f8fd2791ad6e0e0",
+        "cost.json": "4bcf9a7f52ca104b5f6ae54a79868020d33a71611fc2ff91145aaedd6bf52b77",
+        "standard_trajectory/index.json": "cc98727ee6907b20cd97e7a84d6d84c0d94182d0f1aa0aa67f693e31a01f509a",
+        "review_seq/sequence_manifest.json": "47c079e8e455d2f1b3e649ce0c89e07588d14e43dd2d4fe0b9a0dbc83ad4d024"
+      }
+    },
+    {
+      "arm": "extended",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 61152,
+        "liquid_slots": 60828,
+        "initial_active_liquid": 0,
+        "collision_tetrahedra": 0,
+        "fem_tetrahedra": 0,
+        "surface_triangles": 640
+      },
+      "case_sha256": "8b724800f6ec539711a5328bdd29dbb0c5c4db29d41c60d205382cbb3128552b",
+      "inputs": {
+        "solids_sha256": "f00f5b66e832d17ec76ff7e4e1edbd2688d777611df21726517b767305da0894",
+        "initial_liquid_sha256": "1f4a2d6ad38b754955b06c9ca28c9d458de6840b7796cd6fafdde9f9576ea734"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 14918,
+      "newton_median": 30,
+      "newton_max": 68,
+      "accepted": 481,
+      "rejected": 1,
+      "run": "single/jeske_fluid_chain/extended/sphipc_cuda/standard/20261212T011659Z_62b81f88",
+      "review_frames": 481,
+      "sha256": {
+        "metrics.csv": "c586313e8aa4406c3ae70f3c6bb64021d45678e7dcf1aaa923ae74b697f0355c",
+        "summary.json": "4949a67e5d101a53964b63d41f9b823a5b2aa070e26675a63c4758657cbe9e24",
+        "audit.json": "0d9c74f50210cd3a30becdd27be0e020bd58146a878b0212439cbac174be3970",
+        "cost.json": "67e7fbf7016e8be2e90ec6c297d9984d03f3a102bab347b1d18fe56fca93ac46",
+        "standard_trajectory/index.json": "ca4d0920a3d76cb13c62efef7f4d8d008562e43394dd5ba53a23348c78acab22",
+        "review_seq/sequence_manifest.json": "b3a3046e1c2bf872189e190f1cfcb345aa570cd71a3e16d65623a8b3a0882dd9"
+      }
+    }
+  ],
+  "gallery_sha256": {
+    "comparison_curves.png": "19322e2b82f35852320dd87a00b6ee84aeb1d4b8fa551a4921bb1f4608b110f5",
+    "comparison_keyframes.png": "4ce65b5d4fc9350730c0cf21eb91320480114a059d6a41abf961d883f4cce349",
+    "comparison_table.csv": "679c3d92cdcb0c13d1b8603579dd42bcec8cff33984b97619c10cd18cfd0db28",
+    "comparison_table.md": "dc260a2f202b6412d6d1d104d25c07bf0abb6cdae3dd5ef5a9d5e2f5d6a5943d",
+    "comparison_side_by_side.mp4": "3d6bef633589b127c2e2243394de603c4bb07d8fb7496c937f085e600fcde906",
+    "playback.json": "11d23c128d9b3ad7123d2dab3f4c56c52aff76b99b3f13c5362bd857c8646fcd"
+  },
+  "curves_sha256": "6a0d963fae8fddf5837a0f203c7fd1309893d5ca3069a00bef60923e7016b1f5"
+}

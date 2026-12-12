@@ -1,0 +1,116 @@
+{
+  "suite": "g3_drop_impact",
+  "resolution": "base",
+  "batch_id": "20261211T232100Z_6a24b8e4",
+  "preflight": {
+    "rigid_repellent": true,
+    "rigid_wettable": true,
+    "rigid_neutral": true,
+    "no_surface_tension": true,
+    "soft_repellent": true
+  },
+  "verified_sha256": "5129b581376454740e7a32e3d2530662578e8733385dec986f4cc1233526ad0e",
+  "omitted_arms": [
+    "rigid_wettable",
+    "rigid_neutral",
+    "no_surface_tension"
+  ],
+  "runs": [
+    {
+      "arm": "rigid_repellent",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 1588,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 2592,
+        "fem_tetrahedra": 2592,
+        "surface_triangles": 864
+      },
+      "case_sha256": "c8d2bfa87c1f1669b22f5d2f57407fdeec64690c2a2bc8a589f919838b0368e4",
+      "inputs": {
+        "solids_sha256": "a019831af6257308a0c915e2c75d0a9556ab03fa3758cdc090b95442547cab82",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 3090,
+      "newton_median": 5.0,
+      "newton_max": 15,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/rigid_repellent/sphipc_cuda/base/20261211T232104Z_245f362c",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "6cc52771b21d42b745e4a2fd42b4a57d47de23974225eb1a267e3494b7f173a0",
+        "summary.json": "79566edc6e9c6bcda296c209bf6c2dbd2e478a9d436409759d89dedd81e2a764",
+        "audit.json": "b5df3dc2628054e8427bc89ebb41257c623ab6f79b2ddbfefabbbbccc6fd653a",
+        "cost.json": "83ec868b16a681eb0b3aa4dea05f0908f4250c1049c3b83948ed48a531b084a3",
+        "standard_trajectory/index.json": "533a41cb04c87f960a5bfe6ccbc9c41c07733af54889101df611a4168f1225b3",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    },
+    {
+      "arm": "soft_repellent",
+      "solver": "sphipc_cuda",
+      "counts": {
+        "nodes": 1588,
+        "liquid_slots": 912,
+        "initial_active_liquid": 912,
+        "collision_tetrahedra": 2592,
+        "fem_tetrahedra": 2592,
+        "surface_triangles": 864
+      },
+      "case_sha256": "31a63132fee0b39469519b24e7960c2d2bf1551f3de91013cd632cafba21dba0",
+      "inputs": {
+        "solids_sha256": "8df5cffcb428279ea9e5c2645de7401eef4ae2863256c37cfc101e37d9928a1d",
+        "initial_liquid_sha256": "c529fdaccb3eeb86e42b227752b0f1679346f9085fb86a3460a40c8968203384"
+      },
+      "benchmark_commit": "d731fc2019c1bd79a964a6c33d70d149908bbc73",
+      "benchmark_dirty": true,
+      "executable_sha256": "cd1f774615fb25b11a81bb470d29a60487fd35aa7e416b6a4096e6a8adefe99b",
+      "solver_commit": "a2290ee9b5896357a0bcf65e3392b7170ec52642",
+      "stage_failures": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "newton_total": 3262,
+      "newton_median": 5.0,
+      "newton_max": 15,
+      "accepted": 576,
+      "rejected": 0,
+      "run": "single/g3_drop_impact/soft_repellent/sphipc_cuda/base/20261211T232149Z_075b0864",
+      "review_frames": 577,
+      "sha256": {
+        "metrics.csv": "7af5bcb9d3a239e9497d8bbc939226a45769de65c2aa69b5c3323129bf490eb6",
+        "summary.json": "688c6f5f15ab79fbe6b198e81ff1ea51a530f1f861cdc35f6a211647a8914db2",
+        "audit.json": "daf6fe7a7a298ae9e00ad1a1b34f3c8957a7d3b0ee2ab14ecf46e5734d2a91cb",
+        "cost.json": "7838037a905166a771b858dfd070c3f4926746721518924fe7e1ccfe81522077",
+        "standard_trajectory/index.json": "8790f918c77b95042ccc739ade0ef1fab6a3d04b364bfe44fd8e66ed7906a30f",
+        "review_seq/sequence_manifest.json": "280160b409e49e771551ce69d5a557d7f1bdc77e77a46d5b499e47812811f8a4"
+      }
+    }
+  ],
+  "gallery_sha256": {
+    "comparison_curves.png": "780be26ba5fdef95d83fe66d67f91467b711cf0bd46e7c7105b3c13556ada956",
+    "comparison_keyframes.png": "afb4a6b152f4af43322b77c43e514500406b1c1640401b25d817252fbab076e7",
+    "comparison_table.csv": "5d4657712db24968e502353340427fe4a9877e7cbe67c09499f70abaf0fdb2ed",
+    "comparison_table.md": "d032e8248ab1f50fd3f17a2e52784bed7a4559883c2dfbbb20f42835ab579c80",
+    "comparison_side_by_side.mp4": "efca73ff3c5a3f2e59c694440491ae66b8b940fb2dde8238b3bf303fd139b560",
+    "playback.json": "47a120490ab7358205acb9ad4e014412d8b86b2703698526ab1270513751c81a"
+  },
+  "curves_sha256": "c8f8b72dae03a4a893f3cc2e83e65482e942eca7fcaebbaf62917603c1fa45a1",
+  "omitted_solvers": []
+}

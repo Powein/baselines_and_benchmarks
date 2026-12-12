@@ -1,0 +1,126 @@
+{
+  "young_laplace_fold_mm": 1.4328899839975708,
+  "willett_rupture_mm": 1.4459283641879273,
+  "runs": [
+    {
+      "arm": "wet",
+      "run_id": "20261212T052147Z_c6ea4c25",
+      "case_sha256": "940b361a0c40dcb8400da55266ea24feefb1be2fd73be9be8327b3aaae66969f",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "accepted_segments": 360,
+      "min_segment_det_F": 0.9999999999999933,
+      "dt_s": 0.0002,
+      "relative_speed_m_s": 0.05,
+      "hold_mean_mN": 0.20784423770966978,
+      "spanning_at_release": true,
+      "switches": 1,
+      "status": "lost",
+      "loss_gap_mm": [
+        1.889999999999999,
+        1.899999999999999
+      ],
+      "components_after_loss": 2,
+      "work_uJ": 0.1401988011477293
+    },
+    {
+      "arm": "neutral",
+      "run_id": "20261212T052722Z_75f7b937",
+      "case_sha256": "c0da0e4616a4442072ef6f84f691277b8c83b0b55ac857e76a68d213d2110983",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "accepted_segments": 360,
+      "min_segment_det_F": 0.9999999999999933,
+      "dt_s": 0.0002,
+      "relative_speed_m_s": 0.05,
+      "hold_mean_mN": 0.09823167423869511,
+      "spanning_at_release": true,
+      "switches": 1,
+      "status": "lost",
+      "loss_gap_mm": [
+        2.519999999999995,
+        2.529999999999995
+      ],
+      "components_after_loss": 2,
+      "work_uJ": 0.20882283829445852
+    },
+    {
+      "arm": "zero_gamma",
+      "run_id": "20261212T053138Z_a99e74da",
+      "case_sha256": "b1fcb8915a88e7617a0152868c18bcec0a204d28ef37d19c93e4578bc1a6b467",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "accepted_segments": 360,
+      "min_segment_det_F": 0.9999999999999933,
+      "dt_s": 0.0002,
+      "relative_speed_m_s": 0.05,
+      "hold_mean_mN": 1.2044597080050911e-06,
+      "spanning_at_release": true,
+      "switches": 1,
+      "status": "lost",
+      "loss_gap_mm": [
+        1.3199999999999996,
+        1.3299999999999996
+      ],
+      "components_after_loss": 1,
+      "work_uJ": 9.403519514405883e-05
+    },
+    {
+      "arm": "half_dt",
+      "run_id": "20261212T052147Z_1025e1b1",
+      "case_sha256": "169fc0748eea82324ab77bbb327c4aa5d9ed1a693f142539d86a9e9cb016b021",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "accepted_segments": 720,
+      "min_segment_det_F": 0.9999999999999933,
+      "dt_s": 0.0001,
+      "relative_speed_m_s": 0.05,
+      "hold_mean_mN": 0.22193497730811257,
+      "spanning_at_release": true,
+      "switches": 1,
+      "status": "lost",
+      "loss_gap_mm": [
+        1.8449999999999966,
+        1.8499999999999963
+      ],
+      "components_after_loss": 2,
+      "work_uJ": 0.14632993958831728
+    },
+    {
+      "arm": "slower",
+      "run_id": "20261212T052851Z_ba87ef99",
+      "case_sha256": "83973b5913a9669c424c4f453c550204e17031a824f64de7d4f25215d734506d",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "accepted_segments": 600,
+      "min_segment_det_F": 0.9999999999999933,
+      "dt_s": 0.0002,
+      "relative_speed_m_s": 0.025,
+      "hold_mean_mN": 0.20784423770966978,
+      "spanning_at_release": true,
+      "switches": 1,
+      "status": "lost",
+      "loss_gap_mm": [
+        1.6749999999999976,
+        1.6799999999999975
+      ],
+      "components_after_loss": 2,
+      "work_uJ": 0.11544105454185843
+    }
+  ]
+}

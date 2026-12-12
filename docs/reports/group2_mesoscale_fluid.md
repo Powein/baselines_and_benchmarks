@@ -1,5 +1,7 @@
 # Group 2 · 中尺度液冠、绕球射流、双射流与水钟
 
+> 本报告保留液冠 10.5 ms、水钟 26.88 ms 的旧工况。现行套件分别为 84 ms 和 67.2 ms，水钟还改变了流出域。见[协议变更](../guides/benchmarks.md#实验协议与历史结果)及[新结果](extended_groups.md)。
+
 RTX 4090 上的 **17/17 个 base 臂跑满了各自的物理窗**，原生求解合计 **102.68 分钟**。液冠的脱离池水分量随张力与黏度明显变化，30° 与 130° 绕球臂的末态下部湿润率分别为 96.58% 和 15.30%，双射流标准水形成宽 9.11 mm 的混合液叶。水钟标准水出现穿孔，高张力臂的下缘虽有回拢，完整窗内仍未稳定闭合。[四例影片、图板和定量表](#影像与逐帧数据)
 
 ## 物理输入与分辨率
@@ -137,6 +139,8 @@ RTX 4090 上的 **17/17 个 base 臂跑满了各自的物理窗**，原生求解
 | 水钟 | [图板](group2_mesoscale/g2_water_bell/comparison_keyframes.png) | [曲线](group2_mesoscale/g2_water_bell/comparison_curves.png) | [CSV](group2_mesoscale/g2_water_bell/comparison_table.csv) | [逐臂](group2_mesoscale/g2_water_bell/native_diagnostics.csv) | [MP4](group2_mesoscale/g2_water_bell/comparison_side_by_side.mp4) | [校验](group2_mesoscale/g2_water_bell/video_check.json) |
 
 ## 复现
+
+以下命令对应[原始运行索引](group2_mesoscale/run_index.json)记录的物理参数版本（基准仓 `1f808d9`、求解器 `f0f0111`）。在当前分支执行会使用新工况。复核旧数据时按索引核对输入与程序指纹。
 
 从基准仓根目录运行，`bench` 来自项目虚拟环境。本次按核心对照优先顺序在一张卡上逐臂 `bench run`，再用 `bench compare` 对照核验套件收集完整臂。下面的 `suite run` 可直接完成同一套输入的求解、审计、测量和并排绘制。某臂触及求解预算后，`suite run` 继续其余臂，清单记录 `partial` 并以非零状态返回。只要各求解器的基准臂完整，图板和影片就收录它们共同跑满的臂，省略项列在比较清单中。
 

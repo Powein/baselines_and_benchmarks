@@ -4,7 +4,7 @@
 > 相关文档：[算例总目录与基线能力对比](benchmarks.md) · [运行与扩展手册](workflow.md) · [系统架构与 Benchmark IR v2](architecture.md)
 
 本文档聚焦四件具体的工程事：
-1. **外部基线怎么接**：明确要复现的 4 组外部求解器（SPlisHSPlasH、PolyFEM、PeriDyno、本地 CPS 仓库）分别如何安装、配置路径、封装成插件并做到同条件公平运行；
+1. **外部基线怎么接** 六组插件覆盖 SPlisHSPlasH、IPC Toolkit 法向黏附、PeriDyno 自由面、CPS、Probst 单相自由面与 Qiao 固定板润湿。完整 PolyFEM 仍为备选路线。
 2. **对比算例怎么选**：给每个外部基线先留好场景空位，说明大概配几个例子、从什么物理角度设计算例才能自然凸显优势而不显得刻意；
 3. **内部开关消融与分辨率加密怎么做**：梳理自己求解器内部开关对照（干态、关张力、去润湿差、刚体、黏度等）以及粗/中/细加密对比的常规配法；
 4. **怎么算做到位**：给出逐项可勾选的软件工程核对清单，帮助确保每组结果都能稳定复现、如实披露并放心进论文。
@@ -21,9 +21,11 @@
 sphandipc_bench/
 └── plugins/
     ├── splishsplash/          # 已完成：jeske23, akinci13
-    ├── polyfem/               # 待开发：sticky_ipc (Fang et al., IEEE TVCG 2024)
-    ├── peridyno/              # 待开发：peridyno_liu26 (Liu et al., SIGGRAPH 2026)
-    └── cps/                   # 待开发：cps_xie23 (Xie et al., SIGGRAPH 2023，对接本地仓库)
+    ├── sticky_ipc/            # sticky_ipc，Fang 等法向黏附子集
+    ├── peridyno/              # peridyno_liu26，Liu 等自由面 GPU 核
+    ├── qiao/                  # qiao26，规定接触角的固定板润湿
+    ├── probst/                # probst24_free，单相压力与表面张力
+    └── cps/                   # cps_xie23，Xie 等两相分裂及同方程控制
 ```
 
 每个插件建议按以下 6 条基本工程习惯来实现：
@@ -36,7 +38,7 @@ sphandipc_bench/
 
 ---
 
-### 1.2 四组外部基线接入规格
+### 1.2 外部基线接入规格
 
 #### 基线 1：`SPlisHSPlasH` — Jeske et al. (2023/2024) & Akinci et al. (2013)
 
@@ -49,11 +51,14 @@ sphandipc_bench/
 
 ---
 
-#### 基线 2：`PolyFEM` — Fang et al. (IEEE TVCG 2024, Sticky IPC)
+#### 基线 2 · Fang et al. (IEEE TVCG 2024, Sticky IPC)
 
 - **对应文献**：Yu Fang, Minchen Li, Yadi Cao, Xuan Li, Joshuah Wolper, Yin Yang, Chenfanfu Jiang. *Augmented Incremental Potential Contact for Sticky Interactions*. IEEE TVCG, Vol. 30, No. 8, pp. 5596–5608, 2024（DOI `10.1109/TVCG.2023.3295656`）。
 - **上游代码**：`https://github.com/polyfem/polyfem`（集成 `https://github.com/ipc-sim/ipc-toolkit` 的法向/切向黏附势）。
-- **当前状态**：**待实现（核心软体侧外部基线）**。
+- [法向黏附实跑报告](../reports/baseline_sticky_ipc.md) 使用 [IPC Toolkit 插件](../../plugins/sticky_ipc/)，`SPHBENCH_STICKY_PYTHON` 指向独立环境。显式输入 `external_baselines.ipctk.sticky_ipc` 的 `eps_c`、`dhat_p`、`dhat_a`，可另设 `adhesion_set`、`between_bodies`、`newton_tol`。已用于干态 P1 球和夹持双片。下文保留完整 PolyFEM 集成的原始规划，当前插件未覆盖切向黏附或 PolyFEM 驱动。
+
+##### 后续可选的 PolyFEM 路线
+
 - **插件设计与部署**：
   - 目录与入口：`plugins/polyfem/`，注册 `solver_id = "sticky_ipc"`。
   - **首选运行方式（独立二进制）**：调用预编译或本地编译的 `PolyFEM_bin`（Windows 为 `PolyFEM_bin.exe`，可从 PolyFEM GitHub Actions 下载对应平台产物或本地 CMake 编译），通过 `SPHBENCH_POLYFEM_BIN` 或 `local_paths.json` 中的 `polyfem_bin` 配置。优势是不污染 Python 环境，Windows/Linux 通用。
@@ -76,7 +81,7 @@ sphandipc_bench/
       }
     }
     ```
-  - **公平性建议**：正式对比尽量不要只跑单组随手填的黏附参数，建议对 Sticky IPC 做**低 / 中 / 高几档 `adhesion_strength`（及合理范围的 `dhat_a`）参数扫描**，说明无论怎么调大假胶水强度，都无法复现真实液体的液桥拉丝、断桥留液与质量转移，提前回应“把对手参数调弱”的质疑。
+  - 正式对比保留零黏附臂，并给出多档黏附强度和作用范围、对应的吸引压力及步长敏感性。在相同固体网格和物理窗口上比较回弹、压缩和分离时刻。干态不定义液桥与残液质量，记录为 `N/A`。中止窗口单列。
 - **输出转换与能力声明**：
   - 从 PolyFEM 输出的逐帧 VTU/MESH/节点位移序列提取全部固体节点位置（及可选速度），按 `write_trajectory` 写入 `standard_trajectory/`（`counts.liquid_slots = 0`）。
   - `capabilities()`：`fluid=False, rigid_fixed=True, elastic=True, p2p0=False, wetting=False, prescribed_contact_angle=False, prescribed_supports=True, applied_loads=True, emitter_outflow=False, native_audit=False, continuous_ccd=False, density=False, velocities=True, peak_vram=False`（若 PolyFEM 导出自身 IPC 审计日志，可在 `native_raw/` 留档，框架侧默认运行线性四面体端点 `det F` 检查）。
@@ -90,38 +95,31 @@ sphandipc_bench/
 
 - **对应文献**：Shusen Liu, Yuzhong Guo, Lixin Ren, Ying Qiao, Xiaowei He. *A Nonlocal Unified Variational Framework for Free Surface Flows*. ACM SIGGRAPH 2026（DOI `10.1145/3799902.3811196`）。
 - **上游代码**：`https://github.com/peridyno/peridyno`（C++/CUDA）。
-- **当前状态**：**待实现（2026 最新自由面粒子变分流体基线）**。
-- **插件设计与部署**：
-  - 目录与入口：`plugins/peridyno/`，注册 `solver_id = "peridyno_liu26"`。
-  - 编译并锁定上游仓库特定 commit SHA（将构建参数与 commit 记录在后续报告的 `PROVENANCE.md` 中），通过 `SPHBENCH_PERIDYNO_BIN` 或 `local_paths.json` 中的 `peridyno_bin` 指向独立无界面 CLI 驱动可执行文件（或 Python 入口 `SPHBENCH_PERIDYNO_PYTHON`）。
-- **输入转换规范**：
-  - 仅接收纯自由面流体（或 PeriDyno 原生支持的简单刚壁）算例；遇到四面体软体、涂层接触角或不支持的发射/流出时直接报错提示。
-  - 从 IR v2 导出初始粒子位置、初速、粒距 `dx`、参考密度 `rho0`、重力与总物理时钟；表面张力与体/剪黏度等上游特有参数在算例的 `external_baselines.peridyno.peridyno_liu26` 显式声明并记录到 `parameter_mapping.json`。
-- **输出转换与能力声明**：
-  - 逐帧读取 PeriDyno 导出的粒子位置（及可选速度、密度）写入 `standard_trajectory/`，同时记录 GPU 峰值显存（如 CLI 可采集）或 CPU 峰值内存到 `cost.json`。
-  - `capabilities()`：`fluid=True, rigid_fixed=True, elastic=False, p2p0=False, wetting=False, prescribed_contact_angle=False, prescribed_supports=False, applied_loads=False, emitter_outflow=False, native_audit=False, continuous_ccd=False, density=False, velocities=True, peak_vram=True`（若不支持显存统计则填 `False`）。
-- **对比定位**：用于自由面强表面张力/高黏度流体对比，说明咱们在纯自由面粒子动力学上与 2026 最新单步变分方法可比，同时凸显对方不具备三维软体 FEM、涂层接触角和 IPC 无穿透能力。
+- [两档方块变球实跑报告](../reports/baseline_peridyno_liu26.md) 给出 [插件](../../plugins/peridyno/) 构建与复跑命令。通过 `SPHBENCH_PERIDYNO_BIN` 和 `SPHBENCH_PERIDYNO_PROFILE` 选择无界面驱动与原生参数。也可在 IR 的 `external_baselines.peridyno.peridyno_liu26` 显式提供参数。
+- 当前分支支持单阶段等质量纯流体，按上游提交定点提取 CUDA 核。可测形态、密度与速度，尚无黏度、张力的 SI 等效标定。外部立方体探针禁用主求解器专有压强和表面能。没有固体几何时 CCD 和翻转记 N/A。
 
 ---
 
 #### 基线 4：`CPS` — Xie et al. (SIGGRAPH 2023，本地已复现仓库)
 
 - **对应文献**：Tianyi Xie, Minchen Li, Yin Yang, Chenfanfu Jiang. *A Contact Proxy Splitting Method for Lagrangian Solid-Fluid Coupling*. ACM TOG (SIGGRAPH 2023), Vol. 42, No. 4, Art. 122（DOI `10.1145/3592115`）。
-- **代码来源**：**对接负责人本机已独立复现的 CPS 代码仓库**（不将 CPS 源码直接合入 `sphandipc_bench`，保持仓库独立）。
-- **当前状态**：**待对接本地仓库**。
-- **插件设计与部署**：
-  - 目录与入口：`plugins/cps/`，注册 `solver_id = "cps_xie23"`。
-  - 路径配置：通过 `SPHBENCH_CPS_BIN`（或 `local_paths.json` 中的 `cps_bin`）指向本地 CPS 仓库构建的可执行程序或启动脚本；可选 `SPHBENCH_CPS_REPO` 记录源码目录以便 `check_available()` 自动采集 commit SHA 和干净状态。
-- **输入转换与对齐要求（接入时与本地仓库核对后补齐具体字段）**：
-  - 原样输入与 `sphipc_cuda` 相同的初始流体粒子（保持 `initial_liquid_sha256` 一致）与 P1 四面体网格（保持 `solids_sha256` 一致）、材料弹性参数（`young_Pa`、`poisson`、`density_kg_m3`）、流体参考密度 `rho0`、黏度、重力、边界驱动轨迹、外层步长与观察窗。
-  - 套件对比中双方使用同网格 P1 臂对齐。
-  - 记录本地 CPS 的 SPH 压力刚度/状态方程、代理接触分裂步长、IPC `dhat` / 刚度等配置于 `native_raw/parameter_mapping.json`，保证复查透明。
-- **输出转换与能力声明**：
-  - 逐帧读回流体粒子与四面体节点位置（及可选速度、密度）写入 `standard_trajectory/`，并保存墙钟与峰值内存/显存到 `cost.json`。
-  - `capabilities()`：`fluid=True, rigid_fixed=True, elastic=True, p2p0=False, wetting=False, prescribed_contact_angle=False, prescribed_supports=True, applied_loads=True, emitter_outflow=False, native_audit=False, continuous_ccd=False, density=True, velocities=True, peak_vram=False`（按本地 CPS 实际支持的发射、GPU 显存与 CCD 审计能力如实更新对应项）。
-- **对比定位**：展示同样具备 SPH + FEM + IPC 无穿透底座时，“无表面张力/无亲疏水润湿 + 接触代理时间分裂”与“含变形壁面润湿 + 单步无分裂联合隐式”在大变形软体上的物理差异（挂液、残液归属、液桥粘连、毛细驱动形变）与步长/耦合稳定性差异。
+- [双软片与挡板实测](../reports/baseline_cps_xie23.md) 包含原文核对、[插件](../../plugins/cps/) 重建与复跑步骤、检查点一致性、分辨率和步长复核。构建脚本从给定的历史提交另建副本，只补基准 I/O 与外帧调度。通过 `SPHBENCH_CPS_BIN`、`SPHBENCH_CPS_REPO` 指向程序与源码，另需现行 CPU 程序作几何回放。
+- 输入为固定粒子集合、P1 软体或固定壁、重力和静止支承。必须显式选择零表面张力臂，移动夹持、施加载荷、动态发射或流出不受支持。双边体积势、黏性校正和接触积分的差异详见运行映射。共享输入指纹不能单独证明本构相同。
+- 用 `cps_xie23` 和 `cps_joint_control` 在旧方程内隔离两相分裂，另列 `cps_xie23_cfl` 的子步结果与 `cps_xie23_psd` 的投影结果。以当前方法的零张力臂和亲水臂隔离表面能与润湿。固定步和 CFL 两条原始代理中止记录均予保留。
 
 ---
+
+#### 基线 5 · Probst 与 Teschner 的单相自由面
+
+用 [probst24_free](../reports/baseline_probst24.md) 比较初始方块收圆、压力与密度。两档固定 SI 张力，分别关闭张力并减半步长。报告需披露有效面积、压力投影与停止条件。当前实现未覆盖该论文的摩擦、固壁和粒子弹性分支。
+
+#### 基线 6 · Qiao 等的固定板润湿
+
+用 [qiao26](../reports/baseline_qiao26.md) 同时控制液量、重力、给定平衡角和表面张力。分别报告表观角、液滴高度与相对静态解的质量分布偏差。越界停步或末帧无近壁样本时保留状态和有效覆盖时长。
+
+#### 其他证据
+
+[液桥吸力与断桥](../reports/baseline_bridge_reference.md)用于固定间隙的力学核验。[libWetCloth](../reports/baseline_wetcloth_fei18.md)保留作者原生离散，考察薄布吸液。两类实验均不列入同 IR 求解器性能表。各组可支持的结论见[证据表](../reports/baseline_evidence.md)。
 
 ## 2. 对比算例选型思路与场景分配空位
 
@@ -130,18 +128,18 @@ sphandipc_bench/
 ### 2.1 避免“刻意造假（non-contrived）”的四条选例原则
 
 1. **现象源于日常真实物理，不设偏门陷阱**：不为了放大对手弱点去捏造反常识几何或极端病态初态；每个场景都应是一眼能看懂的自然物理现象（如液滴合并、射流冲软体、湿球碰撞粘连、水桥拉弯柔顺结构、海绵吸水挤水）。
-2. **让对手跑在它最擅长的合理条件上**：给对手调好稳定步长与合理参数（Sticky IPC 做多档黏附强度扫描；Jeske23 沿用其论文复现参数或标定锚点；CPS 与我们用同网格同材料同初始条件），不靠“饿死步长”或“调弱参数”赢对比。
+2. **记录各方法适用的时间步与参数**。Sticky IPC 做多档黏附强度扫描，Jeske23 沿用论文复现参数或标定锚点，CPS 使用共同的网格、材料数组和初始条件，另列 CFL 与固定步结果。跨模型逐项披露本构和参数标度差异。
 3. **每类对手只打最核心的一到两个问题，不凑数**：外部对比算例重精不重多。建议 **4 组外部基线合计对应 5–7 个干净有力的代表场景**，确保每个图都能在正文讲透机理、配齐定量曲线。
 4. **对比失败或能力边界如实呈现**：对手没有流体质量或接触角定义时，相关指标统一写 `N/A`，不拿“我们有水、对方没水”硬算残液误差；重点对比双方**都有清晰物理定义**的共同观测量（如软体位移/恢复系数、界面形态、分离/粘连状态切换、自接触是否穿透翻转、墙钟与显存）。
 
-### 2.2 四类对比方向与场景空位表（待场景设计阶段填实）
+### 2.2 四类对比方向与已选算例
 
 | 对比方向与目标对手 | 建议例数 | 从什么角度设计/选算例最能自然凸显优势 | 已具备的现成基础 | 场景槽位（待锁定） | 计划观察的核心共同量与差异量 |
 |---|---:|---|---|---|---|
 | **方向 A · 刚壁/中尺度流体表面张力与润湿**<br>对手：`jeske23`、`akinci13` | 3–4 例（已有） | 验证咱们在纯流体和刚壁润湿上达到成熟 SPH 专用求解器的同级水准，同时展示基于物理量 γ, θ 的跨尺度参数透明性（无需为每个场景重调经验边界系数）。 | 已有 `jeske_sessile_calibration`、`jeske_covered_sphere`、`jeske_fluid_chain`、`jeske_water_bell` | **已基本封口**（视需要决定是否补 `standard` 同窗） | 接触角标定、包球尾流连通性、液叶展宽、水钟收缩、0 穿透复核、墙钟 |
-| **方向 B · 自由面强表面张力与高黏度变分流体**<br>对手：`peridyno_liu26` | 1–2 例 | 选最纯粹的自由面强表面张力/高黏度动力学场景（如自由液滴合并、方块变球或自由双射流），客观证明咱们的单步联合隐式求解器在纯自由面流体上不弱于 2026 最新变分粒子法；随后顺理成章转入对方做不到的三维软体润湿与自接触场景。 | 已有 `g1_cube_to_sphere`、`g1_droplet_coalescence`、`g2_colliding_jets` 可直接候选 | `[待填 Slot B-1]`<br>`[待填 Slot B-2（可选）]` | 球度/惯性轴比、液颈生长半径、Laplace 压差、形态平滑度、墙钟与显存 |
-| **方向 C · 湿软体粘连与毛细拉合 vs 纯固体假胶水**<br>对手：`sticky_ipc`（PolyFEM，多档扫描） | 2 例 | 选**两个软体靠中间一层真实液膜/液桥产生粘连、吸合或拉扯**的场景：展示 Sticky IPC 只能在接触距离内靠固定阈值硬粘（无液桥拉丝断滴、无黏度/液量依赖、无法把水留给亲水侧），而真实液体自然实现“薄液弹开 vs 稠液拉丝粘住”或“液桥拉弯软体并断桥留液”。 | 已有 `g3_wet_soft_balls_collision` 高度契合第 1 例；第 2 例留给未来 Group 4 弹毛细/多软球场景 | `[待填 Slot C-1]`（强候选：`g3_wet_soft_balls_collision`）<br>`[待填 Slot C-2]`（留给 Group 4 软体湿粘/毛细吸合） | 碰撞恢复系数/最小间距/黏连与否、软体尖端位移、0 穿透/0 翻转（双方共同）；液桥寿命与残液归属（本文独有，对方标 `N/A`） |
-| **方向 D · 大变形流固 IPC：无表面张力/时间分裂 vs 润湿/单步联合**<br>对手：`cps_xie23`（本地仓库） | 2 例 | 选**流固耦合强烈、表面张力和润湿能实质改写软体受力或变形**的场景：1 个高速/复杂几何流固冲击或高压缩海绵排液场景 + 1 个由毛细/润湿主导宏观软体变形的双向弹毛细场景；直观展示去掉表面张力与润湿后，挂水、储水、拖拽挠度或毛细吸合完全消失，同时对比时间分裂与单步联合隐式的耦合稳定性与步长表现。 | 已有 `g3_armadillo_water_jet`、`g3_armadillo_dip_lift`、`g4_sponge_squeeze` 可选其一；另留 1 槽给 Group 4 双向弹毛细场景 | `[待填 Slot D-1]`（强候选：Group 3/4 已有软体场景其一）<br>`[待填 Slot D-2]`（留给 Group 4 双向弹毛细主导场景） | 软体最大挠度/形变、孔内或壁面滞留水量、流体冲量、最大稳定步长与拒步率、0/0/0 几何审计 |
+| **方向 B · 自由面流体** | 1–2 例 | 先比较形态和密度，再做材料标定 | 方块变球 | [g1_cube_to_sphere](../reports/baseline_peridyno_liu26.md) | 球度、惯性轴比、峰值密度、步长和粒距敏感性 |
+| **方向 C · 软体碰撞与黏附** | 1–2 例 | 以干态和法向黏附扫描建立对照，湿态另测桥质量 | 同网格双球 | [g3_wet_soft_balls_collision](../reports/baseline_sticky_ipc.md) | 恢复系数、分离、固固 CCD 和翻转。无液体时残液量记 N/A |
+| **方向 D · CPS 两相与联合求解** | 2 例 | 以旧方程的两相和联合解测分裂效应，再以当前求解器的润湿开关测液桥驱动 | 挡板冲击与双片吸合 | [g3_dam_baffle、g3_elastocapillary_clumping](../reports/baseline_cps_xie23.md) | 挠度、尖端距、桥质量、接触时刻、实际覆盖时长和连续几何审计 |
 
 ---
 

@@ -1,0 +1,111 @@
+{
+  "builds": {
+    "clean": {
+      "version": {
+        "version": "0.1.0",
+        "git_commit": "e9e4f94ea06682043487a47547cd84483034333b",
+        "source_state": "clean",
+        "build_type": "Release",
+        "compiler": "GNU 16.2.0",
+        "direction_ccd_iterations": 4096,
+        "interface_requested": false,
+        "precision": "double",
+        "solver_id": "next_host",
+        "backend": "cpu",
+        "device": "host CPU"
+      },
+      "sha256": "246dd26458b8dd0cc759f053f656eab586711a6fcd4f6d0905cc94a5fe15ca91"
+    },
+    "trace": {
+      "version": {
+        "version": "0.1.0",
+        "git_commit": "e9e4f94ea06682043487a47547cd84483034333b",
+        "source_state": "dirty",
+        "build_type": "Release",
+        "compiler": "GNU 16.2.0",
+        "direction_ccd_iterations": 4096,
+        "interface_requested": false,
+        "precision": "double",
+        "solver_id": "next_host",
+        "backend": "cpu",
+        "device": "host CPU"
+      },
+      "sha256": "0bf4181821dbf75053fcaac8d3b973f401acd7ae3c26e63172492026610837a8"
+    }
+  },
+  "environment": {
+    "SPHIPC_CCD_MODE": "bounded",
+    "SPHIPC_INTERFACE": "0"
+  },
+  "case": "InterfacePlate/sweep",
+  "input_hash": "aafebf25cb2e813213ad064bd29a88b00cace12e64a862e46416021ff3a14aba",
+  "recipe_sha256": {
+    "adapter.txt": "b91a2eb7c0440b6fb8732bd3e11a0633d57ae313f2b14bc89a646dccc28942ed",
+    "marker_ids.txt": "316afe8ca89e0d3d96ed3903c39bc73aae3345f265881b4342e2ab5868cd94cb",
+    "physics.ini": "fb5649be43a4f5ba479d4dc15d6e61571501afaea04312caeda0d0c1df78bf43"
+  },
+  "steps": 48,
+  "duration_s": 0.024,
+  "liquid_particles": 128,
+  "tet_count": 4608,
+  "active_steps": {
+    "proxy_terms": 48,
+    "sf_movable_terms": 48
+  },
+  "non_timing_values_identical": true,
+  "common_table_digests": {
+    "body_observations.csv": {
+      "rows": 96,
+      "sha256": "fd116156b03eda9e3c4e2a896cee4a58f6d91d292fd4d777a526c458e84c602a"
+    },
+    "linear_solves.csv": {
+      "rows": 291,
+      "sha256": "7b953d09403ae1b9ae645cc95bd8bae7ff8e48bc4e330f6adce80d95ccd28bcd"
+    },
+    "markers.csv": {
+      "rows": 144,
+      "sha256": "2cea5af42cb3f9586ca81220e37e6fd3a4bcb2fa24d22324e9701ab23b68618a"
+    },
+    "next_schur.csv": {
+      "rows": 243,
+      "sha256": "ef654d9198bd9bba08918db27774253d85d9e13260bec20e720eef9faefdaa76"
+    },
+    "quality.csv": {
+      "rows": 48,
+      "sha256": "7b27a0bc4af54a0e4430a630809868c5f53ebd67916f4ff42d140451e991423b"
+    },
+    "residuals.csv": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "steps.csv": {
+      "rows": 48,
+      "sha256": "ef5763c6cfdf30de790c7c8356a3da213b104aceca2db3bd26e4f5a91104e2c4"
+    }
+  },
+  "checkpoint_steps": [
+    0,
+    4,
+    9,
+    14,
+    19,
+    24,
+    28,
+    33,
+    38,
+    43,
+    48
+  ],
+  "checkpoint_x_v_byte_identical": true,
+  "checkpoint_x_v_sha256": "a8a613a4303f3a826083a9b7aa7600a775c3d3562603557aa48852e5d7439f23",
+  "trace_x_v_match_at_saved_steps": true,
+  "accepted_x_sha256": "bc612b34350a5d06d4daeec9fef5af324afc98ed931aee905a1e9041f82b7d4f",
+  "accepted_rho_sha256": "152e8d6ac698a2961701291f9ea1735a135d62d623ca9ccb73d96d6d3d69b91e",
+  "fluid_mass": {
+    "initial_kg": 0.17036799999999994,
+    "final_kg": 0.17036799999999994,
+    "max_particle_change_kg": 0
+  },
+  "density_samples": 6144,
+  "density_max_abs_error_kg_m3": 9.094947017729282e-13
+}

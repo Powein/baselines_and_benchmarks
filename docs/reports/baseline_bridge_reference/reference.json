@@ -1,0 +1,543 @@
+{
+  "case": "g3_wet_soft_balls_collision",
+  "inventory": [
+    {
+      "arm": "thin_liquid",
+      "resolution": "base",
+      "hashes": {
+        "solids_sha256": "f9a096e8f46ae9497860f9c5cf9b9dbcf5b796db12600a601863445326b96b1a",
+        "initial_liquid_sha256": "03b8b0ff07f1f3ed939ef87587f25035f4035d2fbe73b7052b6cb684f94a9206"
+      },
+      "particles": 3916,
+      "radius_m": 0.003,
+      "young_Pa": 3200.0,
+      "gamma_N_m": 0.072,
+      "theta_deg": 30.0,
+      "gap_m": 0.0025000000000000005,
+      "speed_m_s": 1.5,
+      "rho_kg_m3": 1000.0,
+      "nu_m2_s": 1e-05,
+      "dx_m": 0.0004,
+      "volume_m3": 2.444957049026873e-07,
+      "volume_over_R3": 9.055396477877306,
+      "particle_volume_m3": 6.243506253899063e-11,
+      "We_R": 93.75,
+      "Ca": 0.20833333333333334,
+      "gamma_over_ER": 0.0075,
+      "eligible_static_bridge": false
+    },
+    {
+      "arm": "thin_liquid",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "663a92136ff42112f4fefbd246d151db3fde316db2662b98114b88b556ffe009",
+        "initial_liquid_sha256": "7cef9e9a0755c8820c5df94a9f1b3ebd5b61cd5e5d1e004deb3add74090eb632"
+      },
+      "particles": 22820,
+      "radius_m": 0.003,
+      "young_Pa": 3200.0,
+      "gamma_N_m": 0.072,
+      "theta_deg": 30.0,
+      "gap_m": 0.0025000000000000005,
+      "speed_m_s": 1.5,
+      "rho_kg_m3": 1000.0,
+      "nu_m2_s": 1e-05,
+      "dx_m": 0.000215,
+      "volume_m3": 2.3090085028827093e-07,
+      "volume_over_R3": 8.551883344010035,
+      "particle_volume_m3": 1.0118354526216956e-11,
+      "We_R": 93.75,
+      "Ca": 0.20833333333333334,
+      "gamma_over_ER": 0.0075,
+      "eligible_static_bridge": false
+    },
+    {
+      "arm": "thin_liquid",
+      "resolution": "fine",
+      "hashes": {
+        "solids_sha256": "cd5805bdf803a1b9f40a9d44d0a7f06a7c384696091d8a05f73f3dc277dd51fe",
+        "initial_liquid_sha256": "a6eda190080bb3258cfe0105af2ed791fd68b5cbe0b5ad83fd9f922bd32cdc18"
+      },
+      "particles": 33360,
+      "radius_m": 0.003,
+      "young_Pa": 3200.0,
+      "gamma_N_m": 0.072,
+      "theta_deg": 30.0,
+      "gap_m": 0.0025000000000000005,
+      "speed_m_s": 1.5,
+      "rho_kg_m3": 1000.0,
+      "nu_m2_s": 1e-05,
+      "dx_m": 0.00019,
+      "volume_m3": 2.290936432238073e-07,
+      "volume_over_R3": 8.4849497490299,
+      "particle_volume_m3": 6.8673154443587325e-12,
+      "We_R": 93.75,
+      "Ca": 0.20833333333333334,
+      "gamma_over_ER": 0.0075,
+      "eligible_static_bridge": false
+    },
+    {
+      "arm": "thick_liquid",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "663a92136ff42112f4fefbd246d151db3fde316db2662b98114b88b556ffe009",
+        "initial_liquid_sha256": "7cef9e9a0755c8820c5df94a9f1b3ebd5b61cd5e5d1e004deb3add74090eb632"
+      },
+      "particles": 22820,
+      "radius_m": 0.003,
+      "young_Pa": 3200.0,
+      "gamma_N_m": 0.072,
+      "theta_deg": 30.0,
+      "gap_m": 0.0025000000000000005,
+      "speed_m_s": 1.5,
+      "rho_kg_m3": 1000.0,
+      "nu_m2_s": 0.001,
+      "dx_m": 0.000215,
+      "volume_m3": 2.3090085028827093e-07,
+      "volume_over_R3": 8.551883344010035,
+      "particle_volume_m3": 1.0118354526216956e-11,
+      "We_R": 93.75,
+      "Ca": 20.833333333333336,
+      "gamma_over_ER": 0.0075,
+      "eligible_static_bridge": false
+    },
+    {
+      "arm": "no_wetting",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "663a92136ff42112f4fefbd246d151db3fde316db2662b98114b88b556ffe009",
+        "initial_liquid_sha256": "7cef9e9a0755c8820c5df94a9f1b3ebd5b61cd5e5d1e004deb3add74090eb632"
+      },
+      "particles": 22820,
+      "radius_m": 0.003,
+      "young_Pa": 3200.0,
+      "gamma_N_m": 0.072,
+      "theta_deg": 90.0,
+      "gap_m": 0.0025000000000000005,
+      "speed_m_s": 1.5,
+      "rho_kg_m3": 1000.0,
+      "nu_m2_s": 1e-05,
+      "dx_m": 0.000215,
+      "volume_m3": 2.3090085028827093e-07,
+      "volume_over_R3": 8.551883344010035,
+      "particle_volume_m3": 1.0118354526216956e-11,
+      "We_R": 93.75,
+      "Ca": 0.20833333333333334,
+      "gamma_over_ER": 0.0075,
+      "eligible_static_bridge": false
+    }
+  ],
+  "collision_endpoints": [
+    {
+      "run_id": "20261204T061925Z_5b3135da",
+      "solver": "sphipc_cuda",
+      "case_sha256": "79e7da3bed2e14960917648e9b8629cc79029a7d6919d3ed99ff3cbd4da937b0",
+      "executable_sha256": "145abf998d4e2e9d3e057e35ed3d549e04f0c112ec381562e7e21cf696172cd9",
+      "resolution": "standard",
+      "arm": "thin_liquid",
+      "time_s": 0.018000000000000002,
+      "eligible_static_bridge": false,
+      "axial_skin_gap_m": 0.003560356498663532,
+      "relative_velocity_m_s": 0.4224090482593767,
+      "film_bridge": 1,
+      "bridge_mass_kg": 5.6956217628075244e-05
+    },
+    {
+      "run_id": "20261204T061924Z_1d27407e",
+      "solver": "sphipc_cuda",
+      "case_sha256": "820dd446b22ff7a3e75d32e85dc107533e877d2a4f4956528437094cec1ded67",
+      "executable_sha256": "145abf998d4e2e9d3e057e35ed3d549e04f0c112ec381562e7e21cf696172cd9",
+      "resolution": "standard",
+      "arm": "thick_liquid",
+      "time_s": 0.018000000000000002,
+      "eligible_static_bridge": false,
+      "axial_skin_gap_m": 0.0005546392082704962,
+      "relative_velocity_m_s": -0.0811846812540633,
+      "film_bridge": 1,
+      "bridge_mass_kg": 1.9386767272231692e-05
+    },
+    {
+      "run_id": "20261204T062610Z_981e449a",
+      "solver": "sphipc_cuda",
+      "case_sha256": "3d37da3e1f9d171b7fa4d210cc086903965085497c54aaa05ddf26dfebca63f8",
+      "executable_sha256": "145abf998d4e2e9d3e057e35ed3d549e04f0c112ec381562e7e21cf696172cd9",
+      "resolution": "standard",
+      "arm": "no_wetting",
+      "time_s": 0.018000000000000002,
+      "eligible_static_bridge": false,
+      "axial_skin_gap_m": 0.003934884701345074,
+      "relative_velocity_m_s": 0.49542110503536313,
+      "film_bridge": 1,
+      "bridge_mass_kg": 5.819065688027371e-05
+    }
+  ],
+  "fixed_holds": [
+    {
+      "run_id": "20261212T025935Z_5610d768",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "time_s": 0.023999999999999966,
+      "outer_dt_s": 0.0002,
+      "particles": 128,
+      "dx_m": 0.000215,
+      "radius_m": 0.003,
+      "volume_m3": 1.35e-09,
+      "gap_m": 0.0008599999999999997,
+      "young_laplace_N": 0.0002628195162633021,
+      "willett_N": 0.00018208236378156774,
+      "bagheri_N": 0.00025226083739739234,
+      "tail_frames": 30,
+      "tail_spanning_frames": 30,
+      "tail_single_component_frames": 30,
+      "previous_mean_N": 0.00020803906807168393,
+      "tail_mean_N": 0.00020784423770966976,
+      "tail_difference_vs_yl_percent": -20.917502373969864,
+      "tail_std_N": 1.022959696932187e-07,
+      "tail_max_speed_m_s": 0.011196382971756704,
+      "tail_rms_speed_m_s": 0.001832537939566079,
+      "tail_We_R": 0.00013992480416454546,
+      "tail_Ca": 0.00025451915827306656,
+      "tail_force_imbalance_N": 2.5743688242472183e-07
+    },
+    {
+      "run_id": "20261212T025940Z_30455a35",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "4f1915275e610dce36d8630467d7fdb182ba560a1c7702e00ee0f5bfcf477a96",
+        "initial_liquid_sha256": "48aae365d53c5f7ab78a0d751f8b21368cb951fd7bb4677ad00c80c3f11d4593"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "time_s": 0.023999999999999966,
+      "outer_dt_s": 0.0002,
+      "particles": 125,
+      "dx_m": 0.000215,
+      "radius_m": 0.003,
+      "volume_m3": 1.3499999999999997e-09,
+      "gap_m": 0.0010749999999999996,
+      "young_laplace_N": 0.00020464809724200577,
+      "willett_N": 0.00012911901447758436,
+      "bagheri_N": 0.00019397148337282224,
+      "tail_frames": 30,
+      "tail_spanning_frames": 30,
+      "tail_single_component_frames": 30,
+      "previous_mean_N": 0.00019472849590438992,
+      "tail_mean_N": 0.00019464141667919723,
+      "tail_difference_vs_yl_percent": -4.889701247002154,
+      "tail_std_N": 1.0686650400316866e-07,
+      "tail_max_speed_m_s": 0.01132179022546752,
+      "tail_rms_speed_m_s": 0.002611601431074739,
+      "tail_We_R": 0.0002841859181163178,
+      "tail_Ca": 0.00036272242098260273,
+      "tail_force_imbalance_N": 2.375793670770913e-08
+    },
+    {
+      "run_id": "20261212T030116Z_159f8cc3",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "52aa9d306488ed2fe25f3b599927b5d5761735abbf88043e329a68e834fe19d4",
+        "initial_liquid_sha256": "805bf86ec26e288622ed8319383577bcc3ca2bfafd37d4e5fbe89d3115281ef5"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "time_s": 0.023999999999999966,
+      "outer_dt_s": 0.0002,
+      "particles": 135,
+      "dx_m": 0.000215,
+      "radius_m": 0.003,
+      "volume_m3": 1.3499999999999997e-09,
+      "gap_m": 0.0006449999999999997,
+      "young_laplace_N": 0.00034816921097728594,
+      "willett_N": 0.0002720173466120148,
+      "bagheri_N": 0.00033986537034384404,
+      "tail_frames": 30,
+      "tail_spanning_frames": 30,
+      "tail_single_component_frames": 30,
+      "previous_mean_N": 0.00030753738724103387,
+      "tail_mean_N": 0.0003077166127836146,
+      "tail_difference_vs_yl_percent": -11.618660386460888,
+      "tail_std_N": 1.853247958126867e-06,
+      "tail_max_speed_m_s": 0.06168748808328523,
+      "tail_rms_speed_m_s": 0.011088111380430105,
+      "tail_We_R": 0.005122758916034318,
+      "tail_Ca": 0.0015400154695041815,
+      "tail_force_imbalance_N": 8.931595250901521e-07
+    },
+    {
+      "run_id": "20261212T030150Z_43d91415",
+      "resolution": "standard",
+      "hashes": {
+        "solids_sha256": "ab964eee8937e3d4ecb76c47cc274bdecc42534ef8ab849a001f85ecffaeae1d",
+        "initial_liquid_sha256": "21c1f20543bf9e2012c06585766f117249882707bcdd6cb4e12e3a934cc56da2"
+      },
+      "executable_sha256": "d8e0c14e2f680e22c125f3b426c86fbddba5684e3f468a35d06aeace30aad8f1",
+      "time_s": 0.02399999999999991,
+      "outer_dt_s": 0.0001,
+      "particles": 128,
+      "dx_m": 0.000215,
+      "radius_m": 0.003,
+      "volume_m3": 1.35e-09,
+      "gap_m": 0.0008599999999999997,
+      "young_laplace_N": 0.0002628195162633021,
+      "willett_N": 0.00018208236378156774,
+      "bagheri_N": 0.00025226083739739234,
+      "tail_frames": 60,
+      "tail_spanning_frames": 60,
+      "tail_single_component_frames": 60,
+      "previous_mean_N": 0.00022192553807755938,
+      "tail_mean_N": 0.0002219349773081126,
+      "tail_difference_vs_yl_percent": -15.556127465903213,
+      "tail_std_N": 1.3244907826140479e-06,
+      "tail_max_speed_m_s": 0.08442694033579426,
+      "tail_rms_speed_m_s": 0.007750637406231088,
+      "tail_We_R": 0.0025030158417861906,
+      "tail_Ca": 0.0010764774175320956,
+      "tail_force_imbalance_N": 4.547523703831748e-06
+    }
+  ],
+  "isolated": {
+    "reference_arm": "thin_liquid",
+    "resolution": "standard",
+    "gap_samples": 37,
+    "max_common_gap_fraction": 0.9,
+    "predictions": [
+      {
+        "volume_over_R3": 0.001,
+        "volume_m3": 2.7e-11,
+        "fold_m": 0.0003733802801818009,
+        "rupture_m": 0.0003823252145031424,
+        "rupture_error_percent": 2.3956632945334233,
+        "neck_diameter_at_fold_m": 0.00014736974905114772,
+        "contact_N": {
+          "young_laplace": 0.0010811696007793302,
+          "willett": 0.0011753419880237731,
+          "bagheri": 0.001061994644378384
+        },
+        "half_common_gap_m": 0.00018669014009090046,
+        "half_common_gap_N": {
+          "young_laplace": 0.000118549247777416,
+          "willett": 9.220011512375708e-05,
+          "bagheri": 0.00011529837438148491
+        },
+        "errors_vs_yl": {
+          "willett": {
+            "mae_N": 2.7219269603134635e-05,
+            "rmse_N": 3.146178605618114e-05,
+            "mape_percent": 19.049144824903212
+          },
+          "bagheri": {
+            "mae_N": 5.6182148176528554e-06,
+            "rmse_N": 7.782812258733251e-06,
+            "mape_percent": 3.6316184021031455
+          }
+        },
+        "sampling": {
+          "base": {
+            "equivalent_particles": 0.4324493145680527,
+            "fold_neck_diameter_over_dx": 0.36842437262786926
+          },
+          "standard": {
+            "equivalent_particles": 2.6684180644236375,
+            "fold_neck_diameter_over_dx": 0.6854406932611522
+          },
+          "fine": {
+            "equivalent_particles": 3.9316673624159186,
+            "fold_neck_diameter_over_dx": 0.7756302581639353
+          }
+        },
+        "checks": {
+          "energy_force_relative": 3.1838753855595314e-11,
+          "volume_relative": 4.0523140398818214e-14,
+          "fold_refinement_relative": 1.7763568394002505e-15,
+          "force_refinement_relative": 6.661338147750939e-16
+        }
+      },
+      {
+        "volume_over_R3": 0.01,
+        "volume_m3": 2.7e-10,
+        "fold_m": 0.0008174771286931055,
+        "rupture_m": 0.0008331095737266483,
+        "rupture_error_percent": 1.912279192267352,
+        "neck_diameter_at_fold_m": 0.00031788778309977994,
+        "contact_N": {
+          "young_laplace": 0.0010050858746315956,
+          "willett": 0.0011753419880237731,
+          "bagheri": 0.0009843403838247485
+        },
+        "half_common_gap_m": 0.00040873856434655274,
+        "half_common_gap_N": {
+          "young_laplace": 0.00021953472693867274,
+          "willett": 0.00016621203834621778,
+          "bagheri": 0.0002130100579316129
+        },
+        "errors_vs_yl": {
+          "willett": {
+            "mae_N": 5.23611476325071e-05,
+            "rmse_N": 6.06440289397086e-05,
+            "mape_percent": 21.16480360131923
+          },
+          "bagheri": {
+            "mae_N": 8.821189013716395e-06,
+            "rmse_N": 9.833924099114576e-06,
+            "mape_percent": 3.3582506863110826
+          }
+        },
+        "sampling": {
+          "base": {
+            "equivalent_particles": 4.324493145680527,
+            "fold_neck_diameter_over_dx": 0.7947194577494499
+          },
+          "standard": {
+            "equivalent_particles": 26.684180644236374,
+            "fold_neck_diameter_over_dx": 1.4785478283710696
+          },
+          "fine": {
+            "equivalent_particles": 39.316673624159186,
+            "fold_neck_diameter_over_dx": 1.6730935952619996
+          }
+        },
+        "checks": {
+          "energy_force_relative": 3.5025471412097886e-10,
+          "volume_relative": 5.551115123125783e-16,
+          "fold_refinement_relative": 1.7763568394002505e-15,
+          "force_refinement_relative": 2.220446049250313e-16
+        }
+      },
+      {
+        "volume_over_R3": 0.05,
+        "volume_m3": 1.35e-09,
+        "fold_m": 0.001432889983997571,
+        "rupture_m": 0.0014459283641879272,
+        "rupture_error_percent": 0.9099358873303709,
+        "neck_diameter_at_fold_m": 0.0005456002085695163,
+        "contact_N": {
+          "young_laplace": 0.0009160890595271593,
+          "willett": 0.0011753419880237731,
+          "bagheri": 0.0008958294857211451
+        },
+        "half_common_gap_m": 0.0007164449919987855,
+        "half_common_gap_N": {
+          "young_laplace": 0.0003156124218211038,
+          "willett": 0.0002363425704817786,
+          "bagheri": 0.0003065702313260249
+        },
+        "errors_vs_yl": {
+          "willett": {
+            "mae_N": 8.084699141076485e-05,
+            "rmse_N": 9.507046536196445e-05,
+            "mape_percent": 23.349445688329286
+          },
+          "bagheri": {
+            "mae_N": 1.083336500222068e-05,
+            "rmse_N": 1.1423377832857153e-05,
+            "mape_percent": 3.0379601275341606
+          }
+        },
+        "sampling": {
+          "base": {
+            "equivalent_particles": 21.622465728402634,
+            "fold_neck_diameter_over_dx": 1.3640005214237907
+          },
+          "standard": {
+            "equivalent_particles": 133.42090322118187,
+            "fold_neck_diameter_over_dx": 2.537675388695425
+          },
+          "fine": {
+            "equivalent_particles": 196.58336812079594,
+            "fold_neck_diameter_over_dx": 2.8715800451027174
+          }
+        },
+        "checks": {
+          "energy_force_relative": 1.0460254884492315e-10,
+          "volume_relative": 1.1102230246251565e-16,
+          "fold_refinement_relative": 1.9984014443252818e-15,
+          "force_refinement_relative": 8.881784197001252e-16
+        }
+      },
+      {
+        "volume_over_R3": 0.08,
+        "volume_m3": 2.16e-09,
+        "fold_m": 0.0016947696648681287,
+        "rupture_m": 0.0017013596711453044,
+        "rupture_error_percent": 0.38884377114978275,
+        "neck_diameter_at_fold_m": 0.000639523146292394,
+        "contact_N": {
+          "young_laplace": 0.0008818082051536194,
+          "willett": 0.0011753419880237731,
+          "bagheri": 0.0008625974096514396
+        },
+        "half_common_gap_m": 0.0008473848324340644,
+        "half_common_gap_N": {
+          "young_laplace": 0.00034627006459305376,
+          "willett": 0.0002587802917699438,
+          "bagheri": 0.0003377176505507292
+        },
+        "errors_vs_yl": {
+          "willett": {
+            "mae_N": 9.157046403441517e-05,
+            "rmse_N": 0.00010844359226147751,
+            "mape_percent": 24.26741967605813
+          },
+          "bagheri": {
+            "mae_N": 1.0493231980550306e-05,
+            "rmse_N": 1.1113313028135607e-05,
+            "mape_percent": 2.6794438448841165
+          }
+        },
+        "sampling": {
+          "base": {
+            "equivalent_particles": 34.59594516544421,
+            "fold_neck_diameter_over_dx": 1.598807865730985
+          },
+          "standard": {
+            "equivalent_particles": 213.473445153891,
+            "fold_neck_diameter_over_dx": 2.9745262618250887
+          },
+          "fine": {
+            "equivalent_particles": 314.5333889932735,
+            "fold_neck_diameter_over_dx": 3.365911296275758
+          }
+        },
+        "checks": {
+          "energy_force_relative": 1.0227463320688912e-10,
+          "volume_relative": 0.0,
+          "fold_refinement_relative": 1.9984014443252818e-15,
+          "force_refinement_relative": 6.661338147750939e-16
+        }
+      }
+    ]
+  },
+  "w11": {
+    "source": "https://arxiv.org/src/1403.7926v2",
+    "figure": 2,
+    "experiment": "W11",
+    "radius_m": 0.002381,
+    "gamma_N_m": 0.0206,
+    "theta_deg": 0.0,
+    "volume_m3": 1.36e-11,
+    "markers": 47,
+    "scored": 39,
+    "max_scored_gap_m": 0.0002142857142857143,
+    "fold_m": 0.00024056428311301748,
+    "rupture_m": 0.000241089586103927,
+    "errors": {
+      "young_laplace": {
+        "mae_N": 3.0361883318181842e-06,
+        "rmse_N": 4.7427031788139095e-06,
+        "mape_percent": 3.24493087100653
+      },
+      "willett": {
+        "mae_N": 6.449143677771634e-06,
+        "rmse_N": 9.379959966872335e-06,
+        "mape_percent": 11.536816748631868
+      },
+      "bagheri": {
+        "mae_N": 2.9617432249715566e-06,
+        "rmse_N": 4.754858364198505e-06,
+        "mape_percent": 2.960387693382792
+      }
+    }
+  }
+}
