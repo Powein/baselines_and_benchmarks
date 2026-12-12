@@ -1,0 +1,10 @@
+{
+  "suite_id": "cps_dam",
+  "case_id": "g3_dam_baffle",
+  "resolution": "base",
+  "baseline_arm": "soft",
+  "arms": ["soft"],
+  "solvers": ["sphipc_cuda", "cps_xie23_psd"],
+  "varied_fields": [],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"]
+}

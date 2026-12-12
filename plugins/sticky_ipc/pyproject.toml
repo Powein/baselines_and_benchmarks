@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphbench-sticky-ipc"
+version = "0.1.0"
+description = "Normal adhesion with IPC Toolkit and a P1 reference integrator"
+requires-python = ">=3.10"
+dependencies = ["sphandipc-bench>=0.1"]
+
+[project.entry-points."sphbench.adapters"]
+sticky_ipc = "sphbench_sticky.adapter:StickyIPC"
+
+[project.entry-points."sphbench.probes"]
+sticky_balls = "sphbench_sticky.adapter:sticky_balls"

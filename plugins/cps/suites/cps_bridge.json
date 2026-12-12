@@ -1,0 +1,10 @@
+{
+  "suite_id": "cps_bridge",
+  "case_id": "g3_elastocapillary_clumping",
+  "resolution": "base",
+  "baseline_arm": "no_surface_tension",
+  "arms": ["no_surface_tension"],
+  "solvers": ["sphipc_cuda", "cps_xie23", "cps_xie23_cfl", "cps_xie23_psd", "cps_joint_control"],
+  "varied_fields": [],
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"]
+}

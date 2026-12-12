@@ -1,0 +1,11 @@
+{
+  "length_m": 0.05,
+  "time_s": 1,
+  "iterations": 20,
+  "kappa": 1,
+  "lambda": 0.2,
+  "mu": 0,
+  "gamma": 6,
+  "reference_surface_tension_N_m": 0.072,
+  "reference_nu_m2_s": 0.000001
+}

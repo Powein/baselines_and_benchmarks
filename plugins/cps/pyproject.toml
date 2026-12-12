@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sphbench-cps"
+version = "0.1.0"
+description = "Optional bridge for the archived two-phase SPH-FEM contact proxy solver"
+requires-python = ">=3.10"
+dependencies = ["sphandipc-bench>=0.1"]
+
+[project.entry-points."sphbench.adapters"]
+cps_xie23 = "sphbench_cps:CPS"
+cps_xie23_cfl = "sphbench_cps:AdaptiveCPS"
+cps_xie23_psd = "sphbench_cps:ProjectedCPS"
+cps_joint_control = "sphbench_cps:JointControl"

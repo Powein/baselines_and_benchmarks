@@ -1,0 +1,91 @@
+diff --git a/benchmarks/cpu_adapter.cpp b/benchmarks/cpu_adapter.cpp
+index 2726890..68a031a 100644
+--- a/benchmarks/cpu_adapter.cpp
++++ b/benchmarks/cpu_adapter.cpp
+@@ -83,2 +83,3 @@ class Observer : public SolveObserver {
+     std::ofstream interface_trace;
++    std::ofstream density_trace;
+     std::set<std::pair<int,int>> previous_links;
+@@ -135,2 +136,4 @@ class Observer : public SolveObserver {
+     void density_sample(const Vec &rho, const Vec &J, double rho0) override {
++        if (density_trace.is_open())
++            density_trace.write(reinterpret_cast<const char*>(rho.data()), rho.size()*sizeof(double)).flush();
+         auto measure = [](Vec err, double &p99, double &maximum) {
+@@ -292,2 +295,6 @@ class Observer : public SolveObserver {
+ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
++    if (argc == 2 && std::string(argv[1]) == "--sphbench-version") {
++        std::cout << "{\"cps_trace\":2,\"build\":" << backend.version() << "}\n";
++        return 0;
++    }
+     if (argc == 2 && std::string(argv[1]) == "--version") {
+@@ -309,3 +316,4 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+             throw std::runtime_error("Invalid adapter dimensions");
+-        Config cfg = read_config((out / "physics.ini").string());
++        const bool trace = fs::exists(out / "cps.ini");
++        Config cfg = read_config((out / (trace ? "cps.ini" : "physics.ini")).string());
+         Eigen::setNbThreads(1);
+@@ -333,2 +341,14 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+         Observer obs(out, sim.state);
++        std::ofstream positions, accepted, outer;
++        if (trace) {
++            if (!observe || nf == 0)
++                throw std::runtime_error("CPS trace requires observed steps with fluid");
++            accepted = csv(out / "accepted_trace.csv", "step,time_s,pairs");
++            outer = csv(out / "outer_frames.csv", "frame,time_s,segment,dt_s");
++            positions.exceptions(std::ios::badbit | std::ios::failbit);
++            positions.open(out / "accepted_x.f64", std::ios::binary);
++            obs.density_trace.exceptions(std::ios::badbit | std::ios::failbit);
++            obs.density_trace.open(out / "accepted_rho.f64", std::ios::binary);
++        }
++        double mass_change = 0;
+         obs.body_ids = groups;
+@@ -389,3 +409,9 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+         double time = 0;
+-        for (int i = 0; i < steps; ++i) {
++        // Only the optional IR bridge schedules outer frames. The integrator
++        // retains its own velocity-based CFL bound and advances every chord.
++        const bool align = trace && cfg.adaptive_cfl;
++        int frame = 0;
++        for (int i = 0; frame < steps; ++i) {
++            const double end = (frame+1)*cfg.dt;
++            if (align) sim.cfg.dt = end - time;
+             obs.step = i;
+@@ -400,3 +426,5 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+                 checkpoint_ms += ms(writing);
+-                metrics << i << ',' << time << ',' << time << ',' << cfg.dt << ",0\n";
++                // A rejected trace row advances no physical time. cfg.dt is
++                // only the outer cap and can exceed the attempted CFL step.
++                metrics << i << ',' << time << ',' << time << ',' << (trace ? 0. : cfg.dt) << ",0\n";
+                 timing << initialized << ',' << ms(simulation) << ',' << checkpoint_ms << '\n';
+@@ -405,2 +433,13 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+             time += m.actual_dt;
++            if (!(time > obs.time)) throw std::runtime_error("CPS clock stalled");
++            const bool at_frame = !align || time >= end;
++            if (at_frame) ++frame;
++            if (trace) {
++                const auto &x = sim.state.x;
++                positions.write(reinterpret_cast<const char*>(x.data()), x.size()*sizeof(double)).flush();
++                accepted << i+1 << ',' << time << ',' << m.contacts << std::endl;
++                if (at_frame) outer << frame << ',' << time << ',' << i+1 << ',' << cfg.dt << std::endl;
++                mass_change = std::max(mass_change,
++                    (sim.state.mass.head(nf) - expected_mass.head(nf)).cwiseAbs().maxCoeff());
++            }
+             const double sum = m.neighbor_ms + m.contact_setup_ms + m.fluid_ms + m.assembly_ms + m.linear_ms +
+@@ -492,4 +531,4 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+             writing = Clock::now();
+-            if (checkpoints.count(i + 1))
+-                checkpoint(out / "checkpoints", i + 1, time, sim.state);
++            if (at_frame && checkpoints.count(frame))
++                checkpoint(out / "checkpoints", frame, time, sim.state);
+             metrics.flush();
+@@ -503,2 +542,10 @@ int run_adapter(int argc, char **argv, const AdapterBackend& backend) {
+         checkpoint(out / "final_state", steps, time, sim.state);
++        if (trace) {
++            std::ofstream mass(out / "fluid_mass.json");
++            mass.exceptions(std::ios::badbit | std::ios::failbit);
++            mass << std::setprecision(17) << "{\"initial_kg\":" << expected_mass.head(nf).sum()
++                 << ",\"final_kg\":" << sim.state.mass.head(nf).sum()
++                 << ",\"max_particle_change_kg\":" << mass_change << "}\n";
++            mass.close();
++        }
+         checkpoint_ms += ms(writing);
