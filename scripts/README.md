@@ -8,7 +8,7 @@
 
 [Qiao 静滴公式与受控对照](qiao/)和 [Probst 单相自由面](probst/)使用共同 IR。[球间毛细力参考](bridge_reference/)与 [libWetCloth 作者场景](wetcloth/)单独报告，入口见[证据表](../docs/reports/baseline_evidence.md)。
 
-单组比较由 [archive_comparison.py](common/archive_comparison.py) 归档。换机先用 `--inputs-only` 从仓内算例重建并核对输入。跨套件交付由 [verify_delivery.py](common/verify_delivery.py) 复查已有轨迹、三档输入和离线资产，重算逐臂清单、初态核验表和总计，见[使用示例](../docs/reports/dec12.md#如何复查)。
+单组比较由 [archive_comparison.py](common/archive_comparison.py) 归档。换机先用 [verify_delivery.py](common/verify_delivery.py) 的 `--inputs-only` 模式从仓内算例重建并核对输入。提供原始运行目录后，同一工具可复查轨迹、三档输入和离线资产，重算逐臂清单、初态核验表和总计，见[使用示例](../docs/reports/dec12.md#如何复查)。
 
 | 目录 | 定位 | 主要脚本 |
 |---|---|---|
