@@ -41,12 +41,14 @@ class Probe:
 
 def _functions(case):
     from . import probes_group1 as g1, probes_group2 as g2, probes_group3 as g3
-    from . import probes_group4 as g4
+    from . import probes_group4 as g4, probes_soft_cases as soft, probes_free_surface as free
     builtin = {f.__name__: f for f in (g1.sessile, g1.capillary, g1.cube, g1.coalescence, g1.coating_swap,
                                         g2.crown, g2.sphere, g2.sheet, g2.bell, g2.nozzle_backflow,
                                         g2.sphere_tail, g2.chain_sections, g2.opposed_bell,
                                         g3.armadillo_jet, g3.armadillo_lift, g3.ball_collision,
-                                        g4.duck_motion, g4.sponge_squeeze, g4.screen_drainage, g4.wet_ducks)}
+                                        g4.duck_motion, g4.sponge_squeeze, g4.screen_drainage, g4.wet_ducks,
+                                        soft.clumping, soft.dam_baffle, soft.pickup,
+                                        free.oscillating_drop, free.flotation, free.drop_impact)}
     for name, options in case["probes"].items():
         fn = builtin.get(name)
         if fn is None:

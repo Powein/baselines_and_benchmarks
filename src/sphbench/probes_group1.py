@@ -43,6 +43,27 @@ def _level(x, dx, grid_lo):
     return np.median(tops)+dx/2
 
 
+def _column_turn(p, t, dh, theory):
+    """Record the first resolved overshoot or undershoot, including its following retreat."""
+    p.summary.setdefault("column_turn_s", None)
+    p.summary.setdefault("column_turn_rise_m", None)
+    p.summary.setdefault("column_retreat_m", None)
+    if t is None or dh is None or not theory:
+        return
+    sign = np.sign(theory)
+    if p.summary["column_turn_s"] is None:
+        peak, when = p.state.setdefault("column_extreme", (dh, t))
+        if sign*(dh-peak) > 0:
+            p.state["column_extreme"] = dh, t
+            return
+        # A single bin change in the median meniscus can mimic a reversal.
+        # Require motion by a full spacing and a return of at least half a spacing.
+        if sign*peak < p.dx or sign*(peak-dh) < .5*p.dx:
+            return
+        p.summary.update(column_turn_s=when, column_turn_rise_m=peak)
+    p.peak("column_retreat_m", sign*(p.summary["column_turn_rise_m"]-dh))
+
+
 def capillary(p, f, opt):
     x, mass = p.fluid(f)
     r, radius = np.hypot(x[:, 0], x[:, 2]), opt["radius_m"]
@@ -65,6 +86,7 @@ def capillary(p, f, opt):
     if abs(cosine) < 1e-12:
         cosine = 0.
     theory = 2*physics["surface_tension"]*cosine/(physics["rho0"]*abs(physics["gravity"])*radius)
+    _column_turn(p, getattr(f, "t_s", None), dh, theory)
     if dh is not None:
         p.peak("peak_rise_m", dh)
         p.summary["minimum_rise_m"] = min(p.summary.get("minimum_rise_m", dh), dh)
@@ -95,6 +117,19 @@ def cube(p, f, opt):
     x, mass = p.fluid(f)
     hull = _hull(x)
     shape = (36*np.pi*hull.volume**2)**(1/3)/hull.area if hull is not None else None
+    p.peak("max_sphericity", shape)
+    geometry = dict(sphericity=shape, inertia_axis_ratio=_axis_ratio(x),
+                    hull_area_m2=hull.area if hull is not None else None)
+    # Even with rho=None, central_stress reconstructs the native density and forces.
+    # External solvers may use a different EOS, kernel or surface-tension coefficient.
+    if "native_pressure" not in p.state:
+        p.state["native_pressure"] = (p.run is not None and
+            read_json(p.run/"run_meta.json")["solver"] in ("sphipc_cpu", "sphipc_cuda"))
+    if not p.state["native_pressure"]:
+        return dict(**geometry, hull_surface_energy_J=None, core_minus_rim_pressure_Pa=None,
+                    laplace_pressure_Pa=None, central_virial_pressure_Pa=None, virial_compression_Pa=None,
+                    virial_surface_Pa=None, virial_repulsion_Pa=None, core_density_over_rho0=None,
+                    shell_density_over_rho0=None, shell_to_core_density_ratio=None)
     phy = p.case["physics"]
     radius = (3*mass.sum()/(4*np.pi*phy["rho0"]))**(1/3)
     pressure = None
@@ -107,8 +142,7 @@ def cube(p, f, opt):
         radial = np.linalg.norm(x-np.average(x, axis=0, weights=mass), axis=1)
         core, rim = np.quantile(radial, [.25,.75])
         pressure = stress[radial <= core].mean()-stress[radial >= rim].mean()
-    p.peak("max_sphericity", shape)
-    return dict(sphericity=shape, inertia_axis_ratio=_axis_ratio(x), hull_area_m2=hull.area if hull is not None else None,
+    return dict(**geometry,
                 hull_surface_energy_J=phy["surface_tension"]*hull.area if hull is not None else None,
                 core_minus_rim_pressure_Pa=pressure, laplace_pressure_Pa=2*phy["surface_tension"]/radius,
                 **central_stress(x, mass, f.rho[f.active_fluid] if f.rho is not None else None, phy,
@@ -208,7 +242,8 @@ def coating_swap(p, f, opt):
 def _coating_pairs(summaries, options):
     by_arm = {(s["solver"], s["resolution"], s["arm"]):s for s in summaries}
     for row in summaries:
-        row.update(swap_upper_fraction_difference=None, swap_dominant_side_reversed=None)
+        row.update(swap_upper_fraction_difference=None, swap_dominant_side_reversed=None,
+                   swap_majority_reversed=None)
     for (solver, level, arm), lower in by_arm.items():
         if not arm.endswith("_wettable_lower"):
             continue
@@ -218,8 +253,14 @@ def _coating_pairs(summaries, options):
             continue
         delta = upper["final_upper_transfer_fraction"]-lower["final_upper_transfer_fraction"]
         flipped = lower["final_upper_minus_lower_fraction"] < 0 < upper["final_upper_minus_lower_fraction"]
+        # Both plates can have more liquid than their opposite in their own
+        # wettable arm while neither retains a majority of the full inventory.
+        lower_fraction = lower["final_upper_transfer_fraction"]-lower["final_upper_minus_lower_fraction"]
+        # Leave roundoff headroom when an even number of equal slots splits exactly in half.
+        majority = min(lower_fraction, upper["final_upper_transfer_fraction"]) > .5+1e-12
         for s in (lower,upper):
-            s.update(swap_upper_fraction_difference=delta, swap_dominant_side_reversed=flipped)
+            s.update(swap_upper_fraction_difference=delta, swap_dominant_side_reversed=flipped,
+                     swap_majority_reversed=majority)
 
 
 coating_swap.compare = _coating_pairs

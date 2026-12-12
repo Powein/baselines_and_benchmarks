@@ -94,7 +94,7 @@ def test_per_face_wall_and_region_materials(tmp_path):
 def test_group_catalog_and_resolution_dependent_slot_ranges(tmp_path):
     p = Paths()
     ids = {k for k in catalog(p) if k.startswith(("g1_", "g2_"))}
-    assert len(ids) == 9
+    assert len(ids) == 10 and "g1_oscillating_drop" in ids
     pools = []
     for level in ("base","standard","fine"):
         dt = description(p, "g2_colliding_jets", level)["stages"][0]["dt_s"]

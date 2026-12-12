@@ -44,11 +44,20 @@ def crown(p, f, opt):
                np.max(np.abs(x[:, [0,2]]), axis=1) > opt["tank_half_m"])
     kinetic = .5*np.dot(mass, (f.v[:p.tr.nf][f.active_fluid]**2).sum(axis=1)) if f.v is not None else None
     initial = p.state.setdefault("initial_ke", kinetic)
+    p.summary.setdefault("peak_crown_height_s", None)
+    if height > p.summary.get("peak_crown_height_m", 0.):
+        p.summary["peak_crown_height_s"] = getattr(f, "t_s", None)
     p.peak("peak_crown_height_m", height)
     p.peak("peak_crown_radius_m", radius)
+    # Count multi-particle ejecta separately. An isolated point is not a resolved droplet.
+    sizes = np.bincount(labels[satellites], minlength=count)
+    groups = int(np.count_nonzero(sizes >= 2))
+    p.peak("peak_detached_pool_groups", groups)
     return dict(crown_height_m=height, crown_radius_m=radius, escaped_particle_fraction=escaped.mean(),
+                crown_fall_from_peak_m=p.summary["peak_crown_height_m"]-height,
                 detached_pool_splash_particles=int(satellites.sum()),
-                detached_pool_splash_components=len(np.unique(labels[satellites])),
+                detached_pool_splash_components=int(np.count_nonzero(sizes)),
+                detached_pool_groups=groups,
                 liquid_kinetic_energy_J=kinetic, net_kinetic_loss_J=initial-kinetic if kinetic is not None else None)
 
 
@@ -106,47 +115,81 @@ def sphere_tail(p, f, opt):
                 min_shell_azimuth_fraction=min(fractions), lower_shell_azimuth_fraction=fractions[-1])
 
 
+def _event_span(p, key, t_s, present):
+    """Report physical duration, independent of accepted-step bisections."""
+    p.summary.setdefault(f"first_{key}_s", None)
+    p.summary.setdefault(f"longest_{key}_s", None)
+    if not present:
+        p.state.pop(key, None)
+        return
+    if p.summary[f"first_{key}_s"] is None:
+        p.summary[f"first_{key}_s"] = t_s
+    start = p.state.setdefault(key, t_s)
+    p.peak(f"longest_{key}_s", t_s-start)
+
+
 def chain_sections(p, f, opt):
+    row = _chain_sections(p, f, opt)
+    _event_span(p, "orthogonal_leaf", f.t_s, row["orthogonal_x_leaf"])
+    p.peak("max_chain_leaves", row["chain_leaves"])
+    return row
+
+
+def _chain_sections(p, f, opt):
     points, _ = p.fluid(f)
     depth = opt["collision_y_m"] - points[:, 1]
-    row = dict(first_z_leaf=0, orthogonal_x_leaf=0, orthogonal_depth_m=None)
+    row = dict(first_z_leaf=0, orthogonal_x_leaf=0, orthogonal_depth_m=None, chain_leaves=0)
     if not np.any(depth > 0):
         return row
+    groups = p.tr.data["body_id"][:p.tr.nf][f.active_fluid][depth > 0]
     points, depth = points[depth > 0], depth[depth > 0]
     _, labels = components(points, p.dx)
-    groups = p.tr.data["body_id"][:p.tr.nf][f.active_fluid]
-    groups = groups[f.x[:p.tr.nf, 1][f.active_fluid] < opt["collision_y_m"]]
     mixed = np.intersect1d(labels[groups == 0], labels[groups == 1])
     if not len(mixed):
         return row
     keep = labels == mixed[np.argmax(np.bincount(labels)[mixed])]
     points, depth = points[keep], depth[keep]
     bands = np.floor(depth/(3*p.dx)).astype(int)
-    last = 0
+    last, expected = 0, 1
     for band in range(1 + bands.max()):
         section = points[bands == band]
         axis = 0
         if len(section) >= 12:
             wx, wz = np.ptp(np.percentile(section[:, [0, 2]], [10, 90], axis=0), axis=0) + p.dx
             axis = 1 if wz >= 1.5*wx else (-1 if wx >= 1.5*wz else 0)
-        if axis == last == 1:
+        # Count alternating runs, never two Z lobes separated only by round sections.
+        if axis == last == expected:
+            row["chain_leaves"] += 1
             row["first_z_leaf"] = 1
-        if row["first_z_leaf"] and axis == last == -1:
-            row.update(orthogonal_x_leaf=1, orthogonal_depth_m=band*3*p.dx)
-            break
+            if row["chain_leaves"] == 2:
+                row.update(orthogonal_x_leaf=1, orthogonal_depth_m=band*3*p.dx)
+            expected *= -1
         last = axis
     return row
 
 
 def opposed_bell(p, f, opt):
+    row = _opposed_bell(p, f, opt)
+    _event_span(p, "bell_axis_fill", f.t_s, row["bell_axis_filled"])
+    clearance = row["bell_bottom_clearance_m"]
+    p.summary.setdefault("first_bell_near_bottom_s", None)
+    if clearance is not None and clearance <= 2*p.dx and p.summary["first_bell_near_bottom_s"] is None:
+        p.summary["first_bell_near_bottom_s"] = f.t_s
+    return row
+
+
+def _opposed_bell(p, f, opt):
     points, _ = p.fluid(f)
     r = np.hypot(points[:, 0], points[:, 2])
     a = opt["jet_radius_m"]
     depth = opt["impact_y_m"] - points[:, 1]
     row = dict(annulus_radius_m=None, lower_annulus_radius_m=None, annulus_return_fraction=None,
-               lower_annulus_depth_m=None)
+               lower_annulus_depth_m=None, bell_bottom_clearance_m=None, bell_axis_filled=0,
+               bell_axis_fill_y_m=None, bell_throat_radius_m=None, bell_throat_y_m=None)
     if not len(r):
         return row
+    bottom = p.case["outflows"][0]["min"][1]
+    row["bell_bottom_clearance_m"] = points[:, 1].min()-bottom
     _, labels = components(points, p.dx)
     impact = (r < 1.2*a) & (np.abs(depth) < a)
     if not impact.any():
@@ -166,7 +209,37 @@ def opposed_bell(p, f, opt):
         if lower > max(widest, 0):
             row.update(lower_annulus_radius_m=lower_radius, annulus_return_fraction=1-lower_radius/radius,
                        lower_annulus_depth_m=(lower+.5)*p.dx)
+        # The historic ring probe excludes r < 1.2a, exactly where a return can
+        # form a full jet. Measure the free component below the lower nozzle back.
+        sources = p.tr.data["body_id"][:p.tr.nf][f.active_fluid]
+        if len(np.unique(sources[connected])) == 2:
+            nozzle_floor = p.tr.data["x_ref"][p.tr.nf:, 1].min()
+            top = min(nozzle_floor-p.dx, opt["impact_y_m"]-(widest+1)*p.dx)
+            free = connected & (points[:, 1] < top) & (points[:, 1] > bottom+2*p.dx)
+            _bell_throat(row, points[free], top, radius, p.dx)
     return row
+
+
+def _bell_throat(row, points, top, widest_radius, dx):
+    """Detect a resolved core in consecutive free sections, not a single axial particle."""
+    bands = np.floor((top-points[:, 1])/(2*dx)).astype(int)
+    grid = np.arange(-2., 2.1, .5)
+    disk = np.column_stack([v.ravel() for v in np.meshgrid(grid, grid)])
+    disk = dx*disk[np.linalg.norm(disk, axis=1) <= 2.]
+    previous = None
+    for band in np.unique(bands):
+        xz = points[bands == band][:, [0, 2]]
+        if len(xz) < 12 or _angular_coverage(*xz.T, bins=12) < .75:
+            continue
+        radius = np.linalg.norm(xz, axis=1)
+        median = np.median(radius)
+        if row["bell_throat_radius_m"] is None or median < row["bell_throat_radius_m"]:
+            row.update(bell_throat_radius_m=median, bell_throat_y_m=top-(2*band+1)*dx)
+        if (median <= .5*widest_radius and (radius <= dx).sum() >= 3
+                and cKDTree(xz).query(disk)[0].max() <= 1.1*dx):
+            if previous == band-1 and not row["bell_axis_filled"]:
+                row.update(bell_axis_filled=1, bell_axis_fill_y_m=top-2*band*dx)
+            previous = band
 
 
 def sheet(p, f, opt):
@@ -214,6 +287,7 @@ def bell(p, f, opt):
         free |= (y < -opt["rim_thickness_m"]-.5*p.dx) & (r > opt["stem_radius_m"]+p.dx)
     sheet = (y <= p.dx) & ((r >= radius) | free)
     row = dict(bell_radius_m=None, lower_ring_radius_m=None, lower_ring_y_m=None, closure_fraction=None,
+               sheet_axis_y_m=None, sheet_floor_clearance_m=None,
                ring_azimuthal_fraction=None, ring_radial_rms_m=None, connected_sheet_fraction=None,
                widest_ring_radius_m=None, widest_ring_volume_thickness_m=None)
     if not sheet.any():
@@ -231,6 +305,13 @@ def bell(p, f, opt):
     sheet &= labels == np.bincount(labels[sheet]).argmax()
     row["connected_sheet_fraction"] = sheet.sum()/candidates
     x, r, y, mass = x[sheet], r[sheet], y[sheet], mass[sheet]
+    # Near the axis a thin returning sheet cannot occupy 18 angular sectors.
+    # Report its axial reach below the post separately from the qualified rings.
+    axis = (r <= p.dx) & (y < -opt.get("post_height_m", .004)-p.dx)
+    if axis.any():
+        row["sheet_axis_y_m"] = y[axis].max()+opt["rim_y_m"]
+    if p.case.get("outflows"):
+        row["sheet_floor_clearance_m"] = y.min()+opt["rim_y_m"]-p.case["outflows"][0]["min"][1]
     widest = r.max()
     row["bell_radius_m"] = widest
     p.peak("max_bell_radius_m", widest)

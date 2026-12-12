@@ -58,6 +58,8 @@ def parser():
             post.add_argument("--runs", type=Path, nargs="+", help="completed runs matching an independently verified suite")
             post.add_argument("--all-keyframe-views", action="store_true",
                               help="include every configured comparison view on the keyframe sheet")
+            post.add_argument("--fixed-bounds", action="store_true",
+                              help="keep the first arm's configured camera bounds even when liquid leaves the view")
             post.add_argument("--detail-time-s", type=float,
                               help="add a close-up of the tetrahedral solids at this shared outer time")
         if name == "export-review":
@@ -164,7 +166,7 @@ def dispatch(args, paths):
     from .visuals import compare
     return compare(run, runs=[r.resolve() for r in args.runs] if args.runs else None,
                    output=args.out.resolve() if args.out else None, dual_view_keyframes=args.all_keyframe_views,
-                   detail_time_s=args.detail_time_s)
+                   detail_time_s=args.detail_time_s, fixed_bounds=args.fixed_bounds)
 
 
 def main(argv=None):

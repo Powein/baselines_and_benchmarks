@@ -1,0 +1,13 @@
+{
+  "suite_id": "g3_dam_baffle_wet",
+  "case_id": "g3_dam_baffle",
+  "resolution": "base",
+  "baseline_arm": "hydrophilic",
+  "arms": ["hydrophilic", "hydrophobic", "no_surface_tension"],
+  "varied_fields": {
+    "hydrophobic": ["physics.equilibrium_angles.1"],
+    "no_surface_tension": ["physics.surface_tension"]
+  },
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

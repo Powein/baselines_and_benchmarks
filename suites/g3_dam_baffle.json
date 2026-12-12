@@ -1,0 +1,18 @@
+{
+  "suite_id": "g3_dam_baffle",
+  "case_id": "g3_dam_baffle",
+  "resolution": "base",
+  "baseline_arm": "soft",
+  "arms": ["soft", "large_dt", "light", "rigid"],
+  "varied_fields": {
+    "large_dt": ["stages.0.dt_s"],
+    "light": ["input.mass.sha256", "input.tet_density.sha256"],
+    "rigid": ["input.fixed.sha256"]
+  },
+  "expected_invariants": {
+    "large_dt": ["solids_sha256", "initial_liquid_sha256"],
+    "light": ["initial_liquid_sha256"],
+    "rigid": ["initial_liquid_sha256"]
+  },
+  "solvers": ["sphipc_cuda"]
+}

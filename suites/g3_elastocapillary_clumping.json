@@ -1,0 +1,27 @@
+{
+  "suite_id": "g3_elastocapillary_clumping",
+  "case_id": "g3_elastocapillary_clumping",
+  "resolution": "base",
+  "baseline_arm": "hydrophilic",
+  "arms": ["hydrophilic", "hydrophobic", "no_surface_tension", "dry", "rigid"],
+  "varied_fields": {
+    "hydrophobic": ["physics.equilibrium_angles.0"],
+    "no_surface_tension": ["physics.surface_tension"],
+    "rigid": ["input.fixed.sha256"],
+    "dry": [
+      "counts.initial_active_liquid", "counts.liquid_slots", "counts.nodes",
+      "groups.0.count", "groups.0.element", "groups.0.kind", "groups.0.name",
+      "groups.1.name", "groups.1.start",
+      "groups.2.count", "groups.2.id", "groups.2.element", "groups.2.kind", "groups.2.name", "groups.2.start",
+      "input.body_id", "input.fixed", "input.mass", "input.surface", "input.tets",
+      "input.v_initial", "input.x_initial", "input.x_ref"
+    ]
+  },
+  "expected_invariants": {
+    "hydrophobic": ["solids_sha256", "initial_liquid_sha256"],
+    "no_surface_tension": ["solids_sha256", "initial_liquid_sha256"],
+    "dry": ["solids_sha256"],
+    "rigid": ["initial_liquid_sha256"]
+  },
+  "solvers": ["sphipc_cuda"]
+}

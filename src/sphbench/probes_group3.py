@@ -148,6 +148,29 @@ def armadillo_lift(p, f, opt):
                 clearance_above_bath_m=gap, bath_bridge=int(spans) if emerged else None, observed_break_time_s=breakup)
 
 
+def _ball_release(p, t, spans, gap, relative, impact_speed):
+    """Bracket the last bridge and retain restitution only in a free opening episode."""
+    breakup = _bridge_episode(p, t, spans)
+    if spans:
+        p.state["last_spanning_s"] = t
+        p.state.pop("last_break", None)
+        breakup = None
+    p.summary["break_last_connected_s"] = p.state["last_spanning_s"] if breakup is not None else None
+    p.summary["break_first_separated_s"] = breakup
+    if spans or gap <= p.dx:
+        p.state["encountered"] = True
+        # A transient gap followed by renewed contact cannot certify free separation.
+        p.state.pop("restitution", None)
+        p.state.pop("released_s", None)
+    elif (p.state.get("encountered") and relative is not None and relative > 0
+          and (not p.tr.nf or breakup is not None)):
+        p.state.setdefault("restitution", relative/impact_speed)
+        p.state.setdefault("released_s", t)
+    release = p.state.get("released_s")
+    return dict(observed_break_time_s=breakup, free_restitution=p.state.get("restitution"),
+                free_release_s=release, free_duration_s=t-release if release is not None else None)
+
+
 def ball_collision(p, f, opt):
     x, mass = p.fluid(f)
     tree = cKDTree(x)
@@ -176,15 +199,11 @@ def ball_collision(p, f, opt):
         shared = np.intersect1d(labels[near[0]], labels[near[1]])
         spans = bool(len(shared))
         bridge_mass = mass[slab & np.isin(labels, shared)].sum()
-    breakup = _bridge_episode(p, f.t_s, spans)
     relative = (speeds[1]-speeds[0]) if speeds else None
-    if spans or gap <= p.dx:
-        p.state["encountered"] = True
-    if p.state.get("encountered") and relative is not None and relative > 0 and gap > p.dx and not spans:
-        p.state.setdefault("restitution", relative/opt["impact_speed_m_s"])
+    release = _ball_release(p, f.t_s, spans, gap, relative, opt["impact_speed_m_s"])
     p.peak("peak_axial_compression", compression)
     previous = p.summary.get("min_center_distance_m", separation)
     p.summary["min_center_distance_m"] = min(previous, separation)
     return dict(axial_compression=compression, center_distance_m=separation, axial_skin_gap_m=gap,
                 relative_velocity_m_s=relative, bridge_mass_kg=bridge_mass, film_bridge=int(spans),
-                observed_break_time_s=breakup, free_restitution=p.state.get("restitution"))
+                **release)

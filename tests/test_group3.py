@@ -13,7 +13,23 @@ from sphbench.ir import build, load_arrays, stage_steps, validate, verify_contro
 from sphbench.probes import Probe, load_probes
 from sphbench.probes_group3 import _skin_faces, armadillo_jet, armadillo_lift, ball_collision
 from sphbench.trajectory import Frame, write_trajectory
-from sphbench.visuals import Panels, _solid_detail, curves
+from sphbench.visuals import Panels, _camera_bounds, _solid_detail, _wide_views, curves
+
+
+def test_comparison_camera_can_hold_the_configured_crop():
+    vis = {"bounds_m": [[-1, -1, -1], [1, 1, 1]]}
+    track = SimpleNamespace(nf=1, t=np.array([0., 1.]), info={"dx_m": .25},
+                            data={"x": np.array([[[0., 0., 0.]], [[3., 0., 0.]]])})
+    panel = SimpleNamespace(tr=track, vis=vis)
+    assert _camera_bounds([panel], 1.)[1, 0] == 3.25
+    np.testing.assert_equal(_camera_bounds([panel], 1., fixed_bounds=True), vis["bounds_m"])
+    assert track.data["x"][-1, 0, 0] == 3.
+
+
+def test_wide_camera_requires_both_projections_to_be_wide():
+    bounds = np.array([[-85., -12., -12.], [85., 12., 12.]])
+    assert _wide_views(bounds, ["xy", "slice_xy"])
+    assert not _wide_views(bounds, ["xy", "yz"])
 
 
 def test_sphere_tets_and_oriented_samples():

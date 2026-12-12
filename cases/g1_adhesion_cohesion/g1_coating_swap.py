@@ -9,7 +9,9 @@ def build_case(resolution):
     s = scene("g1_coating_swap", "Finite coated plates with a compressed and withdrawn liquid bridge", resolution,
               [.005/14,.005/21,.005/28], .001, .13, [[-.006,-.001,-.006],[.006,.014,.006]], arms,
               {"coating_swap": {"bodies": ["lower", "upper", "rim"]}}, refine_dt=True)
-    s["physics"].update(equilibrium_angles=[90.,40.,115.], surface_tension=.045, nu=4e-5, kappa=1e5)
+    # Suppress gravitational drainage to the lower plate. The comparison with
+    # the original 1 g protocol keeps the full press/pull/hold trajectory fixed.
+    s["physics"].update(equilibrium_angles=[90.,40.,115.], surface_tension=.045, nu=4e-5, kappa=1e5, gravity=0.)
     s["resolutions"][resolution]["dhat"] = .42*s["resolutions"][resolution]["diameter"]
     rings = {"base": 2, "standard": 3, "fine": 4}[resolution]
     s["solids"] = [wall("lower", "plane", lo=[-.006,0,-.006], hi=[.006,0,.006], coating_id=1),

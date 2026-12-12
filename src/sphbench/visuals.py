@@ -60,6 +60,18 @@ def _section_segments(x, tri, z, dx):
 
 # Each figure shows the measurements behind the comparison in the panels above.
 PROBE_CURVES = dict(
+    flotation=[("bead_com_y_m", "Bead centre (m)"), ("floor_gap_m", "Bed clearance (m)"),
+               ("meniscus_depression_m", "Depression (m)"), ("water_lift_N", "Vertical force (N)")],
+    drop_impact=[("spread_factor", "Spread D / D₀"), ("min_pad_gap_m", "Pad gap (m)"),
+                 ("center_y_m", "Drop centre (m)"), ("pad_deflection_m", "Pad sag (m)")],
+    oscillating_drop=[("axial_ratio", "Axial ratio a / b"), ("quadrupole", "(a − b) / R"),
+                      ("kinetic_energy_J", "Kinetic energy (J)"), ("liquid_gas_energy_J", "Surface energy (J)")],
+    clumping=[("tip_gap_m", "Tip gap (m)"), ("closing_angle_deg", "Closure angle (deg)"),
+              ("bridge_mass_kg", "Bridge mass (mg)"), ("ss_active_terms", "Active IPC terms")],
+    dam_baffle=[("tip_dx_m", "Tip Δx (m)"), ("tip_dy_m", "Tip Δy (m)"),
+                ("near_baffle_mass_kg", "Near baffle (kg)"), ("elevated_baffle_mass_kg", "Elevated (kg)")],
+    pickup=[("block_lift_m", "Block rise (m)"), ("axial_strain", "Axial strain"),
+            ("pull_off_force_N", "Pull-off load (N)"), ("plate_kg", "Plate mass (kg)")],
     sessile=[("apparent_angle_deg","Apparent angle (deg)"), ("drop_height_m","Drop height (m)"), ("spread_radius_m","Footprint radius (m)")],
     capillary=[("rise_m","Relative rise (m)"), ("meniscus_wall_minus_center_m","Wall minus centre (m)"), ("jurin_ratio","Rise / Jurin height")],
     cube=[("sphericity","Hull sphericity"), ("central_virial_pressure_Pa","Central virial (Pa)"), ("shell_to_core_density_ratio","Shell / core density")],
@@ -68,6 +80,8 @@ PROBE_CURVES = dict(
     crown=[("crown_height_m","Crown height (m)"), ("crown_radius_m","Crown radius (m)"), ("liquid_kinetic_energy_J","Liquid KE (J)")],
     sphere=[("equator_wet_fraction","Equatorial wet fraction"), ("lower_wet_fraction","Lower wet fraction"), ("separation_angle_deg","Wet extent (deg)")],
     sheet=[("sheet_width_m","Merged width (m)"), ("sheet_rms_thickness_m","Normal RMS (m)"), ("merged_downstream_fraction","Mixed fraction downstream")],
+    chain_sections=[("sheet_width_m", "Sheet width (m)"), ("chain_leaves", "Alternating leaves"),
+                    ("orthogonal_depth_m", "Second leaf depth (m)")],
     bell=[("bell_radius_m","Sheet radius (m)"), ("lower_ring_radius_m","Lower ring radius (m)"), ("closure_fraction","Closure fraction")],
     armadillo_jet=[("ear_deflection_m","Ear displacement (mm)"), ("wet_area_fraction","Wetted area (%)"),
                    ("attached_mass_kg","Liquid near skin (mg)"), ("axial_fluid_impulse_Ns","Axial impulse (mN·s)")],
@@ -81,7 +95,8 @@ PROBE_CURVES = dict(
                     ("sponge_compression", "Compression (%)"),
                     ("duck_com_lift_m", "Duck COM lift (mm)")],
     opposed_bell=[("annulus_radius_m","Widest ring (m)"), ("lower_annulus_radius_m","Lower ring (m)"),
-                  ("annulus_return_fraction","Radial contraction")])
+                  ("annulus_return_fraction","Radial contraction"), ("bell_throat_radius_m", "Throat radius (m)"),
+                  ("bell_axis_fill_y_m", "Filled core Y (m)")])
 
 CURVE_SCALES = dict(ear_deflection_m=1000, wet_area_fraction=100, attached_mass_kg=1e6,
                     axial_fluid_impulse_Ns=1000, residual_mass_kg=1e6, isolated_drop_mass_kg=1e6,
@@ -253,7 +268,8 @@ class Panels:
 def curves(runs, out):
     fields = [("max_speed_m_s", "Peak speed (m/s)"), ("min_collision_det_F", "Min. collision det F"),
               ("active_mass_kg", "Active liquid mass (kg)")]
-    for name in read_json(runs[0] / "case_bundle/case.json")["probes"]:
+    probes = read_json(runs[0] / "case_bundle/case.json")["probes"]
+    for name in (["chain_sections"] if "chain_sections" in probes else probes):
         if name in PROBE_CURVES:
             fields = PROBE_CURVES[name]
             break
@@ -288,7 +304,9 @@ def curves(runs, out):
             ax.set_ylabel(ylabel, fontsize=9)
             ax.grid(alpha=.2)
             ax.ticklabel_format(axis="y", useOffset=False)
-    axes[0].legend(fontsize=8, ncols=2 if len(runs) > 3 else 1)
+    # Keep the legend outside the data, including the release peak at t=0.
+    axes[0].legend(fontsize=8, ncols=2 if len(runs) > 1 else 1,
+                   loc="lower center", bbox_to_anchor=(.5, 1.19), frameon=False)
     for ax in axes:
         ax.relim()
         ax.margins(y=.07)
@@ -344,9 +362,9 @@ def _playback_times(panels, end):
     return np.linspace(0., end, frames)
 
 
-def _camera_bounds(panels, end):
+def _camera_bounds(panels, end, *, fixed_bounds=False):
     bounds = np.array(panels[0].vis["bounds_m"], dtype=float)
-    if panels[0].vis.get("fit_active", True):
+    if not fixed_bounds and panels[0].vis.get("fit_active", True):
         for p in panels:
             margin = p.tr.info["dx_m"]
             for i in range(np.searchsorted(p.tr.t,end+1e-14,side="right")):
@@ -357,6 +375,12 @@ def _camera_bounds(panels, end):
                     bounds[0] = np.minimum(bounds[0], x.min(axis=0)-margin)
                     bounds[1] = np.maximum(bounds[1], x.max(axis=0)+margin)
     return bounds
+
+
+def _wide_views(bounds, views):
+    # Project the box extents in the same bases as Panels.draw.
+    spans = np.array([np.abs(BASIS[v][:2]) @ (bounds[1]-bounds[0]) for v in views])
+    return bool(len(spans) and np.all(spans[:, 0] >= 3*spans[:, 1]))
 
 
 def _solid_detail(panels, views, time_s, out):
@@ -395,7 +419,8 @@ def _solid_detail(panels, views, time_s, out):
     return dict(file=out.name, time_s=time_s, bounds_m=bounds.tolist(), views=list(views))
 
 
-def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_time_s=None, curve_writer=curves):
+def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_time_s=None,
+           fixed_bounds=False, curve_writer=curves):
     output.mkdir(parents=True, exist_ok=True)
     speed_max = max([1e-9]+[read_json(run/"summary.json").get("max_speed_m_s") or 0. for run in runs])
     panels = [Panels(run, speed_max) for run in runs]
@@ -406,15 +431,16 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_
     detail = (_solid_detail(panels, views, detail_time_s, output/"comparison_detail.png")
               if detail_time_s is not None else None)
     end = min(float(p.tr.t[-1]) for p in panels)
-    bounds = _camera_bounds(panels,end)
+    bounds = _camera_bounds(panels, end, fixed_bounds=fixed_bounds)
     times = _playback_times(panels, end)
     keytimes = sorted({0., end, *(float(t) for t in first.vis.get("keyframe_times_s", []) if 0 < t < end-1e-14)})
     if first.partial_target_s is not None or len(keytimes) < min(5, len(times)):
         keytimes = times[np.rint(np.linspace(0,len(times)-1,min(6,len(times)))).astype(int)]
     comparison_views = first.vis.get("comparison_views", views[:1])
-    sheet_views = comparison_views if dual_view_keyframes else views[:1]
+    sheet_views = first.vis.get("comparison_views", views) if dual_view_keyframes else views[:1]
     rows = [(p, v) for v in sheet_views for p in panels] if comparison else [(first, v) for v in views]
-    h = 2.65*len(rows)+1.35
+    wide = comparison and _wide_views(bounds, comparison_views)
+    h = (1.85 if wide and _wide_views(bounds, sheet_views) else 2.65)*len(rows)+1.35
     fig, axes = plt.subplots(len(rows), len(keytimes), squeeze=False, figsize=(max(10.8,2.65*len(keytimes)), h))
     fig.subplots_adjust(left=.035, right=.99, top=1-.60/h, bottom=1.15/h, hspace=.77, wspace=.16)
     scale = f"Δx {1000*first.tr.info['dx_m']:.3g} mm"
@@ -431,9 +457,14 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_
 
     tracks = [(p, v) for v in comparison_views for p in panels] if comparison else rows
     columns = len(panels) if comparison and len(comparison_views) > 1 else min(3, len(tracks))
+    if wide and len(comparison_views) == 2:
+        # Keep the section next to the full projection of the same arm.
+        tracks = [(p, v) for p in panels for v in comparison_views]
+        columns = 2
     nrows = math.ceil(len(tracks)/columns)
-    h = 3.20*nrows+1.10
-    fig, axes = plt.subplots(nrows, columns, squeeze=False, figsize=(max(5.4,4.28*columns), h), dpi=100)
+    h = (2.25 if wide else 3.20)*nrows+1.10
+    width = max(5.4, (8.0 if wide else 4.28)*columns)
+    fig, axes = plt.subplots(nrows, columns, squeeze=False, figsize=(width, h), dpi=100)
     fig.subplots_adjust(left=.055, right=.985, top=1-.65/h, bottom=1.00/h, hspace=.58, wspace=.18)
     for ax in list(axes.flat)[len(tracks):]:
         ax.set_visible(False)
@@ -462,6 +493,8 @@ def render(runs, output, comparison=False, *, dual_view_keyframes=False, detail_
                                                            color=p.mode(v)) for p,v in tracks])
     if dual_view_keyframes:
         playback["keyframe_panels"] = [dict(arm=p.tr.info["arm_id"], solver=p.solver, view=v) for p,v in rows]
+    if fixed_bounds:
+        playback["fixed_bounds"] = True
     if detail is not None:
         playback["solid_detail"] = detail
     if first.partial_target_s is not None:
@@ -477,7 +510,7 @@ def _source_path(path, output):
         return path.resolve().as_posix()
 
 
-def compare(suite, *, runs=None, output=None, dual_view_keyframes=False, detail_time_s=None):
+def compare(suite, *, runs=None, output=None, dual_view_keyframes=False, detail_time_s=None, fixed_bounds=False):
     manifest = read_json(suite / "suite_manifest.json")
     definition = manifest["definition"]
     if runs is None:
@@ -528,9 +561,11 @@ def compare(suite, *, runs=None, output=None, dual_view_keyframes=False, detail_
     with tempfile.TemporaryDirectory(dir=output) as temp:
         staged = Path(temp)
         _comparison_tables(staged, definition, summaries)
-        render(runs, staged, comparison=True, dual_view_keyframes=dual_view_keyframes, detail_time_s=detail_time_s)
+        render(runs, staged, comparison=True, dual_view_keyframes=dual_view_keyframes,
+               detail_time_s=detail_time_s, fixed_bounds=fixed_bounds)
         save_json(staged/"comparison_manifest.json", dict(suite=_source_path(suite,output), runs=provenance,
                   solver_sha256=versions, omitted_arms=[a for a in definition["arms"] if a not in arms],
+                  omitted_solvers=[s for s in manifest["solvers"] if s not in versions],
                   video="comparison_side_by_side.mp4"))
         for item in sorted(staged.iterdir(), key=lambda p: p.name == "comparison_manifest.json"):
             item.replace(output/item.name)
@@ -540,7 +575,7 @@ def compare(suite, *, runs=None, output=None, dual_view_keyframes=False, detail_
 def _comparison_tables(output, definition, summaries):
     keys = list(dict.fromkeys(k for s in summaries for k in s if k != "unavailable"))
     with (output / "comparison_table.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(keys)
         for s in summaries:
             writer.writerow(["N/A" if s.get(k) is None else s[k] for k in keys])
@@ -556,5 +591,5 @@ def _comparison_tables(output, definition, summaries):
                 if key in ("case","arm","solver","resolution"):
                     continue
                 values = [s.get(key) for s in group]
-                cells = ["N/A" if v is None else format(v,".6g") if isinstance(v,float) else str(v) for v in values]
+                cells = ["N/A" if v is None else str(v) for v in values]
                 f.write(f"| `{key}` | " + " | ".join(cells) + " |\n")

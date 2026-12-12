@@ -19,7 +19,7 @@ from summarize_jeske23 import bell_cross_section, connected_sphere_tail, relativ
 def write_table(path, rows):
     keys = list(dict.fromkeys(k for row in rows for k in row))
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=keys)
+        writer = csv.DictWriter(stream, fieldnames=keys, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 

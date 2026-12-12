@@ -1,0 +1,20 @@
+{
+  "suite_id": "g3_drop_impact",
+  "case_id": "g3_drop_impact",
+  "resolution": "base",
+  "baseline_arm": "rigid_repellent",
+  "arms": ["rigid_repellent", "rigid_wettable", "rigid_neutral", "no_surface_tension", "soft_repellent"],
+  "varied_fields": {
+    "rigid_wettable": ["physics.equilibrium_angles.0"],
+    "rigid_neutral": ["physics.equilibrium_angles.0"],
+    "no_surface_tension": ["physics.surface_tension"],
+    "soft_repellent": ["input.fixed.sha256"]
+  },
+  "expected_invariants": {
+    "rigid_wettable": ["solids_sha256", "initial_liquid_sha256"],
+    "rigid_neutral": ["solids_sha256", "initial_liquid_sha256"],
+    "no_surface_tension": ["solids_sha256", "initial_liquid_sha256"],
+    "soft_repellent": ["initial_liquid_sha256"]
+  },
+  "solvers": ["sphipc_cuda"]
+}

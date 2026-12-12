@@ -8,7 +8,7 @@
 | 9 | `data/Scenes/SurfaceTension_WaterBell_JWL+23.json` | `927a5b7f8e90b145c9974576a449bd0517bf670c73c7209f402c641f50b518c7` |
 | 10 | `data/Scenes/SurfaceTension_FluidChain_JWL+23.json` | `23f91d17b706bc4600fba8e47ef51aa7121f62ecd025103e804536389a0bec72` |
 
-包球显式引用 `../models/sphere.obj` 和 `../models/UnitBox.obj`。三个场景使用圆形发射器，模拟器另行加载源树中的 `data/emitter_boundary/EmitterCylinder.obj`。各自的网格尺寸和变换见[基线报告](../../../docs/12_jeske23_baseline_setup.md)。相同目录还有七份 ZR2020 相关场景，文件名前缀均为 `SurfaceTension_`，其余部分依次为 `BoxHole_ZR2020`、`BreakDamZR2020`、`CoveredSphere_ZR2020`、`Crown_ZR2020`、`DoubleDroplet_ZR2020`、`NoGravCube_ZR2020` 和 `SnakeTestZR2020`。[上游场景目录](https://github.com/InteractiveComputerGraphics/SPlisHSPlasH/tree/043c373094728d599f4b3999a043fe6520bae662/data/Scenes)
+包球显式引用 `../models/sphere.obj` 和 `../models/UnitBox.obj`。三个场景使用圆形发射器，模拟器另行加载源树中的 `data/emitter_boundary/EmitterCylinder.obj`。各自的网格尺寸和变换见[基线报告](../../../docs/reports/baseline_jeske23_setup.md)。相同目录还有七份 ZR2020 相关场景，文件名前缀均为 `SurfaceTension_`，其余部分依次为 `BoxHole_ZR2020`、`BreakDamZR2020`、`CoveredSphere_ZR2020`、`Crown_ZR2020`、`DoubleDroplet_ZR2020`、`NoGravCube_ZR2020` 和 `SnakeTestZR2020`。[上游场景目录](https://github.com/InteractiveComputerGraphics/SPlisHSPlasH/tree/043c373094728d599f4b3999a043fe6520bae662/data/Scenes)
 
 ## Upstream MIT license
 

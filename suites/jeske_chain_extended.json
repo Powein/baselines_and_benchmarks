@@ -1,0 +1,10 @@
+{
+  "suite_id": "jeske_chain_extended",
+  "case_id": "jeske_fluid_chain",
+  "resolution": "standard",
+  "baseline_arm": "extended",
+  "arms": ["extended"],
+  "varied_fields": {},
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["jeske23", "sphipc_cuda"]
+}

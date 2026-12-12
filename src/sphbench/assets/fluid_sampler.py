@@ -37,6 +37,15 @@ def sample_sphere(center, radius, dx):
     return Samples(x[np.linalg.norm(x - center, axis=1) <= radius], 4 * np.pi * radius**3 / 3)
 
 
+def sample_ellipsoid(center, semiaxes, dx):
+    """Clip an isotropic grid. Stretching sampled positions would bias the SPH stress."""
+    center, axes = np.asarray(center, float), np.asarray(semiaxes, float)
+    if axes.shape != (3,) or not np.isfinite(axes).all() or np.any(axes <= 0):
+        raise ValueError("Expected three positive, finite ellipsoid semiaxes")
+    x = _lattice([center - axes, center + axes], dx)
+    return Samples(x[np.linalg.norm((x-center)/axes, axis=1) <= 1], 4*np.pi*np.prod(axes)/3)
+
+
 def sample_spherical_shell(center, inner_radius, outer_radius, dx):
     if not 0 < inner_radius < outer_radius:
         raise ValueError("Shell radii must be positive and increasing")

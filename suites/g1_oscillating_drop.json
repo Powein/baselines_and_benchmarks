@@ -1,0 +1,14 @@
+{
+  "suite_id": "g1_oscillating_drop",
+  "case_id": "g1_oscillating_drop",
+  "resolution": "base",
+  "baseline_arm": "standard",
+  "arms": ["standard", "high_gamma", "high_viscosity", "no_surface_tension"],
+  "varied_fields": {
+    "high_gamma": ["physics.surface_tension"],
+    "high_viscosity": ["physics.nu"],
+    "no_surface_tension": ["physics.surface_tension"]
+  },
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

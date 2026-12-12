@@ -45,4 +45,9 @@ def build_case(resolution):
     arms["long_equal"] = {**long, **equal}
     arms["long_t12000_equal"] = {**arms["long_t12000"], **equal}
     arms["long_t12000_v005"] = {**arms["long_t12000"], viscosity: .005}
+    # Carry the radius-matched high-viscosity pair in a single, identical input.
+    # Free fall from the old 225.6 ms front predicts -334 mm at 336 ms.
+    deep = extended_window(spec, .336, speeds=(speed-shift, speed+shift),
+                           bounds=[[-.060, -.336, -.060], [.060, .019, .060]])
+    arms["extended_high"] = {**arms["long_high"], **deep, tension: 12000.}
     return spec

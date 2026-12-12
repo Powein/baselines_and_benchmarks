@@ -1,0 +1,28 @@
+{
+  "suite_id": "g3_wet_pickup",
+  "case_id": "g3_wet_pickup",
+  "resolution": "base",
+  "baseline_arm": "hydrophilic",
+  "arms": ["hydrophilic", "hydrophobic", "no_surface_tension", "viscous", "dry"],
+  "varied_fields": {
+    "hydrophobic": ["physics.equilibrium_angles.1"],
+    "no_surface_tension": ["physics.surface_tension"],
+    "viscous": ["physics.nu"],
+    "dry": [
+      "counts.initial_active_liquid", "counts.liquid_slots", "counts.nodes",
+      "groups.0.count", "groups.0.element", "groups.0.kind", "groups.0.name",
+      "groups.1.count", "groups.1.element", "groups.1.kind", "groups.1.name", "groups.1.start",
+      "groups.2.count", "groups.2.name", "groups.2.start",
+      "groups.3.count", "groups.3.id", "groups.3.kind", "groups.3.name", "groups.3.start",
+      "input.body_id", "input.fixed", "input.mass", "input.surface", "input.tets",
+      "input.v_initial", "input.x_initial", "input.x_ref"
+    ]
+  },
+  "expected_invariants": {
+    "hydrophobic": ["solids_sha256", "initial_liquid_sha256"],
+    "no_surface_tension": ["solids_sha256", "initial_liquid_sha256"],
+    "viscous": ["solids_sha256", "initial_liquid_sha256"],
+    "dry": ["solids_sha256"]
+  },
+  "solvers": ["sphipc_cuda"]
+}

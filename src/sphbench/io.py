@@ -18,7 +18,8 @@ def save_json(path, data):
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as f:
         temp = Path(f.name)
     try:
-        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                        encoding="utf-8", newline="\n")
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)

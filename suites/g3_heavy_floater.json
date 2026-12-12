@@ -1,0 +1,13 @@
+{
+  "suite_id": "g3_heavy_floater",
+  "case_id": "g3_heavy_floater",
+  "resolution": "base",
+  "baseline_arm": "hydrophobic",
+  "arms": ["hydrophobic", "hydrophilic", "no_surface_tension"],
+  "varied_fields": {
+    "hydrophilic": ["physics.equilibrium_angles.1"],
+    "no_surface_tension": ["physics.surface_tension"]
+  },
+  "expected_invariants": ["solids_sha256", "initial_liquid_sha256"],
+  "solvers": ["sphipc_cuda"]
+}

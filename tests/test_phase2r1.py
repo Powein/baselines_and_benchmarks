@@ -162,7 +162,7 @@ def test_coplanar_section_omits_triangulation_diagonal():
     np.testing.assert_allclose(np.linalg.norm(lines[:,1]-lines[:,0],axis=1),1.)
 
 
-def test_collected_run_must_match_verified_backend_and_physical_clock(tmp_path):
+def test_collected_run_must_match_verified_backend_and_physical_clock(tmp_path, monkeypatch):
     case, arm, solver = "g1_cube_to_sphere", "standard", "sphipc_cuda"
     suite, run = tmp_path/"suite", tmp_path/"run"
     bundle = build(Paths(),case,arm,"base",suite/"bundles"/arm)
@@ -171,7 +171,8 @@ def test_collected_run_must_match_verified_backend_and_physical_clock(tmp_path):
     save_json(suite/"suite_manifest.json",dict(status="verified",definition=definition,solvers=[solver],preflight={arm:True}))
     summary = dict(case=case,arm=arm,solver=solver,resolution="base",status="completed",final_time_s=.036)
     save_json(run/"summary.json",summary)
-    meta = dict(status="completed",solver="sphipc_cpu",case_sha256=fingerprint(read_json(bundle/"case.json")))
+    meta = dict(status="completed", solver="sphipc_cpu", solver_version={"executable_sha256": "test"},
+                case_sha256=fingerprint(read_json(bundle/"case.json")))
     save_json(run/"run_meta.json",meta)
     with pytest.raises(ValueError,match="verified input"):
         compare(suite,runs=[run])
@@ -184,3 +185,10 @@ def test_collected_run_must_match_verified_backend_and_physical_clock(tmp_path):
     save_json(run/"audit.json", {"passed": False})
     with pytest.raises(ValueError,match="independent geometry audit"):
         compare(suite,runs=[run])
+    save_json(run/"audit.json", {"passed": True})
+    verified = read_json(suite/"suite_manifest.json")
+    save_json(suite/"suite_manifest.json", dict(verified, solvers=[solver, "sphipc_cpu"]))
+    monkeypatch.setattr("sphbench.visuals.render", lambda *args, **kwargs: None)
+    comparison = read_json(compare(suite, runs=[run])/"comparison_manifest.json")
+    assert comparison["omitted_arms"] == []
+    assert comparison["omitted_solvers"] == ["sphipc_cpu"]

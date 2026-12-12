@@ -92,6 +92,7 @@ def fluid_geometry(spec, dx, bodies):
     if shape == "cylinder":
         return fluid.sample_cylinder(spec["center"], spec["radius"], spec["height"], dx, spec.get("axis"))
     primitive = {"box": (fluid.sample_box, ["bounds"]), "sphere": (fluid.sample_sphere, ["center", "radius"]),
+                 "ellipsoid": (fluid.sample_ellipsoid, ["center", "semiaxes"]),
                  "spherical_shell": (fluid.sample_spherical_shell, ["center", "inner_radius", "outer_radius"]),
                  "bridge": (fluid.sample_bridge, ["center", "radius", "neck_radius", "height"])}
     sample, keys = primitive[shape]
